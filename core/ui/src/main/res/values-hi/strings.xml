@@ -68,6 +68,26 @@
         <item quantity="one">आप ज़्यादा से ज़्यादा %1$d फ़ोटो चुन सकते हैं। सिर्फ़ पहली फ़ोटो जोड़ी गई।</item>
         <item quantity="other">आप ज़्यादा से ज़्यादा %1$d फ़ोटो चुन सकते हैं। सिर्फ़ पहली %1$d फ़ोटो जोड़ी गईं।</item>
     </plurals>
+    <!-- TODO review -->
+    <string name="make_pdf">PDF बनाएँ</string>
+    <!-- %1$d = pages, %2$s = file size, like "2.4 MB" -->
+    <!-- TODO review -->
+    <plurals name="pdf_ready">
+        <item quantity="one">आपकी PDF तैयार है: %1$d पेज, %2$s।</item>
+        <item quantity="other">आपकी PDF तैयार है: %1$d पेज, %2$s।</item>
+    </plurals>
+
+    <!-- Problems -->
+    <!-- TODO review (from PRD §7) -->
+    <string name="error_storage_full">फ़ोन की मेमोरी भरी है। कुछ फ़ाइलें हटाकर फिर कोशिश करें।</string>
+    <!-- TODO review -->
+    <string name="error_file_not_found">एक फ़ाइल नहीं खुल सकी। हो सकता है वह हटा दी गई हो या कहीं और रख दी गई हो। कृपया उसे फिर से चुनें।</string>
+    <!-- TODO review -->
+    <string name="error_unreadable_photo">एक फ़ोटो पढ़ी नहीं जा सकी। हो सकता है वह खराब हो। कृपया कोई दूसरी फ़ोटो चुनें।</string>
+    <!-- TODO review -->
+    <string name="error_too_large_for_phone">आपके फ़ोन की मेमोरी कम पड़ गई। कृपया कम पेज के साथ फिर से कोशिश करें।</string>
+    <!-- TODO review (from PRD §7) -->
+    <string name="error_unknown">कुछ गड़बड़ हुई। फिर से कोशिश करें।</string>
 
     <!-- Tool names, used on Home and later on the Tools screen -->
     <!-- TODO review -->

@@ -43,6 +43,20 @@
         <item quantity="one">You can pick up to %1$d photo. Only the first one was added.</item>
         <item quantity="other">You can pick up to %1$d photos. Only the first %1$d were added.</item>
     </plurals>
+    <!-- The big button at the bottom that makes one PDF from all the photos -->
+    <string name="make_pdf">Make PDF</string>
+    <!-- Short note after the PDF is made. %1$d = pages, %2$s = file size. Example: "Your PDF is ready: 12 pages, 2.4 MB." -->
+    <plurals name="pdf_ready">
+        <item quantity="one">Your PDF is ready: %1$d page, %2$s.</item>
+        <item quantity="other">Your PDF is ready: %1$d pages, %2$s.</item>
+    </plurals>
+
+    <!-- Problems (docs/ARCHITECTURE.md §7). Each one says what to do next. -->
+    <string name="error_storage_full">Phone storage is full. Delete some files and try again.</string>
+    <string name="error_file_not_found">A file could not be opened. It may have been moved or deleted. Please pick it again.</string>
+    <string name="error_unreadable_photo">A photo could not be read. It may be damaged. Please pick a different photo.</string>
+    <string name="error_too_large_for_phone">Your phone ran out of memory. Please try again with fewer pages.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
 
     <!-- Tool names, used on Home and later on the Tools screen -->
     <string name="tool_id_card">ID card</string>

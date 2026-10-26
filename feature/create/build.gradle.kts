@@ -7,6 +7,11 @@ android {
 }
 
 dependencies {
+    // JobRunner and PhotosToPdf, which make the PDF.
+    implementation(project(":core:data"))
+
     implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
+
+    testImplementation(libs.kotlinx.coroutines.test)
 }

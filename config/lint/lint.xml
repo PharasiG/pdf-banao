@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android Lint problems to ignore in one place only, each with its reason. Used by every module
+    (build-logic AndroidLint.kt). Everything else is still checked, and warnings fail the build.
+-->
+<lint>
+    <!--
+        BouncyCastle, which PdfBox brings for PDF passwords (docs/decisions/001-pdf-engine.md), has
+        internet tools with a "trust every certificate" class. The app has no internet permission and
+        never uses those classes, so this is ignored for BouncyCastle's files only. Our own code is
+        still checked. Task 4.6 (Lock / Remove password) looks at BouncyCastle again.
+    -->
+    <issue id="TrustAllX509TrustManager">
+        <!-- Matched against the file's path, like .../files-2.1/org.bouncycastle/bcpkix-jdk15to18/... -->
+        <ignore regexp="bouncycastle" />
+    </issue>
+</lint>

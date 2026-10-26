@@ -1,5 +1,6 @@
 package io.github.zav.pdfbanao.feature.create.photos
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -25,6 +28,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,12 +40,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import coil3.compose.AsyncImage
+import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 
@@ -69,6 +76,7 @@ fun SelectedPhotosRoute(
         onEvent = { event ->
             when (event) {
                 SelectedPhotosEvent.BackClick -> goBack()
+                else -> viewModel.onEvent(event)
             }
         },
         modifier = modifier,
@@ -76,16 +84,47 @@ fun SelectedPhotosRoute(
 }
 
 /**
- * Draws the photos the user picked, as a simple list: a small picture and its page number.
+ * Draws the photos the user picked, as a simple list: a small picture and its page number, with
+ * a big "Make PDF" button at the bottom. While the PDF is being made, the whole screen shows its
+ * progress instead ("Page 7 of 30") with a Cancel button.
  * No logic here: it only shows [state] and sends [SelectedPhotosEvent]s.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectedPhotosScreen(
     state: SelectedPhotosUiState,
     onEvent: (SelectedPhotosEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // While the PDF is being made, Back does the same as the Cancel button.
+    BackHandler(enabled = state.isMakingPdf) { onEvent(SelectedPhotosEvent.CancelClick) }
+    if (state.isMakingPdf) {
+        ProgressScreen(
+            title = stringResource(R.string.making_pdf),
+            current = state.progress?.current ?: 0,
+            total = state.progress?.total ?: 0,
+            onCancel = { onEvent(SelectedPhotosEvent.CancelClick) },
+            modifier = modifier,
+        )
+    } else {
+        PhotoListScreen(state = state, onEvent = onEvent, modifier = modifier)
+    }
+}
+
+/** The list of photos with the top bar, the "Make PDF" button and the short notes. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PhotoListScreen(
+    state: SelectedPhotosUiState,
+    onEvent: (SelectedPhotosEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    ShowNotes(
+        madePdf = state.madePdf,
+        error = state.error,
+        snackbarHostState = snackbarHostState,
+        onEvent = onEvent,
+    )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -96,6 +135,8 @@ fun SelectedPhotosScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
+        bottomBar = { MakePdfBar(onClick = { onEvent(SelectedPhotosEvent.MakePdfClick) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         PhotoList(
             photoUris = state.photoUris,
@@ -254,6 +295,21 @@ private fun SelectedPhotosScreenPreview() {
                 // Previews can't load real photos, so the pictures show as empty boxes.
                 photoUris = List(3) { "content://preview/photo$it" },
                 someLeftOut = true,
+            ),
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(name = "Making the PDF", showBackground = true)
+@Composable
+private fun SelectedPhotosScreenMakingPdfPreview() {
+    PdfBanaoTheme {
+        SelectedPhotosScreen(
+            state = SelectedPhotosUiState(
+                photoUris = List(30) { "content://preview/photo$it" },
+                isMakingPdf = true,
+                progress = JobProgress(current = 7, total = 30),
             ),
             onEvent = {},
         )

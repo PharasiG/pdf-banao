@@ -1,0 +1,60 @@
+package io.github.zav.pdfbanao.core.data
+
+import io.github.zav.pdfbanao.core.image.UnreadablePhotoException
+import io.github.zav.pdfbanao.core.model.AppError
+import java.io.FileNotFoundException
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AppErrorsTest {
+    @Test
+    fun missingFileIsFileNotFound() {
+        assertEquals(AppError.FileNotFound, FileNotFoundException("gone").toAppError())
+    }
+
+    @Test
+    fun lostPermissionIsFileNotFound() {
+        // What Android throws when the photo picker's access has ended (decision 004).
+        val error = SecurityException("Permission Denial: opening provider")
+
+        assertEquals(AppError.FileNotFound, error.toAppError())
+    }
+
+    @Test
+    fun brokenPhotoIsUnreadablePhoto() {
+        assertEquals(AppError.UnreadablePhoto, UnreadablePhotoException("bad").toAppError())
+    }
+
+    @Test
+    fun fullPhoneIsStorageFull() {
+        val error = IOException("write failed: ENOSPC (No space left on device)")
+
+        assertEquals(AppError.StorageFull, error.toAppError())
+    }
+
+    @Test
+    fun fullPhoneIsFoundInTheCause() {
+        val error = IOException("Could not save", IOException("write failed: ENOSPC"))
+
+        assertEquals(AppError.StorageFull, error.toAppError())
+    }
+
+    @Test
+    fun fileThatCantBeMadeOnAFullPhoneIsStorageFull() {
+        val error = FileNotFoundException("/cache/work/1/output.pdf: open failed: ENOSPC")
+
+        assertEquals(AppError.StorageFull, error.toAppError())
+    }
+
+    @Test
+    fun outOfMemoryIsTooLargeForPhone() {
+        assertEquals(AppError.TooLargeForPhone, OutOfMemoryError().toAppError())
+    }
+
+    @Test
+    fun anythingElseIsUnknown() {
+        assertEquals(AppError.Unknown, IOException("Something odd").toAppError())
+        assertEquals(AppError.Unknown, IllegalStateException().toAppError())
+    }
+}

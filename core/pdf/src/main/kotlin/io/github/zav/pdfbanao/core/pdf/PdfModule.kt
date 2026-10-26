@@ -1,0 +1,14 @@
+package io.github.zav.pdfbanao.core.pdf
+
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+/** Tells Hilt which classes do the PDF work. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface PdfModule {
+    @Binds
+    fun pdfCreator(creator: PdfBoxCreator): PdfCreator
+}

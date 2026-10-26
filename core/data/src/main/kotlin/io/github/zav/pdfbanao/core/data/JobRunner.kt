@@ -1,0 +1,113 @@
+package io.github.zav.pdfbanao.core.data
+
+import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.model.JobProgress
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Runs heavy jobs, like making a PDF, one at a time and off the main thread
+ * (docs/ARCHITECTURE.md §6). Cheap phones can't do two at once, so a job started while another
+ * one runs waits until that one has finished.
+ *
+ * Jobs run in the app-wide [scope], not in a screen's, so a screen can come and go while its job
+ * runs. There is one JobRunner for the whole app (Hilt gives everyone the same one).
+ *
+ * @param logError called with the real error when a job fails. The app logs it in debug builds
+ *   only (ARCHITECTURE §7). The user sees a simple [AppError] instead.
+ */
+class JobRunner(
+    private val scope: CoroutineScope,
+    private val logError: (Throwable) -> Unit = {},
+) {
+    private val oneAtATime = Mutex()
+
+    /**
+     * Starts [work] as soon as no other job is running. [work] reports how far it has got with
+     * the function it is given.
+     *
+     * An error thrown by [work] becomes [JobStatus.Failed] with a simple [AppError], instead of
+     * crashing the app. Only serious problems that are not about the job itself (like a bug that
+     * makes the app run out of stack) still crash it, so they show up in the Play Console.
+     */
+    fun <T> start(work: suspend (onProgress: (JobProgress) -> Unit) -> T): RunningJob<T> {
+        val status = MutableStateFlow<JobStatus<T>>(JobStatus.Running(progress = null))
+        val job = scope.launch {
+            oneAtATime.withLock {
+                val outcome = runCatching {
+                    work { progress -> status.value = JobStatus.Running(progress) }
+                }
+                status.value = outcome.fold(
+                    onSuccess = { JobStatus.Done(it) },
+                    onFailure = { error -> failedStatus(error) },
+                )
+            }
+        }
+        // Also covers a job cancelled while it was still waiting for its turn.
+        job.invokeOnCompletion { cause ->
+            if (cause is CancellationException) status.value = JobStatus.Cancelled
+        }
+        return RunningJob(status.asStateFlow(), job)
+    }
+
+    private fun failedStatus(error: Throwable): JobStatus.Failed = when (error) {
+        // Cancelled: the job stops here, and its status becomes Cancelled.
+        is CancellationException -> throw error
+
+        is Exception, is OutOfMemoryError -> {
+            logError(error)
+            JobStatus.Failed(error.toAppError())
+        }
+
+        else -> throw error
+    }
+}
+
+/** A job started by [JobRunner]. */
+class RunningJob<out T> internal constructor(
+    /**
+     * What the job is doing now. It ends as [JobStatus.Done], [JobStatus.Failed] or
+     * [JobStatus.Cancelled].
+     */
+    val status: StateFlow<JobStatus<T>>,
+    private val job: Job,
+) {
+    /**
+     * Stops the job. It stops at the next safe point (for a PDF: before the next page) and
+     * deletes what it made so far. Nothing happens if the job has already ended.
+     */
+    fun cancel() {
+        job.cancel()
+    }
+}
+
+/** What a job started by [JobRunner] is doing. */
+sealed interface JobStatus<out T> {
+    /**
+     * Waiting for its turn or working. [progress] is null until the job reports for the first
+     * time, for example while it waits for another job to finish.
+     */
+    data class Running(
+        val progress: JobProgress?,
+    ) : JobStatus<Nothing>
+
+    /** Finished. [result] is what the job made. */
+    data class Done<out T>(
+        val result: T,
+    ) : JobStatus<T>
+
+    /** Stopped because of a problem. */
+    data class Failed(
+        val error: AppError,
+    ) : JobStatus<Nothing>
+
+    /** Stopped because [RunningJob.cancel] was called. */
+    data object Cancelled : JobStatus<Nothing>
+}

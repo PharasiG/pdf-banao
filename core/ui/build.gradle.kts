@@ -9,4 +9,6 @@ android {
 
 dependencies {
     api(libs.androidx.compose.material3)
+    // For AppError, whose messages live here with all the other text.
+    api(project(":core:model"))
 }

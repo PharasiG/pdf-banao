@@ -71,7 +71,7 @@ Plain Kotlin data classes. No Android UI code.
 - `PageSource` (a photo URI + rotation + crop rect + filter)
 - `PdfOptions` (pageSize, margin, quality, targetSizeBytes?)
 - `PdfDocumentInfo` (id, uri, name, sizeBytes, pageCount, createdAt, isLocked)
-- `JobProgress` (current, total, message), `AppError` (sealed class of simple error types)
+- `JobProgress` (current, total; the text comes from `strings.xml`), `AppError` (sealed interface of simple error types)
 
 ### `:core:image`
 Everything about photos.
@@ -87,7 +87,8 @@ Everything about PDFs. Hidden behind interfaces so it can be tested and changed 
 ```kotlin
 interface PdfCreator {
     suspend fun createFromImages(pages: List<PageSource>, options: PdfOptions,
-                                 output: OutputStream, onProgress: (JobProgress) -> Unit)
+                                 output: OutputStream, workFolder: File,
+                                 onProgress: (JobProgress) -> Unit)
     suspend fun createIdCard(front: PageSource, back: PageSource, fitWidth: Boolean, output: OutputStream)
 }
 interface PdfTools {
@@ -106,7 +107,8 @@ interface PdfRendererService {
 }
 ```
 - Implementations: `PdfBoxCreator`, `PdfBoxTools` (PdfBox-Android), `AndroidPdfRendererService` (`PdfRenderer`).
-- Call `PDFBoxResourceLoader.init(context)` once at app start.
+- `PDFBoxResourceLoader.init(context)` is called by each PdfBox class when Hilt makes it, not at app start (decision 006).
+- Unfinished pages go to a PdfBox temporary file in the job's `workFolder`, not memory (decision 006).
 
 ### `:core:data`
 Where files and records live.
@@ -217,9 +219,10 @@ On opening My PDFs, quietly check each URI still exists; remove rows whose file 
 
 ## 7. Errors
 
-- Core functions throw or return clear errors; ViewModels map them to `AppError`:
-  `StorageFull`, `FileNotFound`, `WrongPassword`, `FileLocked`, `NotAPdf`, `TooLargeForPhone`, `TargetSizeNotReached(smallestBytes)`, `ScannerUnavailable`, `Unknown`.
-- Each `AppError` maps to one simple message in `strings.xml` that says what to do next.
+- Core functions throw or return clear errors, which become an `AppError`:
+  `StorageFull`, `FileNotFound`, `UnreadablePhoto`, `WrongPassword`, `FileLocked`, `NotAPdf`, `TooLargeForPhone`, `TargetSizeNotReached(smallestBytes)`, `ScannerUnavailable`, `Unknown`.
+  For jobs run by `JobRunner`, this happens in one place (`toAppError()` in `:core:data`), so ViewModels get the `AppError` ready-made (decision 006).
+- Each `AppError` maps to one simple message in `strings.xml` that says what to do next (`AppError.messageRes` in `:core:ui`).
 - Never show raw exception text to users. Log it with `Log.e` in debug builds only.
 
 ---

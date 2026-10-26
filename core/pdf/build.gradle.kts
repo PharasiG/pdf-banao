@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.pdfbanao.android.library)
+    alias(libs.plugins.pdfbanao.hilt)
 }
 
 android {
@@ -7,9 +8,15 @@ android {
 }
 
 dependencies {
-    // Only the engine test (task 0.4) uses PdfBox so far. Task 1.3 makes it `implementation`
-    // for the real PdfCreator, and task 6.1 adds its R8 rules. See docs/decisions/001-pdf-engine.md.
-    androidTestImplementation(libs.pdfbox.android)
+    // PdfCreator's functions take and give :core:model types.
+    api(project(":core:model"))
+    implementation(project(":core:image"))
+    implementation(libs.kotlinx.coroutines.core)
+
+    // Makes our PDFs (docs/decisions/001-pdf-engine.md). Task 6.1 adds its R8 rules.
+    implementation(libs.pdfbox.android)
+
+    androidTestImplementation(libs.androidx.exifinterface)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }

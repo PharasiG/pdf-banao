@@ -15,6 +15,8 @@ android {
 }
 
 dependencies {
+    // For the clean-up of old work files when the app starts.
+    implementation(project(":core:data"))
     implementation(project(":core:ui"))
 
     implementation(project(":feature:create"))
