@@ -7,10 +7,14 @@ import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.CropRect
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.Margin
 import io.github.zav.pdfbanao.core.model.PageFilter
+import io.github.zav.pdfbanao.core.model.PageSize
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfOptions
+import io.github.zav.pdfbanao.core.model.Quality
+import io.github.zav.pdfbanao.core.pdf.PdfSizeEstimator
 import io.github.zav.pdfbanao.feature.create.MainDispatcherRule
 import java.io.FileNotFoundException
 import java.time.Clock
@@ -19,6 +23,7 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -35,6 +40,7 @@ class ArrangePagesViewModelTest {
 
     private val photosToPdf = FakePhotosToPdf()
     private val storagePermission = FakeStoragePermission()
+    private val estimator = FakeEstimator()
 
     // 16 Oct 2026, 14:30, in the phone's time zone (UTC here).
     private val clock = Clock.fixed(Instant.parse("2026-10-16T14:30:00Z"), ZoneOffset.UTC)
@@ -49,6 +55,7 @@ class ArrangePagesViewModelTest {
         savedStateHandle,
         JobRunner(backgroundScope),
         photosToPdf,
+        estimator,
         storagePermission,
         clock,
     )
@@ -346,6 +353,118 @@ class ArrangePagesViewModelTest {
         assertEquals(listOf(expected), photosToPdf.calls)
     }
 
+    // PDF options (PRD F4)
+
+    /**
+     * Past the short wait before an estimate, then everything due. (advanceUntilIdle() would stop
+     * before the JobRunner job, which runs in the test's background scope.)
+     */
+    private fun TestScope.letTheEstimateFinish() {
+        advanceTimeBy(1_000)
+        runCurrent()
+    }
+
+    @Test
+    fun optionsOpenAndCloseWithTheDefaultsChosen() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsClick)
+
+        assertTrue(viewModel.state.value.showOptions)
+        assertEquals(PdfOptions(), viewModel.state.value.options)
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsDismiss)
+
+        assertFalse(viewModel.state.value.showOptions)
+    }
+
+    @Test
+    fun thePdfIsMadeWithTheChosenOptions() = runTest {
+        val viewModel = viewModel()
+        val chosen = PdfOptions(
+            pageSize = PageSize.Letter,
+            margin = Margin.None,
+            quality = Quality.Small,
+            targetSizeBytes = 200_000,
+        )
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsChange(chosen))
+        viewModel.makePdf()
+        runCurrent()
+
+        assertEquals(chosen, photosToPdf.options)
+    }
+
+    @Test
+    fun theEstimateIsWorkedOutWhileTheOptionsAreOpen() = runTest {
+        estimator.bytes = 2_400_000
+        val viewModel = viewModel(photos(3))
+        runCurrent()
+        assertEquals("not while closed", 0, estimator.calls.size)
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsClick)
+        runCurrent()
+
+        assertTrue(viewModel.state.value.isEstimating)
+        assertNull(viewModel.state.value.estimatedBytes)
+
+        letTheEstimateFinish()
+
+        assertFalse(viewModel.state.value.isEstimating)
+        assertEquals(2_400_000L, viewModel.state.value.estimatedBytes)
+        assertEquals(listOf(photos(3).map(::PageSource) to PdfOptions()), estimator.calls)
+    }
+
+    @Test
+    fun theEstimateFollowsTheChoices() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(ArrangePagesEvent.OptionsClick)
+        letTheEstimateFinish()
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsChange(PdfOptions(quality = Quality.High)))
+        letTheEstimateFinish()
+
+        assertEquals(PdfOptions(quality = Quality.High), estimator.calls.last().second)
+    }
+
+    @Test
+    fun quickChangesAreEstimatedOnceAtTheEnd() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(ArrangePagesEvent.OptionsClick)
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsChange(PdfOptions(quality = Quality.High)))
+        runCurrent()
+        viewModel.onEvent(ArrangePagesEvent.OptionsChange(PdfOptions(quality = Quality.Small)))
+        letTheEstimateFinish()
+
+        assertEquals(listOf(PdfOptions(quality = Quality.Small)), estimator.calls.map { it.second })
+    }
+
+    @Test
+    fun theSizeLimitDoesNotChangeTheEstimate() = runTest {
+        val viewModel = viewModel()
+        viewModel.onEvent(ArrangePagesEvent.OptionsClick)
+        letTheEstimateFinish()
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsChange(PdfOptions(targetSizeBytes = 200_000)))
+        letTheEstimateFinish()
+
+        assertEquals(1, estimator.calls.size)
+        assertEquals(PdfOptions(), estimator.calls.single().second)
+    }
+
+    @Test
+    fun anEstimateThatCantBeWorkedOutShowsNothing() = runTest {
+        estimator.failure = FileNotFoundException("The photo is gone")
+        val viewModel = viewModel()
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsClick)
+        letTheEstimateFinish()
+
+        assertFalse(viewModel.state.value.isEstimating)
+        assertNull(viewModel.state.value.estimatedBytes)
+    }
+
     // The name dialog (PRD F5, §5: Name → Making… → Done)
 
     @Test
@@ -614,6 +733,21 @@ class ArrangePagesViewModelTest {
                 createdAt = Instant.EPOCH,
                 isLocked = false,
             )
+        }
+    }
+
+    private class FakeEstimator : PdfSizeEstimator {
+        var bytes = 1_000_000L
+        var failure: Exception? = null
+        val calls = mutableListOf<Pair<List<PageSource>, PdfOptions>>()
+
+        override suspend fun estimate(
+            pages: List<PageSource>,
+            options: PdfOptions,
+        ): Long {
+            calls += pages to options
+            failure?.let { throw it }
+            return bytes
         }
     }
 

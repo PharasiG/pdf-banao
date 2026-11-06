@@ -19,6 +19,9 @@ internal fun Throwable.toAppError(): AppError = when {
 
     this is UnreadablePhotoException -> AppError.UnreadablePhoto
 
+    this is TargetSizeNotReachedException ->
+        AppError.TargetSizeNotReached(targetBytes = targetBytes, smallestBytes = smallestBytes)
+
     else -> AppError.Unknown
 }
 

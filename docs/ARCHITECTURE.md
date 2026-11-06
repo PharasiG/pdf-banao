@@ -88,6 +88,7 @@ Everything about PDFs. Hidden behind interfaces so it can be tested and changed 
 interface PdfCreator {
     suspend fun createFromImages(pages: List<PageSource>, options: PdfOptions,
                                  output: OutputStream, workFolder: File,
+                                 encoding: PageEncoding = options.quality.encoding,  // decision 011
                                  onProgress: (JobProgress) -> Unit)
     suspend fun createIdCard(front: PageSource, back: PageSource, fitWidth: Boolean, output: OutputStream)
 }

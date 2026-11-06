@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.data.WhatsAppApp
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.ui.R
-import io.github.zav.pdfbanao.core.ui.text.messageRes
+import io.github.zav.pdfbanao.core.ui.text.message
 
 // The buttons and notes of the Done screen.
 
@@ -172,7 +172,7 @@ internal fun ShowDoneNotes(
             currentOnEvent(DoneEvent.NoteShown)
         }
     }
-    val errorText = error?.let { stringResource(it.messageRes) }
+    val errorText = error?.message()
     LaunchedEffect(errorText) {
         if (errorText != null) {
             snackbarHostState.showLongNote(errorText)

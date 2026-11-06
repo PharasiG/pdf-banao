@@ -1,6 +1,7 @@
 package io.github.zav.pdfbanao.core.data
 
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfOptions
@@ -159,6 +160,73 @@ class WorkFolderPhotosToPdfTest {
         assertEquals(emptyList<File>(), workFolders())
     }
 
+    // A size limit (PRD F4: "under 200 KB")
+
+    /** Each step's "PDF" is 10 bytes per JPEG quality point: Medium (75) is 750 bytes. */
+    private fun sizedByQuality() {
+        pdfCreator.sizeFor = { it.jpegQuality * 10 }
+    }
+
+    @Test
+    fun withoutALimitThePdfIsMadeOnceWithTheQualitysSettings() = runTest {
+        photosToPdf.makePdf(pages, PdfOptions(quality = Quality.High), "Bills") {}
+
+        assertEquals(listOf(Quality.High.encoding), pdfCreator.encodings)
+    }
+
+    @Test
+    fun aPdfThatFitsTheLimitIsMadeOnce() = runTest {
+        sizedByQuality()
+
+        photosToPdf.makePdf(pages, PdfOptions(targetSizeBytes = 1_000), "Bills") {}
+
+        assertEquals(listOf(Quality.Medium.encoding), pdfCreator.encodings)
+        assertEquals(750L, pdfFolder.savedBytes)
+    }
+
+    @Test
+    fun aPdfThatIsTooBigIsMadeSmallerUntilItFits() = runTest {
+        sizedByQuality()
+
+        photosToPdf.makePdf(pages, PdfOptions(targetSizeBytes = 500), "Bills") {}
+
+        // The best step that fits: JPEG quality 45 (450 bytes).
+        assertEquals(450L, pdfFolder.savedBytes)
+        assertEquals(45, pdfFolder.savedFirstByte)
+        assertEquals(emptyList<File>(), workFolders())
+    }
+
+    @Test
+    fun progressSaysWhichTryItIs() = runTest {
+        sizedByQuality()
+        val attempts = mutableListOf<Int>()
+
+        photosToPdf.makePdf(pages, PdfOptions(targetSizeBytes = 500), "Bills") {
+            attempts += it.attempt
+        }
+
+        assertEquals(1, attempts.first())
+        assertEquals(pdfCreator.encodings.size, attempts.last())
+        assertTrue(attempts.zipWithNext().all { (a, b) -> b == a || b == a + 1 })
+    }
+
+    @Test
+    fun aLimitTooSmallSavesNothingAndSaysHowSmallItCanGet() = runTest {
+        sizedByQuality()
+
+        val result = runCatching {
+            photosToPdf.makePdf(pages, PdfOptions(targetSizeBytes = 100), "Bills") {}
+        }
+
+        val error = result.exceptionOrNull() as TargetSizeNotReachedException
+        assertEquals(100, error.targetBytes)
+        // The smallest step is JPEG quality 30.
+        assertEquals(300, error.smallestBytes)
+        assertNull(pdfFolder.savedName)
+        assertTrue(documents.added.isEmpty())
+        assertEquals(emptyList<File>(), workFolders())
+    }
+
     @Test
     fun cleanUpDeletesEveryWorkFolder() = runTest {
         val fileStore = FileStore(cacheDir.root)
@@ -178,22 +246,34 @@ class WorkFolderPhotosToPdfTest {
         var pages: List<PageSource>? = null
         var options: PdfOptions? = null
         var workFolder: File? = null
+        val encodings = mutableListOf<PageEncoding>()
+
+        /** When set, the "PDF" is this many bytes for an encoding, instead of [CONTENT]. */
+        var sizeFor: ((PageEncoding) -> Int)? = null
 
         override suspend fun createFromImages(
             pages: List<PageSource>,
             options: PdfOptions,
             output: OutputStream,
             workFolder: File,
+            encoding: PageEncoding,
             onProgress: (JobProgress) -> Unit,
         ) {
             this.pages = pages
             this.options = options
             this.workFolder = workFolder
+            encodings += encoding
             started.complete(Unit)
             failure?.let { throw it }
             if (waitForCancel) awaitCancellation()
             pages.indices.forEach { onProgress(JobProgress(it + 1, pages.size)) }
-            output.write(CONTENT.toByteArray())
+            val size = sizeFor
+            if (size == null) {
+                output.write(CONTENT.toByteArray())
+            } else {
+                // The JPEG quality as the first byte, so the test can tell the tries apart.
+                output.write(ByteArray(size(encoding)) { encoding.jpegQuality.toByte() })
+            }
         }
 
         companion object {
@@ -207,6 +287,8 @@ class WorkFolderPhotosToPdfTest {
         var cancelWhileSaving = false
         var savedName: String? = null
         var savedContent: String? = null
+        var savedBytes: Long? = null
+        var savedFirstByte: Int? = null
         var workFolderExistedWhileSaving = false
 
         override suspend fun save(
@@ -216,6 +298,8 @@ class WorkFolderPhotosToPdfTest {
             failure?.let { throw it }
             savedName = name
             savedContent = file.readText()
+            savedBytes = file.length()
+            savedFirstByte = file.readBytes().firstOrNull()?.toInt()
             workFolderExistedWhileSaving = file.parentFile?.isDirectory == true
             if (cancelWhileSaving) currentCoroutineContext().cancel()
             return saved("$name.pdf")

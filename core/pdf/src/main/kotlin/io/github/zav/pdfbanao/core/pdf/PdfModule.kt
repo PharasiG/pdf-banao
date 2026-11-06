@@ -11,4 +11,7 @@ import dagger.hilt.components.SingletonComponent
 internal interface PdfModule {
     @Binds
     fun pdfCreator(creator: PdfBoxCreator): PdfCreator
+
+    @Binds
+    fun pdfSizeEstimator(estimator: SamplePagesEstimator): PdfSizeEstimator
 }

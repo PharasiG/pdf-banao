@@ -19,6 +19,15 @@ sealed interface AppError {
     /** The job needed more memory than this phone has. */
     data object TooLargeForPhone : AppError
 
+    /**
+     * Even at the lowest quality, the PDF is bigger than the size the user asked for (PRD F4):
+     * "Could not reach 200 KB. Smallest possible: 260 KB."
+     */
+    data class TargetSizeNotReached(
+        val targetBytes: Long,
+        val smallestBytes: Long,
+    ) : AppError
+
     /** Anything else. */
     data object Unknown : AppError
 }

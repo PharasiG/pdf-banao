@@ -1,6 +1,7 @@
 package io.github.zav.pdfbanao.feature.create.arrange
 
 import android.content.Context
+import android.text.format.Formatter
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -33,7 +34,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageFilter
+import io.github.zav.pdfbanao.core.model.PageSize
 import io.github.zav.pdfbanao.core.model.PageSource
+import io.github.zav.pdfbanao.core.model.PdfOptions
+import io.github.zav.pdfbanao.core.model.Quality
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import org.junit.Assert.assertEquals
@@ -197,6 +201,99 @@ class ArrangePagesScreenTest {
         composeTestRule.onNodeWithText(context.getString(R.string.filter_grey)).assertIsSelected()
         composeTestRule.onNodeWithText(context.getString(R.string.filter_original))
             .assertIsNotSelected()
+    }
+
+    // PDF options (PRD F4)
+
+    private fun size(bytes: Long) = Formatter.formatShortFileSize(context, bytes)
+
+    @Test
+    fun optionsButtonSendsOptionsClick() {
+        showScreen(ArrangePagesUiState(pages = pages(2)))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.options)).performClick()
+
+        assertEquals(listOf(ArrangePagesEvent.OptionsClick), events)
+    }
+
+    @Test
+    fun optionsShowTheChoicesWithTheCurrentOnesTicked() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showOptions = true))
+
+        listOf(R.string.page_size_a4, R.string.margin_small, R.string.quality_medium)
+            .forEach { composeTestRule.onNodeWithText(context.getString(it)).assertIsSelected() }
+        composeTestRule.onNodeWithText(context.getString(R.string.size_no_limit))
+            .performScrollTo()
+            .assertIsSelected()
+        composeTestRule.onNodeWithText(context.getString(R.string.page_size_letter))
+            .assertIsNotSelected()
+    }
+
+    @Test
+    fun choosingAnOptionSendsTheNewOptions() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showOptions = true))
+
+        tapOption(context.getString(R.string.page_size_letter))
+        tapOption(context.getString(R.string.quality_small))
+        tapOption(size(200_000))
+
+        assertEquals(
+            listOf(
+                ArrangePagesEvent.OptionsChange(PdfOptions(pageSize = PageSize.Letter)),
+                ArrangePagesEvent.OptionsChange(PdfOptions(quality = Quality.Small)),
+                ArrangePagesEvent.OptionsChange(PdfOptions(targetSizeBytes = 200_000)),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun theEstimateSaysAboutHowBigAndWhenItWillBeMadeSmaller() {
+        showScreen(
+            ArrangePagesUiState(
+                pages = pages(2),
+                showOptions = true,
+                options = PdfOptions(targetSizeBytes = 200_000),
+                estimatedBytes = 2_400_000,
+            ),
+        )
+
+        composeTestRule.onNodeWithText(context.getString(R.string.estimate_about, size(2_400_000)))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.estimate_will_shrink, size(200_000)),
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun whileTheEstimateIsWorkedOutItSaysSo() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showOptions = true, isEstimating = true))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.estimate_working))
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun doneClosesTheOptions() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showOptions = true))
+
+        tapOption(context.getString(R.string.done))
+
+        assertEquals(listOf(ArrangePagesEvent.OptionsDismiss), events)
+    }
+
+    @Test
+    fun theProgressSaysWhenItIsMadeToFitTheLimit() {
+        showScreen(
+            makingState(JobProgress(current = 3, total = 30, attempt = 2))
+                .copy(options = PdfOptions(targetSizeBytes = 200_000)),
+        )
+
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.making_pdf_fit_try, size(200_000), 2),
+        ).assertIsDisplayed()
     }
 
     @Test

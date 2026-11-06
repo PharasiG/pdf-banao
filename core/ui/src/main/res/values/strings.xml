@@ -110,11 +110,42 @@
     <string name="copy_saved">A copy of your PDF was saved.</string>
     <string name="no_app_to_open">No app on this phone can open PDFs. Tap Share to send it to an app that can.</string>
 
+    <!-- PDF options (PRD F4): a button in the Arrange pages screen's top bar opens them -->
+    <string name="options">Options</string>
+    <string name="options_title">PDF options</string>
+    <string name="page_size">Page size</string>
+    <string name="page_size_a4" translatable="false">A4</string>
+    <string name="page_size_letter">Letter</string>
+    <string name="page_size_legal">Legal</string>
+    <string name="page_size_same_as_photo">Same as photo</string>
+    <string name="margin">Margin</string>
+    <string name="margin_none">None</string>
+    <string name="margin_small">Small</string>
+    <string name="margin_big">Big</string>
+    <string name="quality">Quality</string>
+    <string name="quality_high">High</string>
+    <string name="quality_medium">Medium</string>
+    <string name="quality_small">Small file</string>
+    <!-- The most the PDF may weigh, for upload forms that say "under 200 KB" -->
+    <string name="size_limit">Size limit</string>
+    <string name="size_no_limit">No limit</string>
+    <!-- The PDF's estimated size. %1$s = a file size. Example: "About 2.4 MB" -->
+    <string name="estimate_about">About %1$s</string>
+    <string name="estimate_working">Working out the size…</string>
+    <!-- Under the estimate, when it is over the size limit. %1$s = the limit, like "200 kB". -->
+    <string name="estimate_will_shrink">It will be made smaller to fit under %1$s.</string>
+    <!-- Progress screen, with a size limit. %1$s = the limit, like "200 kB". -->
+    <string name="making_pdf_fit">Making it fit under %1$s</string>
+    <!-- The same, when the app tries again. %1$s = the limit, %2$d = which try (2, 3 …). -->
+    <string name="making_pdf_fit_try">Making it fit under %1$s (try %2$d)</string>
+
     <!-- Problems (docs/ARCHITECTURE.md §7). Each one says what to do next. -->
     <string name="error_storage_full">Phone storage is full. Delete some files and try again.</string>
     <string name="error_file_not_found">A file could not be opened. It may have been moved or deleted. Please pick it again.</string>
     <string name="error_unreadable_photo">A photo could not be read. It may be damaged. Please pick a different photo.</string>
     <string name="error_too_large_for_phone">Your phone ran out of memory. Please try again with fewer pages.</string>
+    <!-- %1$s = the size limit, %2$s = the smallest the PDF can be. Example: 200 kB and 260 kB -->
+    <string name="error_target_size_not_reached">Could not reach %1$s. Smallest possible: %2$s. Choose a bigger size limit, Black &amp; white, or fewer pages.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
 
     <!-- Tool names, used on Home and later on the Tools screen -->

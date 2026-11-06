@@ -9,6 +9,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.zav.pdfbanao.core.data.JobRunner
+import io.github.zav.pdfbanao.core.data.JobStatus
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
@@ -17,17 +18,33 @@ import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageFilter
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.core.model.PdfOptions
+import io.github.zav.pdfbanao.core.pdf.PdfSizeEstimator
 import java.time.Clock
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.launch
 
 /** Everything the Arrange pages screen shows (PRD F3). */
 data class ArrangePagesUiState(
     /** The pages, in order. At most [MAX_PHOTOS]. */
     val pages: List<PageItem> = emptyList(),
+    /** The PDF options (PRD F4): page size, margin, quality and size limit. */
+    val options: PdfOptions = PdfOptions(),
+    /** True while the PDF options sheet is open. */
+    val showOptions: Boolean = false,
+    /** About how big the PDF will be with [options] (without the size limit), while known. */
+    val estimatedBytes: Long? = null,
+    /** True while [estimatedBytes] is being worked out. */
+    val isEstimating: Boolean = false,
     /** The page whose options are open (its [PageItem.key]), or null. */
     val openPageKey: Long? = null,
     /** The page being cropped (its [PageItem.key]): the crop screen is open. Null when closed. */
@@ -78,6 +95,17 @@ data class ArrangePagesUiState(
 sealed interface ArrangePagesEvent {
     /** The user tapped the back arrow. [ArrangePagesRoute] goes back, the ViewModel isn't told. */
     data object BackClick : ArrangePagesEvent
+
+    /** "Options" in the top bar: the PDF options sheet opens. */
+    data object OptionsClick : ArrangePagesEvent
+
+    /** The PDF options sheet was closed. */
+    data object OptionsDismiss : ArrangePagesEvent
+
+    /** The user changed a PDF option. */
+    data class OptionsChange(
+        val options: PdfOptions,
+    ) : ArrangePagesEvent
 
     /** The user tapped a page: its options open. */
     data class PageClick(
@@ -207,8 +235,9 @@ sealed interface ArrangePagesEvent {
 class ArrangePagesViewModel @AssistedInject constructor(
     @Assisted photoUris: List<String>,
     savedStateHandle: SavedStateHandle,
-    jobRunner: JobRunner,
+    private val jobRunner: JobRunner,
     photosToPdf: PhotosToPdf,
+    private val estimator: PdfSizeEstimator,
     storagePermission: StoragePermission,
     clock: Clock,
 ) : ViewModel() {
@@ -221,6 +250,11 @@ class ArrangePagesViewModel @AssistedInject constructor(
         photoUris.take(MAX_PHOTOS).map(::PageSource)
     }
 
+    /** The PDF options as Android saves them. Kept the same as the options in [state]. */
+    private var savedOptions: PdfOptions by savedStateHandle.saved(key = OPTIONS_KEY) {
+        PdfOptions()
+    }
+
     /** The next [PageItem.key]. */
     private var nextKey = 0L
 
@@ -230,6 +264,7 @@ class ArrangePagesViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(
         ArrangePagesUiState(
             pages = savedPages.map(::newPage),
+            options = savedOptions,
             showPageLimit = !isRestored && photoUris.size > MAX_PHOTOS,
         ),
     )
@@ -245,8 +280,35 @@ class ArrangePagesViewModel @AssistedInject constructor(
         clock = clock,
     )
 
+    init {
+        // Works out the estimate again whenever the sheet is open and the pages or options change.
+        // A newer change cancels the estimate that is still being worked out.
+        viewModelScope.launch {
+            _state
+                .map { state ->
+                    EstimateInput(
+                        isNeeded = state.showOptions && state.pages.isNotEmpty(),
+                        pages = state.pages.map { it.source },
+                        // The size limit doesn't change the estimate.
+                        options = state.options.copy(targetSizeBytes = null),
+                    )
+                }
+                .distinctUntilChanged()
+                .collectLatest { input -> if (input.isNeeded) estimate(input) }
+        }
+    }
+
     fun onEvent(event: ArrangePagesEvent) {
         when (event) {
+            ArrangePagesEvent.OptionsClick -> _state.update { it.copy(showOptions = true) }
+
+            ArrangePagesEvent.OptionsDismiss -> _state.update { it.copy(showOptions = false) }
+
+            is ArrangePagesEvent.OptionsChange -> {
+                savedOptions = event.options
+                _state.update { it.copy(options = event.options) }
+            }
+
             is ArrangePagesEvent.PageClick -> _state.update { it.copy(openPageKey = event.key) }
 
             ArrangePagesEvent.PageOptionsDismiss -> _state.update { it.copy(openPageKey = null) }
@@ -340,6 +402,30 @@ class ArrangePagesViewModel @AssistedInject constructor(
         edit { it.withPagesAdded(added, someLeftOut = photoUris.size > added.size) }
     }
 
+    /**
+     * Works out the estimate as a [JobRunner] job (it reads a few photos), after a short wait: the
+     * user may still be tapping choices.
+     */
+    private suspend fun estimate(input: EstimateInput) {
+        _state.update { it.copy(estimatedBytes = null, isEstimating = true) }
+        delay(ESTIMATE_DELAY_MS)
+        val job = jobRunner.start { estimator.estimate(input.pages, input.options) }
+        try {
+            val end = job.status.first { it !is JobStatus.Running }
+            val bytes = (end as? JobStatus.Done)?.result
+            _state.update { it.copy(estimatedBytes = bytes, isEstimating = false) }
+        } finally {
+            job.cancel()
+        }
+    }
+
+    /** What the estimate depends on. */
+    private data class EstimateInput(
+        val isNeeded: Boolean,
+        val pages: List<PageSource>,
+        val options: PdfOptions,
+    )
+
     override fun onCleared() {
         // Nobody can see the result any more (the screen is gone), so don't keep the phone busy.
         making.stop()
@@ -352,5 +438,9 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
     private companion object {
         const val PAGES_KEY = "pages"
+        const val OPTIONS_KEY = "options"
+
+        /** How long to wait after a change before working out the estimate. */
+        const val ESTIMATE_DELAY_MS = 300L
     }
 }

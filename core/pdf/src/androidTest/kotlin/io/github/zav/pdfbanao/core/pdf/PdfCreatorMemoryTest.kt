@@ -53,7 +53,9 @@ class PdfCreatorMemoryTest {
 
     @Test
     fun temporaryFileHoldsLessMemoryThanPdfBoxDefault() {
-        val bigPhotos = SAMPLE_PHOTOS.mapIndexed { index, name -> makeBigPhoto(name, seed = index) }
+        val bigPhotos = SAMPLE_PHOTOS.mapIndexed { index, name ->
+            photos.bigCameraPhoto(name, seed = index)
+        }
         val pages = List(PAGE_COUNT) { PageSource(bigPhotos[it % bigPhotos.size]) }
         // The first run also warms up the code, so it is not counted.
         create(pages.take(2), keepPagesInMemory = false) {}
@@ -100,56 +102,6 @@ class PdfCreatorMemoryTest {
         }
     }
 
-    /**
-     * A 12 MP photo (4000 × 3000, or 3000 × 4000) made from a sample photo. A little random noise
-     * is added, like a real camera's, so its JPEG is not unusually small.
-     */
-    private fun makeBigPhoto(
-        name: String,
-        seed: Int,
-    ): String {
-        val small = instrumentation().context.assets.open(name).use {
-            checkNotNull(BitmapFactory.decodeStream(it))
-        }
-        val isLandscape = small.width > small.height
-        val big = Bitmap.createScaledBitmap(
-            small,
-            if (isLandscape) BIG_LONG_SIDE else BIG_SHORT_SIDE,
-            if (isLandscape) BIG_SHORT_SIDE else BIG_LONG_SIDE,
-            true,
-        )
-        small.recycle()
-        addNoise(big, Random(seed.toLong()))
-        return photos.write("big_$name", big).also { big.recycle() }
-    }
-
-    private fun addNoise(
-        bitmap: Bitmap,
-        random: Random,
-    ) {
-        val row = IntArray(bitmap.width)
-        for (y in 0 until bitmap.height) {
-            bitmap.getPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
-            for (x in row.indices) {
-                val noise = random.nextInt()
-                val pixel = row[x]
-                row[x] = Color.rgb(
-                    withNoise(Color.red(pixel), noise, shift = 0),
-                    withNoise(Color.green(pixel), noise, shift = 8),
-                    withNoise(Color.blue(pixel), noise, shift = 16),
-                )
-            }
-            bitmap.setPixels(row, 0, bitmap.width, 0, y, bitmap.width, 1)
-        }
-    }
-
-    /** Each colour gets its own 4 bits of the random number [noise]. */
-    private fun withNoise(
-        channel: Int,
-        noise: Int,
-        shift: Int,
-    ): Int = (channel + (noise shr shift and NOISE_MASK) - NOISE_HALF).coerceIn(0, 255)
-
     /** Java memory in use right now, after cleaning up. Page JPEGs are Java memory. */
     private fun usedJavaMemory(): Long {
         val runtime = Runtime.getRuntime()
@@ -169,12 +121,6 @@ class PdfCreatorMemoryTest {
         const val TAG = "PdfCreatorMemory"
         const val PAGE_COUNT = 30
         const val KB = 1024
-        const val BIG_LONG_SIDE = 4000
-        const val BIG_SHORT_SIDE = 3000
-
-        /** Noise from -8 to +7 on each colour. */
-        const val NOISE_MASK = 15
-        const val NOISE_HALF = 8
 
         val SAMPLE_PHOTOS = listOf(
             "photo_portrait.jpg",

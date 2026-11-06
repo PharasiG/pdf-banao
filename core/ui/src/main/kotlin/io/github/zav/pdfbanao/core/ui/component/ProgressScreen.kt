@@ -35,8 +35,9 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
  * "Page 7 of 30", and a big Cancel button.
  *
  * Shows [current] of [total] pages. While [total] is 0 (the job hasn't counted its pages yet),
- * the bar just moves and no page number is shown. The screen that uses this decides what the
- * Back button does, usually the same as [onCancel].
+ * the bar just moves and no page number is shown. [detail], if given, is a line under it, like
+ * "Making it fit under 200 kB". The screen that uses this decides what the Back button does,
+ * usually the same as [onCancel].
  */
 @Composable
 fun ProgressScreen(
@@ -45,6 +46,7 @@ fun ProgressScreen(
     total: Int,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    detail: String? = null,
 ) {
     Surface(modifier = modifier.fillMaxSize()) {
         // Centred when it fits; scrolls when it doesn't (big font size, phone turned sideways).
@@ -82,6 +84,14 @@ fun ProgressScreen(
                     )
                 } else {
                     LinearProgressIndicator(modifier = barModifier)
+                }
+                if (detail != null) {
+                    Text(
+                        text = detail,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+                    )
                 }
                 OutlinedButton(
                     onClick = onCancel,

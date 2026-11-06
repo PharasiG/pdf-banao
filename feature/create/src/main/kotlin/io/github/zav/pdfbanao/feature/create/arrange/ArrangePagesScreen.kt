@@ -4,9 +4,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -42,6 +47,7 @@ import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
+import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 
 /**
@@ -145,6 +151,15 @@ fun ArrangePagesScreen(
             total = state.progress?.total ?: 0,
             onCancel = { onEvent(ArrangePagesEvent.CancelClick) },
             modifier = modifier,
+            detail = state.options.targetSizeBytes?.let { target ->
+                val attempt = state.progress?.attempt ?: 1
+                val limit = formatFileSize(target)
+                if (attempt > 1) {
+                    stringResource(R.string.making_pdf_fit_try, limit, attempt)
+                } else {
+                    stringResource(R.string.making_pdf_fit, limit)
+                }
+            },
         )
     } else {
         PagesScreen(state = state, onEvent = onEvent, modifier = modifier)
@@ -157,6 +172,15 @@ fun ArrangePagesScreen(
         )
     }
     PageOptions(state = state, onEvent = onEvent)
+    if (state.showOptions) {
+        PdfOptionsSheet(
+            options = state.options,
+            estimatedBytes = state.estimatedBytes,
+            isEstimating = state.isEstimating,
+            onOptionsChange = { onEvent(ArrangePagesEvent.OptionsChange(it)) },
+            onDismiss = { onEvent(ArrangePagesEvent.OptionsDismiss) },
+        )
+    }
     val cropIndex = state.pages.indexOfFirst { it.key == state.cropPageKey }
     if (cropIndex >= 0) {
         CropPageDialog(
@@ -216,6 +240,7 @@ private fun PagesScreen(
             PagesTopBar(
                 pageCount = state.pages.size,
                 onBackClick = { onEvent(ArrangePagesEvent.BackClick) },
+                onOptionsClick = { onEvent(ArrangePagesEvent.OptionsClick) },
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -241,12 +266,13 @@ private fun PagesScreen(
     }
 }
 
-/** The bar at the top: the back arrow, and how many pages there are. */
+/** The bar at the top: the back arrow, how many pages there are, and "Options". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PagesTopBar(
     pageCount: Int,
     onBackClick: () -> Unit,
+    onOptionsClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
 ) {
@@ -265,6 +291,13 @@ private fun PagesTopBar(
                     painter = painterResource(R.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.back),
                 )
+            }
+        },
+        actions = {
+            TextButton(onClick = onOptionsClick, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(painter = painterResource(R.drawable.ic_tune), contentDescription = null)
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Text(stringResource(R.string.options))
             }
         },
         scrollBehavior = scrollBehavior,

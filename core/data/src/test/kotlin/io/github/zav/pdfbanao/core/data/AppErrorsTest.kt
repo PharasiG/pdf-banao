@@ -9,6 +9,16 @@ import org.junit.Test
 
 class AppErrorsTest {
     @Test
+    fun aSizeLimitThatCantBeReachedSaysHowSmallItCanGet() {
+        val error = TargetSizeNotReachedException(targetBytes = 200_000, smallestBytes = 260_000)
+
+        assertEquals(
+            AppError.TargetSizeNotReached(targetBytes = 200_000, smallestBytes = 260_000),
+            error.toAppError(),
+        )
+    }
+
+    @Test
     fun missingFileIsFileNotFound() {
         assertEquals(AppError.FileNotFound, FileNotFoundException("gone").toAppError())
     }

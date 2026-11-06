@@ -7,7 +7,6 @@ import io.github.zav.pdfbanao.core.data.PhotosToPdf
 import io.github.zav.pdfbanao.core.data.RunningJob
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
-import io.github.zav.pdfbanao.core.model.PdfOptions
 import java.time.Clock
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineScope
@@ -93,8 +92,9 @@ internal class MakePdfFlow(
     private fun makePdf(name: String) {
         if (state.value.isMakingPdf) return
         val pages = state.value.pages.map { it.source }
+        val options = state.value.options
         val job = jobRunner.start { onProgress ->
-            photosToPdf.makePdf(pages, PdfOptions(), name, onProgress)
+            photosToPdf.makePdf(pages, options, name, onProgress)
         }
         pdfJob = job
         state.update {

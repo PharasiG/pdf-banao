@@ -1,13 +1,29 @@
 package io.github.zav.pdfbanao.core.ui.text
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.stringResource
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.ui.R
 
 /**
- * The simple message for this problem, from strings.xml. Each message says what to do next
- * (docs/ARCHITECTURE.md §7). Use it with `stringResource(error.messageRes)`.
+ * The simple message for this problem, from strings.xml, with its numbers filled in. Each message
+ * says what to do next (docs/ARCHITECTURE.md §7).
  */
+@Composable
+@ReadOnlyComposable
+fun AppError.message(): String = when (this) {
+    is AppError.TargetSizeNotReached -> stringResource(
+        messageRes,
+        formatFileSize(targetBytes),
+        formatFileSize(smallestBytes),
+    )
+
+    else -> stringResource(messageRes)
+}
+
+/** The message's text in strings.xml. Use [message], which also fills in the numbers. */
 @get:StringRes
 val AppError.messageRes: Int
     get() = when (this) {
@@ -15,5 +31,6 @@ val AppError.messageRes: Int
         AppError.FileNotFound -> R.string.error_file_not_found
         AppError.UnreadablePhoto -> R.string.error_unreadable_photo
         AppError.TooLargeForPhone -> R.string.error_too_large_for_phone
+        is AppError.TargetSizeNotReached -> R.string.error_target_size_not_reached
         AppError.Unknown -> R.string.error_unknown
     }

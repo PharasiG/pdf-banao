@@ -153,6 +153,54 @@
     <!-- TODO review -->
     <string name="no_app_to_open">इस फ़ोन में PDF खोलने वाला कोई ऐप नहीं है। शेयर करें दबाकर इसे ऐसे ऐप में भेजें जो इसे खोल सके।</string>
 
+    <!-- PDF options -->
+    <!-- TODO review -->
+    <string name="options">विकल्प</string>
+    <!-- TODO review -->
+    <string name="options_title">PDF के विकल्प</string>
+    <!-- TODO review -->
+    <string name="page_size">पेज का साइज़</string>
+    <!-- TODO review -->
+    <string name="page_size_letter">लेटर</string>
+    <!-- TODO review -->
+    <string name="page_size_legal">लीगल</string>
+    <!-- TODO review -->
+    <string name="page_size_same_as_photo">फ़ोटो जितना</string>
+    <!-- TODO review -->
+    <string name="margin">किनारा</string>
+    <!-- TODO review -->
+    <string name="margin_none">कोई नहीं</string>
+    <!-- TODO review -->
+    <string name="margin_small">छोटा</string>
+    <!-- TODO review -->
+    <string name="margin_big">बड़ा</string>
+    <!-- TODO review -->
+    <string name="quality">क्वालिटी</string>
+    <!-- TODO review -->
+    <string name="quality_high">ऊँची</string>
+    <!-- TODO review -->
+    <string name="quality_medium">बीच की</string>
+    <!-- TODO review -->
+    <string name="quality_small">छोटी फ़ाइल</string>
+    <!-- TODO review -->
+    <string name="size_limit">साइज़ की सीमा</string>
+    <!-- TODO review -->
+    <string name="size_no_limit">कोई सीमा नहीं</string>
+    <!-- %1$s = a file size -->
+    <!-- TODO review -->
+    <string name="estimate_about">लगभग %1$s</string>
+    <!-- TODO review -->
+    <string name="estimate_working">साइज़ का अंदाज़ा लग रहा है…</string>
+    <!-- %1$s = the limit -->
+    <!-- TODO review -->
+    <string name="estimate_will_shrink">इसे %1$s से कम करने के लिए छोटा किया जाएगा।</string>
+    <!-- %1$s = the limit -->
+    <!-- TODO review -->
+    <string name="making_pdf_fit">%1$s से कम किया जा रहा है</string>
+    <!-- %1$s = the limit, %2$d = which try -->
+    <!-- TODO review -->
+    <string name="making_pdf_fit_try">%1$s से कम किया जा रहा है (कोशिश %2$d)</string>
+
     <!-- Problems -->
     <!-- TODO review (from PRD §7) -->
     <string name="error_storage_full">फ़ोन की मेमोरी भरी है। कुछ फ़ाइलें हटाकर फिर कोशिश करें।</string>
@@ -162,6 +210,9 @@
     <string name="error_unreadable_photo">एक फ़ोटो पढ़ी नहीं जा सकी। हो सकता है वह खराब हो। कृपया कोई दूसरी फ़ोटो चुनें।</string>
     <!-- TODO review -->
     <string name="error_too_large_for_phone">आपके फ़ोन की मेमोरी कम पड़ गई। कृपया कम पेज के साथ फिर से कोशिश करें।</string>
+    <!-- %1$s = the size limit, %2$s = the smallest the PDF can be -->
+    <!-- TODO review -->
+    <string name="error_target_size_not_reached">%1$s तक छोटा नहीं हो सका। सबसे छोटा: %2$s। बड़ी सीमा चुनें, काला-सफ़ेद चुनें, या कम पेज लें।</string>
     <!-- TODO review (from PRD §7) -->
     <string name="error_unknown">कुछ गड़बड़ हुई। फिर से कोशिश करें।</string>
 

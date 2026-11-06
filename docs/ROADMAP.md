@@ -57,7 +57,7 @@
 ### Milestone 2 — Make the create flow great
 - [x] **2.1 Arrange pages screen.** Thumbnail grid with numbers, drag to reorder, delete, "+ Add more".
 - [x] **2.2 Rotate, crop, filter.** Per-page rotate, crop (crop library — record choice in `docs/decisions/`), Original / B&W / Grey filter.
-- [ ] **2.3 Options sheet.** Page size, margin, quality, target size; estimated file size shown live. Target-size search logic with unit tests (ARCHITECTURE §6).
+- [x] **2.3 Options sheet.** Page size, margin, quality, target size; estimated file size shown live. Target-size search logic with unit tests (ARCHITECTURE §6).
 - [ ] **2.4 Scan with camera.** ML Kit Document Scanner → pages into Arrange screen. Friendly fallback if Play services unavailable. Check whether it works without `INTERNET` permission; record result.
 - [ ] **2.5 Share into the app.** Intent filters for `image/*` (single + multiple) → Arrange screen.
 - [ ] **2.6 ID card mode.** Front + back on one A4 page at real card size; "Make bigger" option. Test by printing at 100%.

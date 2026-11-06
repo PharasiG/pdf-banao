@@ -40,7 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.ui.R
-import io.github.zav.pdfbanao.core.ui.text.messageRes
+import io.github.zav.pdfbanao.core.ui.text.message
 
 // The bottom bar and the short notes of the Arrange pages screen.
 
@@ -154,7 +154,7 @@ internal fun ShowNotes(
             currentOnEvent(ArrangePagesEvent.NoteShown)
         }
     }
-    val errorText = state.error?.let { stringResource(it.messageRes) }
+    val errorText = state.error?.message()
     LaunchedEffect(errorText) {
         if (errorText != null) {
             snackbarHostState.showLongNote(errorText)

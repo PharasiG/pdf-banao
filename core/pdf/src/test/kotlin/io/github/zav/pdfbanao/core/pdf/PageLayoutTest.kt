@@ -2,6 +2,7 @@ package io.github.zav.pdfbanao.core.pdf
 
 import io.github.zav.pdfbanao.core.image.SizeLimit
 import io.github.zav.pdfbanao.core.model.Margin
+import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSize
 import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.core.model.Quality
@@ -41,6 +42,40 @@ class PageLayoutTest {
     fun defaultLimitIsTheSpaceInsideTheSmallMarginAt200Dpi() {
         // (595.28 - 2 × 18) / 72 × 200 = 1553.6 and (841.89 - 2 × 18) / 72 × 200 = 2238.6
         assertEquals(SizeLimit(longSide = 2239, shortSide = 1554), PdfOptions().photoSizeLimit())
+    }
+
+    @Test
+    fun aTriedEncodingSetsThePixelsInsteadOfTheQuality() {
+        val limit = a4NoMargin.photoSizeLimit(PageEncoding(dotsPerInch = 100, jpegQuality = 35))
+
+        assertEquals(SizeLimit(longSide = 1169, shortSide = 827), limit)
+    }
+
+    @Test
+    fun sameAsPhotoPhotosAreAsBigAsOnA4() {
+        assertEquals(
+            a4NoMargin.photoSizeLimit(),
+            a4NoMargin.copy(pageSize = PageSize.SameAsPhoto).photoSizeLimit(),
+        )
+    }
+
+    @Test
+    fun sameAsPhotoGivesThePageThePhotosShapeWithTheMargin() {
+        // 400 × 200 pixels at 200 DPI is 2 × 1 inches: 144 × 72 points, with 18 points around.
+        val options = PdfOptions(pageSize = PageSize.SameAsPhoto, margin = Margin.Small)
+
+        val layout = layoutPage(400, 200, options, dotsPerInch = 200)
+
+        assertEquals(PageLayout(180f, 108f, 18f, 18f, 144f, 72f), layout)
+    }
+
+    @Test
+    fun sameAsPhotoWithoutMarginIsJustThePhoto() {
+        val options = PdfOptions(pageSize = PageSize.SameAsPhoto, margin = Margin.None)
+
+        val layout = layoutPage(300, 600, options, dotsPerInch = 150)
+
+        assertEquals(PageLayout(144f, 288f, 0f, 0f, 144f, 288f), layout)
     }
 
     @Test

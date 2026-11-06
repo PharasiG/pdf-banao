@@ -222,7 +222,13 @@ class PdfBoxCreatorTest {
         onProgress: (JobProgress) -> Unit = {},
     ) = runBlocking {
         output.outputStream().buffered().use {
-            creator.createFromImages(toPages(photoUris), options, it, workFolder, onProgress)
+            creator.createFromImages(
+                toPages(photoUris),
+                options,
+                it,
+                workFolder,
+                onProgress = onProgress,
+            )
         }
     }
 

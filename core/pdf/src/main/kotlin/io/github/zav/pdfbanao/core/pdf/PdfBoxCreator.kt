@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.zav.pdfbanao.core.image.ImageProcessor
 import io.github.zav.pdfbanao.core.image.SizeLimit
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfOptions
 import java.io.ByteArrayOutputStream
@@ -52,16 +53,17 @@ class PdfBoxCreator internal constructor(
         options: PdfOptions,
         output: OutputStream,
         workFolder: File,
+        encoding: PageEncoding,
         onProgress: (JobProgress) -> Unit,
     ) {
         require(pages.isNotEmpty()) { "A PDF needs at least one page" }
         withContext(Dispatchers.IO) {
             newDocument(workFolder).use { document ->
-                val limit = options.photoSizeLimit()
+                val limit = options.photoSizeLimit(encoding)
                 pages.forEachIndexed { index, page ->
                     ensureActive()
                     onProgress(JobProgress(current = index + 1, total = pages.size))
-                    addPhotoPage(document, page, limit, options)
+                    addPhotoPage(document, page, limit, options, encoding)
                 }
                 ensureActive()
                 document.save(output)
@@ -85,14 +87,15 @@ class PdfBoxCreator internal constructor(
         page: PageSource,
         limit: SizeLimit,
         options: PdfOptions,
+        encoding: PageEncoding,
     ) {
         val photo = imageProcessor.decode(page, limit)
         val layout: PageLayout
         val jpeg: ByteArray
         try {
-            layout = layoutPage(photo.width, photo.height, options)
+            layout = layoutPage(photo.width, photo.height, options, encoding.dotsPerInch)
             jpeg = ByteArrayOutputStream(JPEG_BUFFER_BYTES).use {
-                imageProcessor.encodeJpeg(photo, options.quality.jpegQuality, it)
+                imageProcessor.encodeJpeg(photo, encoding.jpegQuality, it)
                 it.toByteArray()
             }
         } finally {
