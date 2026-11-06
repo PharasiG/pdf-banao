@@ -5,7 +5,9 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import io.github.zav.pdfbanao.feature.create.navigation.HomeDestination
+import io.github.zav.pdfbanao.feature.create.navigation.doneScreen
 import io.github.zav.pdfbanao.feature.create.navigation.homeScreen
+import io.github.zav.pdfbanao.feature.create.navigation.navigateToDone
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToSelectedPhotos
 import io.github.zav.pdfbanao.feature.create.navigation.selectedPhotosScreen
 
@@ -19,6 +21,12 @@ fun PdfBanaoNavHost(modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         homeScreen(onPhotosPick = navController::navigateToSelectedPhotos)
-        selectedPhotosScreen(onBack = navController::popBackStack)
+        selectedPhotosScreen(
+            onBack = navController::popBackStack,
+            onPdfSave = navController::navigateToDone,
+        )
+        doneScreen(onMakeAnother = {
+            navController.popBackStack<HomeDestination>(inclusive = false)
+        })
     }
 }

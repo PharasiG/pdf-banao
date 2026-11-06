@@ -54,8 +54,8 @@ data class SelectedPhotosUiState(
     /** Which page is being made. Null until the first page starts. */
     val progress: JobProgress? = null,
     /**
-     * The PDF that was just made and saved, shown in a short note until
-     * [SelectedPhotosEvent.NoteShown]. Task 1.5 shows the Done screen instead.
+     * The PDF that was just made and saved. [SelectedPhotosRoute] then opens the Done screen and
+     * sends [SelectedPhotosEvent.DoneScreenOpen].
      */
     val savedPdf: PdfDocumentInfo? = null,
     /** A problem to tell the user about, until [SelectedPhotosEvent.ErrorShown]. */
@@ -95,7 +95,10 @@ sealed interface SelectedPhotosEvent {
     /** The user tapped Cancel (or Back) while the PDF was being made. */
     data object CancelClick : SelectedPhotosEvent
 
-    /** The "PDF is ready" or permission note was shown and has gone away. */
+    /** [SelectedPhotosRoute] has opened the Done screen for the saved PDF. */
+    data object DoneScreenOpen : SelectedPhotosEvent
+
+    /** The permission note was shown and has gone away. */
     data object NoteShown : SelectedPhotosEvent
 
     /** The problem message was shown and has gone away. */
@@ -150,8 +153,9 @@ class SelectedPhotosViewModel @AssistedInject constructor(
 
             SelectedPhotosEvent.CancelClick -> cancelPdf()
 
-            SelectedPhotosEvent.NoteShown ->
-                _state.update { it.copy(savedPdf = null, showPermissionNeeded = false) }
+            SelectedPhotosEvent.DoneScreenOpen -> _state.update { it.copy(savedPdf = null) }
+
+            SelectedPhotosEvent.NoteShown -> _state.update { it.copy(showPermissionNeeded = false) }
 
             SelectedPhotosEvent.ErrorShown -> _state.update { it.copy(error = null) }
 

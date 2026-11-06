@@ -50,7 +50,7 @@
 - [x] **1.2 Image processing.** `:core:image` `ImageProcessor`: decode at reduced size, fix EXIF rotation, encode JPEG at given quality. Unit/instrumented tests with sample photos.
 - [x] **1.3 Make the PDF.** `PdfCreator.createFromImages` with default options (A4, small margin, medium quality), one page at a time, progress callback. `JobRunner` with cancel. Progress screen.
 - [x] **1.4 Name and save.** Name dialog (default name, text pre-selected, bad characters removed, `(1)` for duplicates). Save to `Documents/PDF Banao` via MediaStore (and legacy path for Android 8–9). Room `documents` table + `DocumentRepository`.
-- [ ] **1.5 Done screen.** Tick, name, pages, size. Share on WhatsApp (if installed), Share, Open, Save as (SAF), Print, Make another.
+- [x] **1.5 Done screen.** Tick, name, pages, size. Share on WhatsApp (if installed), Share, Open, Save as (SAF), Print, Make another.
 
 **Milestone check:** pick 30 photos → PDF → share on WhatsApp works on the emulator and a real phone. 🎉 This is your first usable app.
 

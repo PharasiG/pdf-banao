@@ -45,11 +45,6 @@
     </plurals>
     <!-- The big button at the bottom that makes one PDF from all the photos -->
     <string name="make_pdf">Make PDF</string>
-    <!-- Short note after the PDF is made. %1$d = pages, %2$s = file size. Example: "Your PDF is ready: 12 pages, 2.4 MB." -->
-    <plurals name="pdf_ready">
-        <item quantity="one">Your PDF is ready: %1$d page, %2$s.</item>
-        <item quantity="other">Your PDF is ready: %1$d pages, %2$s.</item>
-    </plurals>
 
     <!-- Name dialog, opened by "Make PDF" (PRD F5). The confirm button uses make_pdf, the other cancel. -->
     <string name="name_dialog_title">Name your PDF</string>
@@ -59,6 +54,32 @@
     <string name="pdf_file_ending" translatable="false">.pdf</string>
     <!-- Android 8 and 9 only, after the user said no to saving files. The note has a "Settings" button. -->
     <string name="storage_permission_needed">To save your PDF, PDF Banao needs permission to store files. Tap Make PDF and choose Allow, or allow it in Settings.</string>
+
+    <!-- Done screen, after the PDF is saved (PRD F6) -->
+    <string name="done_title">Your PDF is saved</string>
+    <!-- Under the PDF's name. %1$d = pages, %2$s = file size. Example: "12 pages · 2.4 MB" -->
+    <plurals name="done_pages_and_size">
+        <item quantity="one">%1$d page · %2$s</item>
+        <item quantity="other">%1$d pages · %2$s</item>
+    </plurals>
+    <!-- Where to find the PDF in the Files app. "Documents" and "PDF Banao" are the real folder names. -->
+    <string name="done_saved_in">Saved in Documents › PDF Banao</string>
+    <!-- Buttons. Each one does one thing with the PDF. -->
+    <string name="share_on_whatsapp">Share on WhatsApp</string>
+    <string name="share_on_whatsapp_business">Share on WhatsApp Business</string>
+    <string name="share">Share</string>
+    <!-- Title of Android's share menu -->
+    <string name="share_pdf_title">Share PDF</string>
+    <string name="open">Open</string>
+    <!-- Opens Android's "save to" screen, to put a copy anywhere (PRD §7: not "Export") -->
+    <string name="save_as">Save as</string>
+    <!-- The Save as button while the copy is being made -->
+    <string name="saving_copy">Saving…</string>
+    <string name="print">Print</string>
+    <string name="make_another">Make another PDF</string>
+    <!-- Short notes at the bottom of the Done screen -->
+    <string name="copy_saved">A copy of your PDF was saved.</string>
+    <string name="no_app_to_open">No app on this phone can open PDFs. Tap Share to send it to an app that can.</string>
 
     <!-- Problems (docs/ARCHITECTURE.md §7). Each one says what to do next. -->
     <string name="error_storage_full">Phone storage is full. Delete some files and try again.</string>

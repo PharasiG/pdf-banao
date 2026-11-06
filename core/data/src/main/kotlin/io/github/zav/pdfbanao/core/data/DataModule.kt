@@ -34,6 +34,12 @@ internal interface DataBindings {
 
     @Binds
     fun storagePermission(permission: AndroidStoragePermission): StoragePermission
+
+    @Binds
+    fun whatsAppApps(apps: AndroidWhatsAppApps): WhatsAppApps
+
+    @Binds
+    fun saveAs(saveAs: ContentResolverSaveAs): SaveAs
 }
 
 /** Makes the app's one [JobRunner]. */

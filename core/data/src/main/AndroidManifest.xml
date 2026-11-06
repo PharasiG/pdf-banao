@@ -18,6 +18,15 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <!--
+        "Share on WhatsApp" on the Done screen (PRD F6) is shown only if WhatsApp is on the phone.
+        Since Android 11, the app can only see the other apps it names here.
+    -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
+
     <application>
         <!--
             Lets other apps (WhatsApp, PDF viewers) open the PDFs saved on Android 8 and 9, only when

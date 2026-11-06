@@ -161,7 +161,7 @@ class SelectedPhotosViewModelTest {
     }
 
     @Test
-    fun savedPdfIsShownUntilTheNoteGoesAway() = runTest {
+    fun savedPdfIsGivenOnceToOpenTheDoneScreen() = runTest {
         val viewModel = viewModel(photos(3))
 
         viewModel.makePdf("Bills")
@@ -172,7 +172,7 @@ class SelectedPhotosViewModelTest {
         assertNull(state.progress)
         assertEquals(FakePhotosToPdf.saved("Bills", pageCount = 3), state.savedPdf)
 
-        viewModel.onEvent(SelectedPhotosEvent.NoteShown)
+        viewModel.onEvent(SelectedPhotosEvent.DoneScreenOpen)
 
         assertNull(viewModel.state.value.savedPdf)
     }

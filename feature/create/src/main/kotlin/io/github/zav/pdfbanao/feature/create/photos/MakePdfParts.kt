@@ -32,13 +32,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.model.AppError
-import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
-import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 import io.github.zav.pdfbanao.core.ui.text.messageRes
 
 // The parts of the Selected photos screen that are about making the PDF.
@@ -86,33 +83,17 @@ internal fun MakePdfBar(
 }
 
 /**
- * Shows "Your PDF is ready", the permission note and problem messages as notes at the bottom of
- * the screen, one at a time. Each one stays a while (and has a close button), because some people
- * read slowly.
+ * Shows the permission note and problem messages as notes at the bottom of the screen, one at a
+ * time. Each one stays a while (and has a close button), because some people read slowly.
  */
 @Composable
 internal fun ShowNotes(
-    savedPdf: PdfDocumentInfo?,
     showPermissionNeeded: Boolean,
     error: AppError?,
     snackbarHostState: SnackbarHostState,
     onEvent: (SelectedPhotosEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val readyText = savedPdf?.let {
-        pluralStringResource(
-            R.plurals.pdf_ready,
-            it.pageCount,
-            it.pageCount,
-            formatFileSize(it.sizeBytes),
-        )
-    }
-    LaunchedEffect(readyText) {
-        if (readyText != null) {
-            snackbarHostState.showLongNote(readyText)
-            currentOnEvent(SelectedPhotosEvent.NoteShown)
-        }
-    }
     val permissionText = stringResource(R.string.storage_permission_needed)
     val settingsText = stringResource(R.string.settings)
     LaunchedEffect(showPermissionNeeded) {

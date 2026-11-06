@@ -70,12 +70,6 @@
     </plurals>
     <!-- TODO review -->
     <string name="make_pdf">PDF बनाएँ</string>
-    <!-- %1$d = pages, %2$s = file size, like "2.4 MB" -->
-    <!-- TODO review -->
-    <plurals name="pdf_ready">
-        <item quantity="one">आपकी PDF तैयार है: %1$d पेज, %2$s।</item>
-        <item quantity="other">आपकी PDF तैयार है: %1$d पेज, %2$s।</item>
-    </plurals>
 
     <!-- Name dialog -->
     <!-- TODO review -->
@@ -84,6 +78,41 @@
     <string name="name_dialog_label">PDF का नाम</string>
     <!-- TODO review -->
     <string name="storage_permission_needed">आपकी PDF सेव करने के लिए PDF बनाओ को फ़ाइलें रखने की अनुमति चाहिए। PDF बनाएँ दबाएँ और अनुमति दें चुनें, या सेटिंग में अनुमति दें।</string>
+
+    <!-- Done screen -->
+    <!-- TODO review -->
+    <string name="done_title">आपकी PDF सेव हो गई</string>
+    <!-- %1$d = pages, %2$s = file size, like "2.4 MB" -->
+    <!-- TODO review -->
+    <plurals name="done_pages_and_size">
+        <item quantity="one">%1$d पेज · %2$s</item>
+        <item quantity="other">%1$d पेज · %2$s</item>
+    </plurals>
+    <!-- "Documents" and "PDF Banao" are the real folder names, so they stay in English. -->
+    <!-- TODO review -->
+    <string name="done_saved_in">Documents › PDF Banao फ़ोल्डर में सेव हुई</string>
+    <!-- TODO review -->
+    <string name="share_on_whatsapp">WhatsApp पर भेजें</string>
+    <!-- TODO review -->
+    <string name="share_on_whatsapp_business">WhatsApp Business पर भेजें</string>
+    <!-- TODO review -->
+    <string name="share">शेयर करें</string>
+    <!-- TODO review -->
+    <string name="share_pdf_title">PDF शेयर करें</string>
+    <!-- TODO review -->
+    <string name="open">खोलें</string>
+    <!-- TODO review (from PRD §7) -->
+    <string name="save_as">इस जगह सेव करें</string>
+    <!-- TODO review -->
+    <string name="saving_copy">सेव हो रही है…</string>
+    <!-- TODO review -->
+    <string name="print">प्रिंट करें</string>
+    <!-- TODO review -->
+    <string name="make_another">एक और PDF बनाएँ</string>
+    <!-- TODO review -->
+    <string name="copy_saved">आपकी PDF की एक कॉपी सेव हो गई।</string>
+    <!-- TODO review -->
+    <string name="no_app_to_open">इस फ़ोन में PDF खोलने वाला कोई ऐप नहीं है। शेयर करें दबाकर इसे ऐसे ऐप में भेजें जो इसे खोल सके।</string>
 
     <!-- Problems -->
     <!-- TODO review (from PRD §7) -->

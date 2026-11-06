@@ -23,12 +23,21 @@ fun NavController.navigateToSelectedPhotos(photoUris: List<String>) {
     navigate(SelectedPhotosDestination(photoUris))
 }
 
-/** Adds the Selected photos screen to the app's navigation map. */
-fun NavGraphBuilder.selectedPhotosScreen(onBack: () -> Unit) {
+/**
+ * Adds the Selected photos screen to the app's navigation map.
+ *
+ * @param onPdfSave called with the new PDF's id in My PDFs once it is saved, to open the Done
+ *   screen.
+ */
+fun NavGraphBuilder.selectedPhotosScreen(
+    onBack: () -> Unit,
+    onPdfSave: (documentId: Long) -> Unit,
+) {
     composable<SelectedPhotosDestination> { backStackEntry ->
         SelectedPhotosRoute(
             photoUris = backStackEntry.toRoute<SelectedPhotosDestination>().photoUris,
             onBack = onBack,
+            onPdfSave = onPdfSave,
         )
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,11 +62,13 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
  *
  * @param photoUris the picked photos' addresses, from the navigation route.
  * @param onBack goes back to the screen before (Home).
+ * @param onPdfSave opens the Done screen for the PDF that was just saved (its id in My PDFs).
  */
 @Composable
 fun SelectedPhotosRoute(
     photoUris: List<String>,
     onBack: () -> Unit,
+    onPdfSave: (documentId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SelectedPhotosViewModel =
         hiltViewModel<SelectedPhotosViewModel, SelectedPhotosViewModel.Factory> { factory ->
@@ -87,6 +90,14 @@ fun SelectedPhotosRoute(
         state.permissionToAsk?.let { permission ->
             permissionRequest.launch(permission)
             viewModel.onEvent(SelectedPhotosEvent.StoragePermissionAsked)
+        }
+    }
+
+    val currentOnPdfSave by rememberUpdatedState(onPdfSave)
+    LaunchedEffect(state.savedPdf) {
+        state.savedPdf?.let { savedPdf ->
+            currentOnPdfSave(savedPdf.id)
+            viewModel.onEvent(SelectedPhotosEvent.DoneScreenOpen)
         }
     }
 
@@ -147,7 +158,6 @@ private fun PhotoListScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     ShowNotes(
-        savedPdf = state.savedPdf,
         showPermissionNeeded = state.showPermissionNeeded,
         error = state.error,
         snackbarHostState = snackbarHostState,

@@ -1,7 +1,6 @@
 package io.github.zav.pdfbanao.feature.create.photos
 
 import android.content.Context
-import android.text.format.Formatter
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -26,10 +25,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.JobProgress
-import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
-import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -167,30 +164,6 @@ class SelectedPhotosScreenTest {
         pressPhoneBack()
 
         assertEquals(listOf(SelectedPhotosEvent.CancelClick), events)
-    }
-
-    @Test
-    fun pdfReadyNoteSaysPagesAndSizeThenSaysItWasShown() {
-        composeTestRule.mainClock.autoAdvance = false
-        val savedPdf = PdfDocumentInfo(
-            id = 1,
-            uri = "content://test/pdf",
-            name = "Bills.pdf",
-            sizeBytes = 2_400_000,
-            pageCount = 12,
-            createdAt = Instant.EPOCH,
-            isLocked = false,
-        )
-        showScreen(SelectedPhotosUiState(photoUris = photos(12), savedPdf = savedPdf))
-
-        composeTestRule.mainClock.advanceTimeBy(1_000)
-        val size = Formatter.formatShortFileSize(context, savedPdf.sizeBytes)
-        val note = context.resources.getQuantityString(R.plurals.pdf_ready, 12, 12, size)
-        composeTestRule.onNodeWithText(note).assertIsDisplayed()
-
-        // A long note stays for 10 seconds.
-        composeTestRule.mainClock.advanceTimeBy(15_000)
-        assertTrue(SelectedPhotosEvent.NoteShown in events)
     }
 
     @Test
