@@ -9,6 +9,14 @@
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
+    <!--
+        Without this line, Gradle's manifest merger adds READ_EXTERNAL_STORAGE by itself ("implied" by
+        WRITE_EXTERNAL_STORAGE), for every Android version. Declared here, it is limited to Android 8
+        and 9 too. Check with: aapt2 dump permissions app-debug.apk
+    -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application>
         <!--

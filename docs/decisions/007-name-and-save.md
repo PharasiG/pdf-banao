@@ -54,6 +54,9 @@ folder is deleted at the end, whatever happens. `PdfFolder` does the saving, in 
   and then renamed. The rename fails instead of replacing a file that appeared in the meantime. The media
   scanner is told about the new file. Other apps open it through a `FileProvider` (`<app id>.files`) that can
   only give out files from `Documents/PDF Banao`.
+  The manifest also declares `READ_EXTERNAL_STORAGE` with `maxSdkVersion="28"`. Without it, Gradle's manifest
+  merger adds `READ_EXTERNAL_STORAGE` by itself ("implied" by the write permission) for **every** Android version,
+  which CLAUDE.md forbids. Found in task 1.5. Check the final app with `aapt2 dump permissions app-debug.apk`.
 
 When the copy fails or is cancelled before the file is visible, it is deleted: no half-written PDF ever
 appears. If Cancel comes after the file is visible, the PDF is still added to My PDFs, so the list matches the folder.
