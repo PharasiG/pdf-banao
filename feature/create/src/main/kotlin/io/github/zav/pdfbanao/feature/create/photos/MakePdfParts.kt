@@ -1,5 +1,9 @@
 package io.github.zav.pdfbanao.feature.create.photos
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,8 +35,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.zav.pdfbanao.core.data.MadePdf
 import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 import io.github.zav.pdfbanao.core.ui.text.messageRes
@@ -81,18 +86,20 @@ internal fun MakePdfBar(
 }
 
 /**
- * Shows "Your PDF is ready" and problem messages as notes at the bottom of the screen, one at a
- * time. Each one stays a while (and has a close button), because some people read slowly.
+ * Shows "Your PDF is ready", the permission note and problem messages as notes at the bottom of
+ * the screen, one at a time. Each one stays a while (and has a close button), because some people
+ * read slowly.
  */
 @Composable
 internal fun ShowNotes(
-    madePdf: MadePdf?,
+    savedPdf: PdfDocumentInfo?,
+    showPermissionNeeded: Boolean,
     error: AppError?,
     snackbarHostState: SnackbarHostState,
     onEvent: (SelectedPhotosEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val readyText = madePdf?.let {
+    val readyText = savedPdf?.let {
         pluralStringResource(
             R.plurals.pdf_ready,
             it.pageCount,
@@ -103,7 +110,18 @@ internal fun ShowNotes(
     LaunchedEffect(readyText) {
         if (readyText != null) {
             snackbarHostState.showLongNote(readyText)
-            currentOnEvent(SelectedPhotosEvent.PdfReadyShown)
+            currentOnEvent(SelectedPhotosEvent.NoteShown)
+        }
+    }
+    val permissionText = stringResource(R.string.storage_permission_needed)
+    val settingsText = stringResource(R.string.settings)
+    LaunchedEffect(showPermissionNeeded) {
+        if (showPermissionNeeded) {
+            val result = snackbarHostState.showLongNote(permissionText, action = settingsText)
+            if (result == SnackbarResult.ActionPerformed) {
+                currentOnEvent(SelectedPhotosEvent.AppSettingsClick)
+            }
+            currentOnEvent(SelectedPhotosEvent.NoteShown)
         }
     }
     val errorText = error?.let { stringResource(it.messageRes) }
@@ -115,6 +133,21 @@ internal fun ShowNotes(
     }
 }
 
-private suspend fun SnackbarHostState.showLongNote(text: String) {
-    showSnackbar(message = text, withDismissAction = true, duration = SnackbarDuration.Long)
+private suspend fun SnackbarHostState.showLongNote(
+    text: String,
+    action: String? = null,
+): SnackbarResult = showSnackbar(
+    message = text,
+    actionLabel = action,
+    withDismissAction = true,
+    duration = SnackbarDuration.Long,
+)
+
+/** Opens this app's page in the phone's Settings, where the user can allow a permission. */
+internal fun Context.openAppSettings() {
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", packageName, null),
+    )
+    startActivity(intent)
 }

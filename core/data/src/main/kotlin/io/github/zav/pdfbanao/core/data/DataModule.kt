@@ -2,13 +2,21 @@ package io.github.zav.pdfbanao.core.data
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Build
+import android.os.Environment
 import android.util.Log
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.zav.pdfbanao.core.data.database.DocumentDao
+import io.github.zav.pdfbanao.core.data.database.PdfBanaoDatabase
+import java.io.File
+import java.time.Clock
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +28,12 @@ import kotlinx.coroutines.SupervisorJob
 internal interface DataBindings {
     @Binds
     fun photosToPdf(photosToPdf: WorkFolderPhotosToPdf): PhotosToPdf
+
+    @Binds
+    fun documentRepository(repository: RoomDocumentRepository): DocumentRepository
+
+    @Binds
+    fun storagePermission(permission: AndroidStoragePermission): StoragePermission
 }
 
 /** Makes the app's one [JobRunner]. */
@@ -40,3 +54,44 @@ internal object JobRunnerModule {
 
     private const val TAG = "JobRunner"
 }
+
+/** Where PDFs are saved, the database, and the clock. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal object StorageModule {
+    @Provides
+    fun pdfFolder(@ApplicationContext context: Context): PdfFolder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStorePdfFolder(context.contentResolver)
+        } else {
+            // Only used on Android 8 and 9, where this is the way to find the Documents folder.
+            @Suppress("DEPRECATION")
+            val documents = Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_DOCUMENTS,
+            )
+            LegacyPdfFolder(
+                context = context,
+                folder = File(documents, PDF_FOLDER_NAME),
+                fileProviderAuthority = fileProviderAuthority(context),
+            )
+        }
+
+    @Provides
+    @Singleton
+    fun database(@ApplicationContext context: Context): PdfBanaoDatabase =
+        Room.databaseBuilder<PdfBanaoDatabase>(context, PdfBanaoDatabase.FILE_NAME)
+            // Android's own SQLite, so the app doesn't carry a copy of it.
+            .setDriver(AndroidSQLiteDriver())
+            .setQueryCoroutineContext(Dispatchers.IO)
+            .build()
+
+    @Provides
+    fun documentDao(database: PdfBanaoDatabase): DocumentDao = database.documentDao()
+
+    /** The phone's clock, in the phone's time zone. Tests use a fixed one. */
+    @Provides
+    fun clock(): Clock = Clock.systemDefaultZone()
+}
+
+/** The FileProvider in this module's AndroidManifest.xml. */
+internal fun fileProviderAuthority(context: Context) = "${context.packageName}.files"

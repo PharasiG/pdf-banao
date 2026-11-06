@@ -13,8 +13,8 @@ import kotlinx.coroutines.withContext
 /**
  * Where the app's files live (docs/ARCHITECTURE.md §5).
  *
- * For now only the work folders: each job keeps its unfinished files in its own folder,
- * `cacheDir/work/<jobId>/`. Task 1.4 adds saving PDFs to `Documents/PDF Banao`.
+ * The work folders: each job keeps its unfinished files in its own folder,
+ * `cacheDir/work/<jobId>/`. Finished PDFs are saved by [PdfFolder].
  * All functions run off the main thread by themselves.
  */
 @Singleton

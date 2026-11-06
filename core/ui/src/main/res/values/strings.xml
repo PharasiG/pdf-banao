@@ -51,6 +51,15 @@
         <item quantity="other">Your PDF is ready: %1$d pages, %2$s.</item>
     </plurals>
 
+    <!-- Name dialog, opened by "Make PDF" (PRD F5). The confirm button uses make_pdf, the other cancel. -->
+    <string name="name_dialog_title">Name your PDF</string>
+    <!-- Label of the box with the name -->
+    <string name="name_dialog_label">PDF name</string>
+    <!-- Shown after the name, inside the box. A file type, not translated. -->
+    <string name="pdf_file_ending" translatable="false">.pdf</string>
+    <!-- Android 8 and 9 only, after the user said no to saving files. The note has a "Settings" button. -->
+    <string name="storage_permission_needed">To save your PDF, PDF Banao needs permission to store files. Tap Make PDF and choose Allow, or allow it in Settings.</string>
+
     <!-- Problems (docs/ARCHITECTURE.md §7). Each one says what to do next. -->
     <string name="error_storage_full">Phone storage is full. Delete some files and try again.</string>
     <string name="error_file_not_found">A file could not be opened. It may have been moved or deleted. Please pick it again.</string>

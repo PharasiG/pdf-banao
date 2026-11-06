@@ -77,6 +77,14 @@
         <item quantity="other">आपकी PDF तैयार है: %1$d पेज, %2$s।</item>
     </plurals>
 
+    <!-- Name dialog -->
+    <!-- TODO review -->
+    <string name="name_dialog_title">अपनी PDF का नाम रखें</string>
+    <!-- TODO review -->
+    <string name="name_dialog_label">PDF का नाम</string>
+    <!-- TODO review -->
+    <string name="storage_permission_needed">आपकी PDF सेव करने के लिए PDF बनाओ को फ़ाइलें रखने की अनुमति चाहिए। PDF बनाएँ दबाएँ और अनुमति दें चुनें, या सेटिंग में अनुमति दें।</string>
+
     <!-- Problems -->
     <!-- TODO review (from PRD §7) -->
     <string name="error_storage_full">फ़ोन की मेमोरी भरी है। कुछ फ़ाइलें हटाकर फिर कोशिश करें।</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only files the FileProvider can give out: the PDFs in Documents/PDF Banao (Android 8 and 9). -->
+<paths>
+    <external-path
+        name="pdfs"
+        path="Documents/PDF Banao/" />
+</paths>

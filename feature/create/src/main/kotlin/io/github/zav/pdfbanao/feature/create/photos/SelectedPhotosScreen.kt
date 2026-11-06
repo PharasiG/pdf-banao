@@ -1,6 +1,8 @@
 package io.github.zav.pdfbanao.feature.create.photos
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +29,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -69,13 +73,29 @@ fun SelectedPhotosRoute(
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     // Ignores a second quick tap on the back arrow, which would otherwise close Home too.
     val goBack = dropUnlessResumed(block = onBack)
+
+    // Android 8 and 9 only: the permission to save the PDF in Documents/PDF Banao.
+    val permissionRequest = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { isGranted ->
+        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionResult(isGranted))
+    }
+    LaunchedEffect(state.permissionToAsk) {
+        state.permissionToAsk?.let { permission ->
+            permissionRequest.launch(permission)
+            viewModel.onEvent(SelectedPhotosEvent.StoragePermissionAsked)
+        }
+    }
+
     SelectedPhotosScreen(
         state = state,
         onEvent = { event ->
             when (event) {
                 SelectedPhotosEvent.BackClick -> goBack()
+                SelectedPhotosEvent.AppSettingsClick -> context.openAppSettings()
                 else -> viewModel.onEvent(event)
             }
         },
@@ -85,8 +105,8 @@ fun SelectedPhotosRoute(
 
 /**
  * Draws the photos the user picked, as a simple list: a small picture and its page number, with
- * a big "Make PDF" button at the bottom. While the PDF is being made, the whole screen shows its
- * progress instead ("Page 7 of 30") with a Cancel button.
+ * a big "Make PDF" button at the bottom, which opens the name dialog. While the PDF is being made,
+ * the whole screen shows its progress instead ("Page 7 of 30") with a Cancel button.
  * No logic here: it only shows [state] and sends [SelectedPhotosEvent]s.
  */
 @Composable
@@ -108,6 +128,13 @@ fun SelectedPhotosScreen(
     } else {
         PhotoListScreen(state = state, onEvent = onEvent, modifier = modifier)
     }
+    state.suggestedName?.let { suggestedName ->
+        NameDialog(
+            suggestedName = suggestedName,
+            onConfirm = { onEvent(SelectedPhotosEvent.NameConfirm(it)) },
+            onDismiss = { onEvent(SelectedPhotosEvent.NameDismiss) },
+        )
+    }
 }
 
 /** The list of photos with the top bar, the "Make PDF" button and the short notes. */
@@ -120,7 +147,8 @@ private fun PhotoListScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     ShowNotes(
-        madePdf = state.madePdf,
+        savedPdf = state.savedPdf,
+        showPermissionNeeded = state.showPermissionNeeded,
         error = state.error,
         snackbarHostState = snackbarHostState,
         onEvent = onEvent,

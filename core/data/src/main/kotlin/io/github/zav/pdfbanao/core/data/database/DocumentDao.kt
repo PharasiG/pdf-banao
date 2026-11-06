@@ -1,0 +1,25 @@
+package io.github.zav.pdfbanao.core.data.database
+
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import kotlinx.coroutines.flow.Flow
+
+/** Reads and writes the `documents` table. */
+@Dao
+internal interface DocumentDao {
+    /**
+     * Adds a row and gives back its new id. A row for the same file (same `uri`) is replaced:
+     * the file's name can come back after the old file was deleted outside the app.
+     */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(document: DocumentEntity): Long
+
+    @Query("SELECT * FROM documents WHERE id = :id")
+    suspend fun get(id: Long): DocumentEntity?
+
+    /** Every row, newest first. A new list comes each time the table changes. */
+    @Query("SELECT * FROM documents ORDER BY createdAt DESC, id DESC")
+    fun observeAll(): Flow<List<DocumentEntity>>
+}

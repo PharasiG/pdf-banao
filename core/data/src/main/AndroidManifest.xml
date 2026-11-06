@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Android 8 and 9 only: saving PDFs in Documents/PDF Banao (docs/ARCHITECTURE.md §5).
+        Android 10 and newer save through MediaStore, which needs no permission.
+        Never MANAGE_EXTERNAL_STORAGE or READ_MEDIA_* (CLAUDE.md).
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application>
+        <!--
+            Lets other apps (WhatsApp, PDF viewers) open the PDFs saved on Android 8 and 9, only when
+            the app shares one. On Android 10 and newer, MediaStore does this instead.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/pdf_banao_file_paths" />
+        </provider>
+    </application>
+
+</manifest>

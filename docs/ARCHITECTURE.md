@@ -40,7 +40,7 @@
 | State | ViewModel + `StateFlow<UiState>` (one-way data flow) | Screen just draws the state; easy to test |
 | Background work | Kotlin Coroutines | Keeps UI smooth |
 | Dependency injection | Hilt (with KSP) | Standard, works well with ViewModels |
-| Local database | Room | Remembers the list of "My PDFs" |
+| Local database | Room (Room 3, `androidx.room3`, with Android's own SQLite) | Remembers the list of "My PDFs" |
 | Settings storage | DataStore (Preferences) | Simple key-value settings |
 | Image loading/thumbnails | Coil 3 | Small, Compose-friendly |
 | **Making / editing PDFs** | **PdfBox-Android** (Apache 2.0) | Merge, split, encrypt, and puts photos in as JPEG (small files) |
@@ -113,7 +113,8 @@ interface PdfRendererService {
 ### `:core:data`
 Where files and records live.
 - `DocumentRepository` — list / add / rename / delete / search My PDFs (Room + file system together).
-- `FileStore` — save to `Documents/PDF Banao` (MediaStore), "Save as" (SAF), temp files, cleanup.
+- `FileStore` — work folders (temp files) and their cleanup.
+- `PdfFolder` — save to `Documents/PDF Banao` (MediaStore on Android 10+, own file + FileProvider on 8–9; decision 007).
 - `SettingsRepository` — DataStore.
 - `JobRunner` — runs one heavy job at a time, reports progress (see §6).
 
