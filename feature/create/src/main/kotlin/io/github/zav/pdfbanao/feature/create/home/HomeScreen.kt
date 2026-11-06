@@ -50,14 +50,16 @@ import io.github.zav.pdfbanao.core.ui.component.ToolTile
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import io.github.zav.pdfbanao.feature.create.arrange.MAX_PHOTOS
+import io.github.zav.pdfbanao.feature.create.arrange.ScannerUnavailableDialog
+import io.github.zav.pdfbanao.feature.create.arrange.rememberDocumentScanner
 import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
 
 /**
- * Connects [HomeScreen] to its [HomeViewModel], and opens the Android photo picker when the
- * ViewModel asks for it.
+ * Connects [HomeScreen] to its [HomeViewModel], and opens the Android photo picker or the camera
+ * scanner when the ViewModel asks for it.
  *
- * @param onPhotosPick called with the picked photos' addresses (content URIs), in the order the
- *   user picked them. Not called if the user closes the picker without picking anything.
+ * @param onPhotosPick called with the picked photos' (or scanned pages') addresses, in order. Not
+ *   called if the user closes the picker or scanner without anything.
  */
 @Composable
 fun HomeRoute(
@@ -72,6 +74,17 @@ fun HomeRoute(
         if (state.openPhotoPicker) {
             openPhotoPicker()
             viewModel.onEvent(HomeEvent.PhotoPickerOpened)
+        }
+    }
+
+    val openScanner = rememberDocumentScanner(
+        onPagesScan = onPhotosPick,
+        onUnavailable = { viewModel.onEvent(HomeEvent.ScannerUnavailable) },
+    )
+    LaunchedEffect(state.openScanner) {
+        if (state.openScanner) {
+            openScanner(MAX_PHOTOS)
+            viewModel.onEvent(HomeEvent.ScannerOpened)
         }
     }
 
@@ -96,6 +109,12 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val comingSoonText = stringResource(R.string.coming_soon)
     val currentOnEvent by rememberUpdatedState(onEvent)
+    if (state.showScannerUnavailable) {
+        ScannerUnavailableDialog(
+            onPickFromGallery = { onEvent(HomeEvent.PickFromGalleryClick) },
+            onDismiss = { onEvent(HomeEvent.ScannerUnavailableDismiss) },
+        )
+    }
     LaunchedEffect(state.showComingSoon) {
         if (state.showComingSoon) {
             snackbarHostState.showSnackbar(comingSoonText)

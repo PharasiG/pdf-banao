@@ -347,6 +347,30 @@ class ArrangePagesScreenTest {
     }
 
     @Test
+    fun addMoreOffersTheGalleryOrTheCamera() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showAddMoreChoice = true))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.add_from_gallery)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.home_scan)).performClick()
+
+        assertEquals(
+            listOf(ArrangePagesEvent.AddFromGalleryClick, ArrangePagesEvent.AddByScanClick),
+            events,
+        )
+    }
+
+    @Test
+    fun withoutTheScannerTheGalleryIsOffered() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showScannerUnavailable = true))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.scanner_unavailable_message))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.pick_from_gallery)).performClick()
+
+        assertEquals(listOf(ArrangePagesEvent.AddFromGalleryClick), events)
+    }
+
+    @Test
     fun withNoPagesMakePdfIsOffAndItSaysWhatToDo() {
         showScreen(ArrangePagesUiState(pages = emptyList()))
 

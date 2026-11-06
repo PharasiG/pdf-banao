@@ -139,6 +139,13 @@
     <!-- The same, when the app tries again. %1$s = the limit, %2$d = which try (2, 3 …). -->
     <string name="making_pdf_fit_try">Making it fit under %1$s (try %2$d)</string>
 
+    <!-- Scan with camera (PRD F2). Shown when Google Play services is missing or too old. -->
+    <string name="scanner_unavailable_title">Scanning isn\'t available</string>
+    <string name="scanner_unavailable_message">Scanning needs Google Play services, which is missing or too old on this phone. You can pick photos of your papers from the gallery instead.</string>
+    <string name="pick_from_gallery">Pick from gallery</string>
+    <!-- "Add more" on the Arrange pages screen: where the new pages come from -->
+    <string name="add_from_gallery">Photos from gallery</string>
+
     <!-- Problems (docs/ARCHITECTURE.md §7). Each one says what to do next. -->
     <string name="error_storage_full">Phone storage is full. Delete some files and try again.</string>
     <string name="error_file_not_found">A file could not be opened. It may have been moved or deleted. Please pick it again.</string>

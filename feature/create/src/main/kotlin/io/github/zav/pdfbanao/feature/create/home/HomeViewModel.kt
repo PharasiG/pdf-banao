@@ -20,6 +20,13 @@ data class HomeUiState(
      * [HomeRoute] opens it, then sends [HomeEvent.PhotoPickerOpened].
      */
     val openPhotoPicker: Boolean = false,
+    /**
+     * True when the camera scanner should open.
+     * [HomeRoute] opens it, then sends [HomeEvent.ScannerOpened].
+     */
+    val openScanner: Boolean = false,
+    /** True while the "Scanning isn't available" dialog is open (PRD F2). */
+    val showScannerUnavailable: Boolean = false,
 )
 
 /** Every button on the Home screen. */
@@ -50,6 +57,18 @@ sealed interface HomeEvent {
 
     /** The photo picker was opened. */
     data object PhotoPickerOpened : HomeEvent
+
+    /** The camera scanner was opened. */
+    data object ScannerOpened : HomeEvent
+
+    /** The camera scanner couldn't start (no or old Google Play services). */
+    data object ScannerUnavailable : HomeEvent
+
+    /** "Pick from gallery" in the "Scanning isn't available" dialog. */
+    data object PickFromGalleryClick : HomeEvent
+
+    /** The "Scanning isn't available" dialog was closed. */
+    data object ScannerUnavailableDismiss : HomeEvent
 }
 
 @HiltViewModel
@@ -60,14 +79,28 @@ class HomeViewModel @Inject constructor() : ViewModel() {
     fun onEvent(event: HomeEvent) {
         when (event) {
             is HomeEvent.ButtonClick -> onButtonClick(event.button)
+
             HomeEvent.ComingSoonShown -> _state.update { it.copy(showComingSoon = false) }
+
             HomeEvent.PhotoPickerOpened -> _state.update { it.copy(openPhotoPicker = false) }
+
+            HomeEvent.ScannerOpened -> _state.update { it.copy(openScanner = false) }
+
+            HomeEvent.ScannerUnavailable -> _state.update { it.copy(showScannerUnavailable = true) }
+
+            HomeEvent.PickFromGalleryClick ->
+                _state.update { it.copy(showScannerUnavailable = false, openPhotoPicker = true) }
+
+            HomeEvent.ScannerUnavailableDismiss ->
+                _state.update { it.copy(showScannerUnavailable = false) }
         }
     }
 
     private fun onButtonClick(button: HomeButton) {
         when (button) {
             HomeButton.PhotosToPdf -> _state.update { it.copy(openPhotoPicker = true) }
+
+            HomeButton.Scan -> _state.update { it.copy(openScanner = true) }
 
             // These screens aren't built yet, so their buttons say "Coming soon".
             // As each screen is built (see docs/ROADMAP.md), its button opens that screen instead.

@@ -46,7 +46,8 @@ class HomeViewModelTest {
 
     @Test
     fun everyOtherButtonShowsComingSoon() {
-        HomeButton.entries.filter { it != HomeButton.PhotosToPdf }.forEach { button ->
+        val built = setOf(HomeButton.PhotosToPdf, HomeButton.Scan)
+        HomeButton.entries.filter { it !in built }.forEach { button ->
             val viewModel = HomeViewModel()
 
             viewModel.onEvent(HomeEvent.ButtonClick(button))
@@ -59,11 +60,54 @@ class HomeViewModelTest {
     @Test
     fun comingSoonGoesAwayAfterItWasShown() {
         val viewModel = HomeViewModel()
-        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Scan))
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MyPdfs))
 
         viewModel.onEvent(HomeEvent.ComingSoonShown)
 
         assertFalse(viewModel.state.value.showComingSoon)
+    }
+
+    // Scan with camera (PRD F2)
+
+    @Test
+    fun scanOpensTheScannerOnce() {
+        val viewModel = HomeViewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Scan))
+
+        assertTrue(viewModel.state.value.openScanner)
+        assertFalse(viewModel.state.value.showComingSoon)
+
+        viewModel.onEvent(HomeEvent.ScannerOpened)
+
+        assertFalse(viewModel.state.value.openScanner)
+    }
+
+    @Test
+    fun withoutTheScannerTheGalleryIsOffered() {
+        val viewModel = HomeViewModel()
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Scan))
+        viewModel.onEvent(HomeEvent.ScannerOpened)
+
+        viewModel.onEvent(HomeEvent.ScannerUnavailable)
+
+        assertTrue(viewModel.state.value.showScannerUnavailable)
+
+        viewModel.onEvent(HomeEvent.PickFromGalleryClick)
+
+        assertFalse(viewModel.state.value.showScannerUnavailable)
+        assertTrue(viewModel.state.value.openPhotoPicker)
+    }
+
+    @Test
+    fun theScannerDialogCanBeClosed() {
+        val viewModel = HomeViewModel()
+        viewModel.onEvent(HomeEvent.ScannerUnavailable)
+
+        viewModel.onEvent(HomeEvent.ScannerUnavailableDismiss)
+
+        assertFalse(viewModel.state.value.showScannerUnavailable)
+        assertFalse(viewModel.state.value.openPhotoPicker)
     }
 
     @Test

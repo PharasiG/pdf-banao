@@ -75,26 +75,7 @@ fun ArrangePagesRoute(
     // Ignores a second quick tap on the back arrow, which would otherwise close Home too.
     val goBack = dropUnlessResumed(block = onBack)
 
-    val openPhotoPicker = rememberPhotoPicker(
-        maxItems = state.photoPickerLimit ?: MAX_PHOTOS,
-        onPhotosPick = { viewModel.onEvent(ArrangePagesEvent.PhotosAdd(it)) },
-    )
-    LaunchedEffect(state.photoPickerLimit) {
-        if (state.photoPickerLimit != null) {
-            openPhotoPicker()
-            viewModel.onEvent(ArrangePagesEvent.PhotoPickerOpened)
-        }
-    }
-
-    val openReplacePicker = rememberSinglePhotoPicker(
-        onPhotoPick = { viewModel.onEvent(ArrangePagesEvent.PhotoReplace(it)) },
-    )
-    LaunchedEffect(state.openReplacePicker) {
-        if (state.openReplacePicker) {
-            openReplacePicker()
-            viewModel.onEvent(ArrangePagesEvent.ReplacePickerOpened)
-        }
-    }
+    OpenPickers(state = state, onEvent = viewModel::onEvent)
 
     // Android 8 and 9 only: the permission to save the PDF in Documents/PDF Banao.
     val permissionRequest = rememberLauncherForActivityResult(
@@ -128,6 +109,49 @@ fun ArrangePagesRoute(
         },
         modifier = modifier,
     )
+}
+
+/**
+ * Opens the photo pickers and the camera scanner when [state] asks for them, and sends their
+ * results back as events.
+ */
+@Composable
+private fun OpenPickers(
+    state: ArrangePagesUiState,
+    onEvent: (ArrangePagesEvent) -> Unit,
+) {
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val openPhotoPicker = rememberPhotoPicker(
+        maxItems = state.photoPickerLimit ?: MAX_PHOTOS,
+        onPhotosPick = { currentOnEvent(ArrangePagesEvent.PhotosAdd(it)) },
+    )
+    LaunchedEffect(state.photoPickerLimit) {
+        if (state.photoPickerLimit != null) {
+            openPhotoPicker()
+            currentOnEvent(ArrangePagesEvent.PhotoPickerOpened)
+        }
+    }
+
+    val openScanner = rememberDocumentScanner(
+        onPagesScan = { currentOnEvent(ArrangePagesEvent.PhotosAdd(it)) },
+        onUnavailable = { currentOnEvent(ArrangePagesEvent.ScannerUnavailable) },
+    )
+    LaunchedEffect(state.scannerPageLimit) {
+        state.scannerPageLimit?.let { limit ->
+            openScanner(limit)
+            currentOnEvent(ArrangePagesEvent.ScannerOpened)
+        }
+    }
+
+    val openReplacePicker = rememberSinglePhotoPicker(
+        onPhotoPick = { currentOnEvent(ArrangePagesEvent.PhotoReplace(it)) },
+    )
+    LaunchedEffect(state.openReplacePicker) {
+        if (state.openReplacePicker) {
+            openReplacePicker()
+            currentOnEvent(ArrangePagesEvent.ReplacePickerOpened)
+        }
+    }
 }
 
 /**
@@ -172,6 +196,12 @@ fun ArrangePagesScreen(
         )
     }
     PageOptions(state = state, onEvent = onEvent)
+    if (state.showScannerUnavailable) {
+        ScannerUnavailableDialog(
+            onPickFromGallery = { onEvent(ArrangePagesEvent.AddFromGalleryClick) },
+            onDismiss = { onEvent(ArrangePagesEvent.ScannerUnavailableDismiss) },
+        )
+    }
     if (state.showOptions) {
         PdfOptionsSheet(
             options = state.options,
@@ -247,7 +277,8 @@ private fun PagesScreen(
         bottomBar = {
             PagesBottomBar(
                 canMakePdf = state.pages.isNotEmpty(),
-                onAddMoreClick = { onEvent(ArrangePagesEvent.AddMoreClick) },
+                showAddMoreChoice = state.showAddMoreChoice,
+                onAddMoreEvent = onEvent,
                 onMakePdfClick = { onEvent(ArrangePagesEvent.MakePdfClick) },
             )
         },

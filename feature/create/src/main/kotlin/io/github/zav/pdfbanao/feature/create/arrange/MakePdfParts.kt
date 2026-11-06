@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,12 +49,16 @@ import io.github.zav.pdfbanao.core.ui.text.message
 
 /**
  * "Add more" and the big "Make PDF" button, above the phone's own buttons at the bottom.
+ * "Add more" opens a small menu: photos from the gallery, or the camera scanner (PRD F3).
  * "Make PDF" can't be tapped while there are no pages.
+ *
+ * @param onAddMoreEvent gets "Add more" and its menu's events.
  */
 @Composable
 internal fun PagesBottomBar(
     canMakePdf: Boolean,
-    onAddMoreClick: () -> Unit,
+    showAddMoreChoice: Boolean,
+    onAddMoreEvent: (ArrangePagesEvent) -> Unit,
     onMakePdfClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,13 +79,21 @@ internal fun PagesBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val buttonModifier = Modifier.heightIn(min = 56.dp)
-            OutlinedButton(
-                onClick = onAddMoreClick,
-                modifier = buttonModifier
+            Box(
+                modifier = Modifier
                     .weight(1f)
                     .widthIn(max = 280.dp),
             ) {
-                ButtonContent(label = stringResource(R.string.add_more), icon = R.drawable.ic_add)
+                OutlinedButton(
+                    onClick = { onAddMoreEvent(ArrangePagesEvent.AddMoreClick) },
+                    modifier = buttonModifier.fillMaxWidth(),
+                ) {
+                    ButtonContent(
+                        label = stringResource(R.string.add_more),
+                        icon = R.drawable.ic_add,
+                    )
+                }
+                AddMoreMenu(expanded = showAddMoreChoice, onEvent = onAddMoreEvent)
             }
             Button(
                 onClick = onMakePdfClick,
@@ -93,6 +108,35 @@ internal fun PagesBottomBar(
                 )
             }
         }
+    }
+}
+
+/** "Photos from gallery" and "Scan with camera", under the "Add more" button. */
+@Composable
+private fun AddMoreMenu(
+    expanded: Boolean,
+    onEvent: (ArrangePagesEvent) -> Unit,
+) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { onEvent(ArrangePagesEvent.AddMoreDismiss) },
+    ) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.add_from_gallery)) },
+            onClick = { onEvent(ArrangePagesEvent.AddFromGalleryClick) },
+            modifier = Modifier.heightIn(min = 56.dp),
+            leadingIcon = {
+                Icon(painterResource(R.drawable.ic_photo_library), contentDescription = null)
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.home_scan)) },
+            onClick = { onEvent(ArrangePagesEvent.AddByScanClick) },
+            modifier = Modifier.heightIn(min = 56.dp),
+            leadingIcon = {
+                Icon(painterResource(R.drawable.ic_photo_camera), contentDescription = null)
+            },
+        )
     }
 }
 

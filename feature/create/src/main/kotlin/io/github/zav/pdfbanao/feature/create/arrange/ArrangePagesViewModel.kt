@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.JobStatus
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
+import io.github.zav.pdfbanao.core.data.ScanFiles
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.CropRect
@@ -54,11 +55,20 @@ data class ArrangePagesUiState(
      * [ArrangePagesEvent.ReplacePickerOpened].
      */
     val openReplacePicker: Boolean = false,
+    /** True while "Add more" shows its choice: photos from the gallery or the camera scanner. */
+    val showAddMoreChoice: Boolean = false,
     /**
      * When not null, [ArrangePagesRoute] opens the photo picker for at most this many photos, then
      * sends [ArrangePagesEvent.PhotoPickerOpened].
      */
     val photoPickerLimit: Int? = null,
+    /**
+     * When not null, [ArrangePagesRoute] opens the camera scanner for at most this many pages, then
+     * sends [ArrangePagesEvent.ScannerOpened].
+     */
+    val scannerPageLimit: Int? = null,
+    /** True while the "Scanning isn't available" dialog is open (PRD F2). */
+    val showScannerUnavailable: Boolean = false,
     /**
      * True if some photos were not added because a PDF can have at most [MAX_PHOTOS] pages, until
      * [ArrangePagesEvent.NoteShown].
@@ -174,8 +184,26 @@ sealed interface ArrangePagesEvent {
     /** The "Page 3 deleted" note has gone away: the page can't come back any more. */
     data object DeletedNoteShown : ArrangePagesEvent
 
-    /** The user tapped "Add more". */
+    /** The user tapped "Add more". Its choice opens: gallery or camera. */
     data object AddMoreClick : ArrangePagesEvent
+
+    /** "Add more"'s choice was closed. */
+    data object AddMoreDismiss : ArrangePagesEvent
+
+    /** "Photos from gallery" in "Add more" (or "Pick from gallery" when scanning isn't available). */
+    data object AddFromGalleryClick : ArrangePagesEvent
+
+    /** "Scan with camera" in "Add more". */
+    data object AddByScanClick : ArrangePagesEvent
+
+    /** [ArrangePagesRoute] has opened the camera scanner. */
+    data object ScannerOpened : ArrangePagesEvent
+
+    /** The camera scanner couldn't start (no or old Google Play services). */
+    data object ScannerUnavailable : ArrangePagesEvent
+
+    /** The "Scanning isn't available" dialog was closed. */
+    data object ScannerUnavailableDismiss : ArrangePagesEvent
 
     /** [ArrangePagesRoute] has opened the photo picker. */
     data object PhotoPickerOpened : ArrangePagesEvent
@@ -238,6 +266,7 @@ class ArrangePagesViewModel @AssistedInject constructor(
     private val jobRunner: JobRunner,
     photosToPdf: PhotosToPdf,
     private val estimator: PdfSizeEstimator,
+    private val scanFiles: ScanFiles,
     storagePermission: StoragePermission,
     clock: Clock,
 ) : ViewModel() {
@@ -260,6 +289,9 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
     /** The page whose photo is being replaced, while the photo picker is open. */
     private var replacingKey: Long? = null
+
+    /** Every photo this screen had, so the scanner's pictures can be deleted at the end. */
+    private val photosSeen = photoUris.toMutableSet()
 
     private val _state = MutableStateFlow(
         ArrangePagesUiState(
@@ -347,13 +379,12 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
             ArrangePagesEvent.DeletedNoteShown -> _state.update { it.copy(deletedPage = null) }
 
-            ArrangePagesEvent.AddMoreClick -> _state.update { it.withPhotoPickerAsked() }
-
-            ArrangePagesEvent.PhotoPickerOpened -> _state.update {
-                it.copy(photoPickerLimit = null)
-            }
-
-            is ArrangePagesEvent.PhotosAdd -> addPhotos(event.photoUris)
+            ArrangePagesEvent.AddMoreClick, ArrangePagesEvent.AddMoreDismiss,
+            ArrangePagesEvent.AddFromGalleryClick, ArrangePagesEvent.AddByScanClick,
+            ArrangePagesEvent.ScannerOpened, ArrangePagesEvent.ScannerUnavailable,
+            ArrangePagesEvent.ScannerUnavailableDismiss, ArrangePagesEvent.PhotoPickerOpened,
+            is ArrangePagesEvent.PhotosAdd,
+            -> onAddEvent(event)
 
             ArrangePagesEvent.MakePdfClick -> making.openNameDialog()
 
@@ -381,6 +412,43 @@ class ArrangePagesViewModel @AssistedInject constructor(
         }
     }
 
+    /** "Add more": the choice, the photo picker, the camera scanner, and the pages they give. */
+    private fun onAddEvent(event: ArrangePagesEvent) {
+        when (event) {
+            ArrangePagesEvent.AddMoreClick -> _state.update { it.withAddMoreAsked() }
+
+            ArrangePagesEvent.AddMoreDismiss -> _state.update {
+                it.copy(showAddMoreChoice = false)
+            }
+
+            ArrangePagesEvent.AddFromGalleryClick -> _state.update {
+                it.copy(showAddMoreChoice = false, showScannerUnavailable = false)
+                    .withPhotoPickerAsked()
+            }
+
+            ArrangePagesEvent.AddByScanClick ->
+                _state.update { it.copy(showAddMoreChoice = false, scannerPageLimit = it.room) }
+
+            ArrangePagesEvent.ScannerOpened -> _state.update {
+                it.copy(scannerPageLimit = null)
+            }
+
+            ArrangePagesEvent.ScannerUnavailable ->
+                _state.update { it.copy(showScannerUnavailable = true) }
+
+            ArrangePagesEvent.ScannerUnavailableDismiss ->
+                _state.update { it.copy(showScannerUnavailable = false) }
+
+            ArrangePagesEvent.PhotoPickerOpened -> _state.update {
+                it.copy(photoPickerLimit = null)
+            }
+
+            is ArrangePagesEvent.PhotosAdd -> addPhotos(event.photoUris)
+
+            else -> Unit
+        }
+    }
+
     private fun newPage(source: PageSource) = PageItem(key = nextKey++, source = source)
 
     /** Changes the screen's state, and saves its pages with it. */
@@ -393,11 +461,13 @@ class ArrangePagesViewModel @AssistedInject constructor(
     private fun replacePhoto(photoUri: String) {
         val key = replacingKey ?: return
         replacingKey = null
+        photosSeen += photoUri
         edit { state -> state.withPageEdited(key) { PageSource(photoUri, filter = it.filter) } }
     }
 
     /** Adds the photos at the end, as many as fit. Says so if some don't. */
     private fun addPhotos(photoUris: List<String>) {
+        photosSeen += photoUris
         val added = photoUris.take(_state.value.room).map { newPage(PageSource(it)) }
         edit { it.withPagesAdded(added, someLeftOut = photoUris.size > added.size) }
     }
@@ -429,6 +499,10 @@ class ArrangePagesViewModel @AssistedInject constructor(
     override fun onCleared() {
         // Nobody can see the result any more (the screen is gone), so don't keep the phone busy.
         making.stop()
+        // The scanner's pictures are photos of the user's papers: don't leave them behind
+        // (decision 012). A JobRunner job, because the screen's own scope is ending.
+        val photos = photosSeen.toList()
+        jobRunner.start { scanFiles.deleteScans(photos) }
     }
 
     @AssistedFactory

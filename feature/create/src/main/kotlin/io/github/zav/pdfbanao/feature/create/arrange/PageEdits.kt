@@ -42,7 +42,11 @@ internal fun ArrangePagesUiState.withDeletedPageBack(): ArrangePagesUiState {
 internal val ArrangePagesUiState.room: Int
     get() = (MAX_PHOTOS - pages.size).coerceAtLeast(0)
 
-/** "Add more": the photo picker for the pages that still fit, or the page-limit note if none do. */
+/** "Add more": its choice (gallery or camera), or the page-limit note if no pages fit. */
+internal fun ArrangePagesUiState.withAddMoreAsked(): ArrangePagesUiState =
+    if (room > 0) copy(showAddMoreChoice = true) else copy(showPageLimit = true)
+
+/** The photo picker for the pages that still fit, or the page-limit note if none do. */
 internal fun ArrangePagesUiState.withPhotoPickerAsked(): ArrangePagesUiState =
     if (room > 0) copy(photoPickerLimit = room) else copy(showPageLimit = true)
 

@@ -2,7 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- No INTERNET permission: files never leave the phone. -->
+    <!--
+        No INTERNET permission: files never leave the phone. The camera scanner (ML Kit) brings a
+        library that asks for it, to send usage reports to Google; this line takes it out again,
+        so Android blocks anything from being sent (decision 012, approved by the owner).
+        ACCESS_NETWORK_STATE stays: it only tells whether the phone is online, and that library's
+        background scheduler crashes without it.
+    -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
 
     <!--
         No Google Drive backups. allowBackup="false" turns backup off on Android 8-11,

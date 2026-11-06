@@ -17,7 +17,11 @@ class PdfBanaoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         // Deletes files left behind when Android closed the app in the middle of a job
-        // (docs/ARCHITECTURE.md §5). It runs as the first job, so it is done before any real job.
-        jobRunner.start { fileStore.deleteAllWorkFolders() }
+        // (docs/ARCHITECTURE.md §5), and old scanned pictures (decision 012). It runs as the
+        // first job, so it is done before any real job.
+        jobRunner.start {
+            fileStore.deleteAllWorkFolders()
+            fileStore.deleteOldScans()
+        }
     }
 }

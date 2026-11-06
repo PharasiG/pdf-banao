@@ -232,7 +232,7 @@ On opening My PDFs, quietly check each URI still exists; remove rows whose file 
 
 ## 8. Privacy and security
 
-- **Goal: no `INTERNET` permission.** ML Kit's scanner is downloaded by Google Play services, not by our app — verify in Milestone 2 that scanning still works without the permission. If it doesn't, keep the permission, but send no data anywhere.
+- **Goal: no `INTERNET` permission.** ML Kit's scanner is downloaded by Google Play services, not by our app. Its client library asks for `INTERNET` (for usage reports); the app's manifest removes it again, so nothing can be sent (decision 012, approved by the owner). Real scanning without the permission is still to be checked on a phone with current Play services.
 - No analytics or crash SDKs. Use Play Console's Android vitals for crash reports (needs no SDK).
 - Passwords are never stored or logged.
 - Play Store "Data safety" form: **No data collected, no data shared.**

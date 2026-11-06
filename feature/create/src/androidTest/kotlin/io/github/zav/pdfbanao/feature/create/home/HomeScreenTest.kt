@@ -93,4 +93,28 @@ class HomeScreenTest {
         composeTestRule.mainClock.advanceTimeBy(10_000)
         assertTrue(HomeEvent.ComingSoonShown in events)
     }
+
+    @Test
+    fun withoutTheScannerTheGalleryIsOffered() {
+        val events = mutableListOf<HomeEvent>()
+        composeTestRule.setContent {
+            PdfBanaoTheme {
+                HomeScreen(
+                    state = HomeUiState(showScannerUnavailable = true),
+                    onEvent = { events += it },
+                )
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+        composeTestRule.onNodeWithText(context.getString(R.string.scanner_unavailable_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.pick_from_gallery)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.cancel)).performClick()
+
+        assertEquals(
+            listOf(HomeEvent.PickFromGalleryClick, HomeEvent.ScannerUnavailableDismiss),
+            events,
+        )
+    }
 }

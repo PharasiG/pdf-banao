@@ -40,6 +40,9 @@ internal interface DataBindings {
 
     @Binds
     fun saveAs(saveAs: ContentResolverSaveAs): SaveAs
+
+    @Binds
+    fun scanFiles(fileStore: FileStore): ScanFiles
 }
 
 /** Makes the app's one [JobRunner]. */

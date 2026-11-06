@@ -1,8 +1,10 @@
 package io.github.zav.pdfbanao.feature.create.arrange
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModelStore
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
+import io.github.zav.pdfbanao.core.data.ScanFiles
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.CropRect
@@ -41,6 +43,7 @@ class ArrangePagesViewModelTest {
     private val photosToPdf = FakePhotosToPdf()
     private val storagePermission = FakeStoragePermission()
     private val estimator = FakeEstimator()
+    private val scanFiles = FakeScanFiles()
 
     // 16 Oct 2026, 14:30, in the phone's time zone (UTC here).
     private val clock = Clock.fixed(Instant.parse("2026-10-16T14:30:00Z"), ZoneOffset.UTC)
@@ -56,6 +59,7 @@ class ArrangePagesViewModelTest {
         JobRunner(backgroundScope),
         photosToPdf,
         estimator,
+        scanFiles,
         storagePermission,
         clock,
     )
@@ -192,16 +196,75 @@ class ArrangePagesViewModelTest {
     }
 
     @Test
-    fun addMoreOpensThePickerForThePagesThatFit() = runTest {
-        val viewModel = viewModel(photos(90))
+    fun addMoreOffersTheGalleryOrTheCamera() = runTest {
+        val viewModel = viewModel(photos(3))
 
         viewModel.onEvent(ArrangePagesEvent.AddMoreClick)
 
+        assertTrue(viewModel.state.value.showAddMoreChoice)
+
+        viewModel.onEvent(ArrangePagesEvent.AddMoreDismiss)
+
+        assertFalse(viewModel.state.value.showAddMoreChoice)
+    }
+
+    @Test
+    fun addMoreFromTheGalleryOpensThePickerForThePagesThatFit() = runTest {
+        val viewModel = viewModel(photos(90))
+        viewModel.onEvent(ArrangePagesEvent.AddMoreClick)
+
+        viewModel.onEvent(ArrangePagesEvent.AddFromGalleryClick)
+
+        assertFalse(viewModel.state.value.showAddMoreChoice)
         assertEquals(10, viewModel.state.value.photoPickerLimit)
 
         viewModel.onEvent(ArrangePagesEvent.PhotoPickerOpened)
 
         assertNull(viewModel.state.value.photoPickerLimit)
+    }
+
+    @Test
+    fun addMoreByScanningOpensTheScannerForThePagesThatFit() = runTest {
+        val viewModel = viewModel(photos(95))
+        viewModel.onEvent(ArrangePagesEvent.AddMoreClick)
+
+        viewModel.onEvent(ArrangePagesEvent.AddByScanClick)
+
+        assertFalse(viewModel.state.value.showAddMoreChoice)
+        assertEquals(5, viewModel.state.value.scannerPageLimit)
+
+        viewModel.onEvent(ArrangePagesEvent.ScannerOpened)
+
+        assertNull(viewModel.state.value.scannerPageLimit)
+    }
+
+    @Test
+    fun withoutTheScannerTheGalleryIsOffered() = runTest {
+        val viewModel = viewModel(photos(3))
+
+        viewModel.onEvent(ArrangePagesEvent.ScannerUnavailable)
+
+        assertTrue(viewModel.state.value.showScannerUnavailable)
+
+        viewModel.onEvent(ArrangePagesEvent.AddFromGalleryClick)
+
+        assertFalse(viewModel.state.value.showScannerUnavailable)
+        assertEquals(MAX_PHOTOS - 3, viewModel.state.value.photoPickerLimit)
+    }
+
+    @Test
+    fun theScannedPicturesAreDeletedWhenTheScreenCloses() = runTest {
+        val scans = listOf("file:///cache/mlkit_docscan_ui_client/1.jpg")
+        val viewModel = viewModel(photos(2))
+        viewModel.onEvent(ArrangePagesEvent.PhotosAdd(scans))
+        // A deleted page's picture goes too.
+        viewModel.onEvent(ArrangePagesEvent.DeletePage(viewModel.keyOfPage(3)))
+        viewModel.onEvent(ArrangePagesEvent.DeletedNoteShown)
+
+        ViewModelStore().apply { put("arrange", viewModel) }.clear()
+        runCurrent()
+
+        assertEquals((photos(2) + scans).toSet(), scanFiles.deleted.toSet())
     }
 
     @Test
@@ -748,6 +811,14 @@ class ArrangePagesViewModelTest {
             calls += pages to options
             failure?.let { throw it }
             return bytes
+        }
+    }
+
+    private class FakeScanFiles : ScanFiles {
+        val deleted = mutableListOf<String>()
+
+        override suspend fun deleteScans(photoUris: List<String>) {
+            deleted += photoUris
         }
     }
 

@@ -17,6 +17,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.coil.compose)
     implementation(libs.krop.ui)
+    implementation(libs.mlkit.document.scanner)
     implementation(libs.reorderable)
 
     testImplementation(libs.kotlinx.coroutines.test)
