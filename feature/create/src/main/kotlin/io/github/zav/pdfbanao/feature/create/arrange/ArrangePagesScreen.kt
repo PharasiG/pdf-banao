@@ -80,6 +80,16 @@ fun ArrangePagesRoute(
         }
     }
 
+    val openReplacePicker = rememberSinglePhotoPicker(
+        onPhotoPick = { viewModel.onEvent(ArrangePagesEvent.PhotoReplace(it)) },
+    )
+    LaunchedEffect(state.openReplacePicker) {
+        if (state.openReplacePicker) {
+            openReplacePicker()
+            viewModel.onEvent(ArrangePagesEvent.ReplacePickerOpened)
+        }
+    }
+
     // Android 8 and 9 only: the permission to save the PDF in Documents/PDF Banao.
     val permissionRequest = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -146,19 +156,47 @@ fun ArrangePagesScreen(
             onDismiss = { onEvent(ArrangePagesEvent.NameDismiss) },
         )
     }
-    val openIndex = state.pages.indexOfFirst { it.key == state.openPageKey }
-    if (openIndex >= 0) {
-        val page = state.pages[openIndex]
-        PageOptionsSheet(
-            pageNumber = openIndex + 1,
-            pageCount = state.pages.size,
-            onMoveTo = { number ->
-                onEvent(ArrangePagesEvent.MovePage(page.key, state.pages[number - 1].key))
-            },
-            onDelete = { onEvent(ArrangePagesEvent.DeletePage(page.key)) },
-            onDismiss = { onEvent(ArrangePagesEvent.PageOptionsDismiss) },
+    PageOptions(state = state, onEvent = onEvent)
+    val cropIndex = state.pages.indexOfFirst { it.key == state.cropPageKey }
+    if (cropIndex >= 0) {
+        CropPageDialog(
+            page = state.pages[cropIndex].source,
+            pageNumber = cropIndex + 1,
+            onDone = { onEvent(ArrangePagesEvent.CropDone(it)) },
+            onCancel = { onEvent(ArrangePagesEvent.CropDismiss) },
         )
     }
+}
+
+/** The open page's options sheet, if a page is open. */
+@Composable
+private fun PageOptions(
+    state: ArrangePagesUiState,
+    onEvent: (ArrangePagesEvent) -> Unit,
+) {
+    val index = state.pages.indexOfFirst { it.key == state.openPageKey }
+    if (index < 0) return
+    val page = state.pages[index]
+    PageOptionsSheet(
+        pageNumber = index + 1,
+        pageCount = state.pages.size,
+        filter = page.source.filter,
+        onEvent = { option ->
+            val event = when (option) {
+                PageOption.TurnRight -> ArrangePagesEvent.TurnRight(page.key)
+                PageOption.Crop -> ArrangePagesEvent.CropClick(page.key)
+                is PageOption.Filter -> ArrangePagesEvent.FilterChange(page.key, option.filter)
+                is PageOption.FilterForAll -> ArrangePagesEvent.FilterForAll(option.filter)
+                PageOption.Replace -> ArrangePagesEvent.ReplaceClick(page.key)
+                PageOption.Delete -> ArrangePagesEvent.DeletePage(page.key)
+            }
+            onEvent(event)
+        },
+        onMoveTo = { number ->
+            onEvent(ArrangePagesEvent.MovePage(page.key, state.pages[number - 1].key))
+        },
+        onDismiss = { onEvent(ArrangePagesEvent.PageOptionsDismiss) },
+    )
 }
 
 /** The pages with the top bar, the bottom bar and the short notes. */

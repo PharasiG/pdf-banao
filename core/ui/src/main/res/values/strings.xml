@@ -51,6 +51,22 @@
     <string name="add_more">Add more</string>
     <!-- Page options, after tapping a page. %1$d = the page number it moves to. -->
     <string name="move_to_page">Move to page %1$d</string>
+    <string name="turn_right">Turn right</string>
+    <string name="crop">Crop</string>
+    <!-- Title of the crop screen. %1$d = the page number. Example: "Crop page 3" -->
+    <string name="crop_page_title">Crop page %1$d</string>
+    <!-- Button on the crop screen that puts the frame back around the whole photo -->
+    <string name="crop_whole_page">Whole page</string>
+    <string name="done">Done</string>
+    <!-- The page's colour filter (PRD F3) -->
+    <string name="page_colours">Colours</string>
+    <string name="filter_original">Original</string>
+    <string name="filter_black_and_white">Black &amp; white</string>
+    <string name="filter_grey">Grey</string>
+    <!-- Gives every page the colour filter chosen for this one -->
+    <string name="filter_for_all_pages">Use for all pages</string>
+    <!-- Picks a different photo for this page -->
+    <string name="replace_photo">Replace photo</string>
     <string name="delete_page">Delete page</string>
     <!-- Short note after deleting a page, with an Undo button. %1$d = the page number, not a count
          (so Lint's plural warning doesn't apply). -->

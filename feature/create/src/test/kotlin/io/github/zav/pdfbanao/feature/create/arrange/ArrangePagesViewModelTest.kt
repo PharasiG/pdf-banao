@@ -5,7 +5,9 @@ import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.model.CropRect
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageFilter
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfOptions
@@ -237,6 +239,110 @@ class ArrangePagesViewModelTest {
         runCurrent()
 
         val expected = listOf(photos(3)[2], photos(3)[0], photos(3)[1]).map(::PageSource)
+        assertEquals(listOf(expected), photosToPdf.calls)
+    }
+
+    // Turn, crop, colours and replace (PRD F3)
+
+    private val ArrangePagesViewModel.sources: List<PageSource>
+        get() = state.value.pages.map { it.source }
+
+    @Test
+    fun turnRightTurnsOnlyThatPageAndKeepsItsOptionsOpen() = runTest {
+        val viewModel = viewModel(photos(3))
+        val key = viewModel.keyOfPage(2)
+        viewModel.onEvent(ArrangePagesEvent.PageClick(key))
+
+        viewModel.onEvent(ArrangePagesEvent.TurnRight(key))
+        viewModel.onEvent(ArrangePagesEvent.TurnRight(key))
+
+        assertEquals(listOf(0, 180, 0), viewModel.sources.map { it.rotation })
+        assertEquals(key, viewModel.state.value.openPageKey)
+    }
+
+    @Test
+    fun cropOpensTheCropScreenAndDoneKeepsTheCrop() = runTest {
+        val viewModel = viewModel(photos(3))
+        val key = viewModel.keyOfPage(3)
+        viewModel.onEvent(ArrangePagesEvent.PageClick(key))
+
+        viewModel.onEvent(ArrangePagesEvent.CropClick(key))
+
+        assertEquals(key, viewModel.state.value.cropPageKey)
+        assertNull("The options close", viewModel.state.value.openPageKey)
+
+        val crop = CropRect(0.1f, 0.2f, 0.8f, 0.9f)
+        viewModel.onEvent(ArrangePagesEvent.CropDone(crop))
+
+        assertEquals(crop, viewModel.sources[2].crop)
+        assertNull(viewModel.state.value.cropPageKey)
+    }
+
+    @Test
+    fun closingTheCropScreenKeepsThePageAsItWas() = runTest {
+        val viewModel = viewModel(photos(2))
+        viewModel.onEvent(ArrangePagesEvent.CropClick(viewModel.keyOfPage(1)))
+
+        viewModel.onEvent(ArrangePagesEvent.CropDismiss)
+
+        assertNull(viewModel.state.value.cropPageKey)
+        assertNull(viewModel.sources[0].crop)
+    }
+
+    @Test
+    fun aFilterIsForOnePageUnlessUsedForAll() = runTest {
+        val viewModel = viewModel(photos(3))
+
+        viewModel.onEvent(ArrangePagesEvent.FilterChange(viewModel.keyOfPage(1), BW))
+
+        assertEquals(listOf(BW, ORIGINAL, ORIGINAL), viewModel.sources.map { it.filter })
+
+        viewModel.onEvent(ArrangePagesEvent.FilterForAll(PageFilter.Grey))
+
+        assertEquals(List(3) { PageFilter.Grey }, viewModel.sources.map { it.filter })
+    }
+
+    @Test
+    fun replacePhotoGivesThePageANewUntouchedPhotoWithItsColours() = runTest {
+        val viewModel = viewModel(photos(2))
+        val key = viewModel.keyOfPage(2)
+        viewModel.onEvent(ArrangePagesEvent.TurnRight(key))
+        viewModel.onEvent(ArrangePagesEvent.FilterChange(key, BW))
+
+        viewModel.onEvent(ArrangePagesEvent.ReplaceClick(key))
+
+        assertTrue(viewModel.state.value.openReplacePicker)
+
+        viewModel.onEvent(ArrangePagesEvent.ReplacePickerOpened)
+        viewModel.onEvent(ArrangePagesEvent.PhotoReplace("content://photo/new"))
+
+        assertFalse(viewModel.state.value.openReplacePicker)
+        assertEquals(PageSource("content://photo/new", filter = BW), viewModel.sources[1])
+        assertEquals(key, viewModel.keyOfPage(2))
+    }
+
+    @Test
+    fun aReplacedPhotoWithoutAReplaceClickChangesNothing() = runTest {
+        val viewModel = viewModel(photos(2))
+
+        viewModel.onEvent(ArrangePagesEvent.PhotoReplace("content://photo/new"))
+
+        assertEquals(photos(2), viewModel.photoUris)
+    }
+
+    @Test
+    fun thePdfIsMadeWithThePagesChanges() = runTest {
+        val viewModel = viewModel(photos(2))
+        viewModel.onEvent(ArrangePagesEvent.TurnRight(viewModel.keyOfPage(1)))
+        viewModel.onEvent(ArrangePagesEvent.FilterChange(viewModel.keyOfPage(2), BW))
+
+        viewModel.makePdf()
+        runCurrent()
+
+        val expected = listOf(
+            PageSource(photos(2)[0], rotation = 90),
+            PageSource(photos(2)[1], filter = BW),
+        )
         assertEquals(listOf(expected), photosToPdf.calls)
     }
 
@@ -520,5 +626,7 @@ class ArrangePagesViewModelTest {
     private companion object {
         const val DEFAULT_NAME = "PDF_Banao_16-Oct-2026_14-30"
         const val WRITE_STORAGE = "android.permission.WRITE_EXTERNAL_STORAGE"
+        val BW = PageFilter.BlackAndWhite
+        val ORIGINAL = PageFilter.Original
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
@@ -29,6 +32,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageFilter
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
@@ -149,9 +153,9 @@ class ArrangePagesScreenTest {
         showScreen(ArrangePagesUiState(pages = pages(3), openPageKey = 1))
 
         composeTestRule.onNodeWithText(page(2)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.move_to_page, 1)).performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.move_to_page, 3)).performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.delete_page)).performClick()
+        tapOption(context.getString(R.string.move_to_page, 1))
+        tapOption(context.getString(R.string.move_to_page, 3))
+        tapOption(context.getString(R.string.delete_page))
 
         assertEquals(
             listOf(
@@ -161,6 +165,38 @@ class ArrangePagesScreenTest {
             ),
             events,
         )
+    }
+
+    @Test
+    fun pageOptionsTurnCropReplaceAndColours() {
+        showScreen(ArrangePagesUiState(pages = pages(3), openPageKey = 2))
+
+        tapOption(context.getString(R.string.turn_right))
+        tapOption(context.getString(R.string.crop))
+        tapOption(context.getString(R.string.filter_black_and_white))
+        tapOption(context.getString(R.string.filter_for_all_pages))
+        tapOption(context.getString(R.string.replace_photo))
+
+        assertEquals(
+            listOf(
+                ArrangePagesEvent.TurnRight(key = 2),
+                ArrangePagesEvent.CropClick(key = 2),
+                ArrangePagesEvent.FilterChange(key = 2, filter = PageFilter.BlackAndWhite),
+                ArrangePagesEvent.FilterForAll(PageFilter.Original),
+                ArrangePagesEvent.ReplaceClick(key = 2),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun thePagesOwnColoursAreTicked() {
+        val grey = pages(2).map { it.copy(source = it.source.copy(filter = PageFilter.Grey)) }
+        showScreen(ArrangePagesUiState(pages = grey, openPageKey = 0))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.filter_grey)).assertIsSelected()
+        composeTestRule.onNodeWithText(context.getString(R.string.filter_original))
+            .assertIsNotSelected()
     }
 
     @Test
@@ -354,6 +390,11 @@ class ArrangePagesScreenTest {
         isMakingPdf = true,
         progress = progress,
     )
+
+    /** Scrolls the page options to [label] and taps it. */
+    private fun tapOption(label: String) {
+        composeTestRule.onNodeWithText(label).performScrollTo().performClick()
+    }
 
     // The screen behind the dialog has a "Make PDF" button too.
     private fun dialogMakePdfButton() =

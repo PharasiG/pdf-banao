@@ -21,9 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -35,6 +37,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.transformations
+import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
@@ -87,7 +92,7 @@ internal fun PageGrid(
             ReorderableItem(reorderState, key = page.key) { isDragging ->
                 PageTile(
                     number = index + 1,
-                    photoUri = page.source.photoUri,
+                    page = page.source,
                     isDragging = isDragging,
                     onClick = { onEvent(ArrangePagesEvent.PageClick(page.key)) },
                     moveActions = moveActions(pages, index, onEvent),
@@ -118,13 +123,13 @@ private fun moveActions(
     }
 
 /**
- * One page: the whole photo, the shape of a page, with its number underneath. It rises a little
- * while it is being dragged. TalkBack reads it as "Page 3".
+ * One page: its picture as it will be in the PDF, in the shape of a page, with its number
+ * underneath. It rises a little while it is being dragged. TalkBack reads it as "Page 3".
  */
 @Composable
 private fun PageTile(
     number: Int,
-    photoUri: String,
+    page: PageSource,
     isDragging: Boolean,
     onClick: () -> Unit,
     moveActions: List<CustomAccessibilityAction>,
@@ -142,8 +147,16 @@ private fun PageTile(
     ) {
         Column {
             // Coil loads it at this size, not the photo's full size, and turns it the right way up.
+            // Then it is turned, cut and coloured as the page will be in the PDF.
+            val context = LocalContext.current
+            val request = remember(page) {
+                ImageRequest.Builder(context)
+                    .data(page.photoUri)
+                    .transformations(pageLookOf(page))
+                    .build()
+            }
             AsyncImage(
-                model = photoUri,
+                model = request,
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()

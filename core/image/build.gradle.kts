@@ -8,6 +8,8 @@ android {
 }
 
 dependencies {
+    // PageSource: the page to draw, with the user's turn, crop and filter.
+    api(project(":core:model"))
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)

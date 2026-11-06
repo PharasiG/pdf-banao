@@ -38,3 +38,24 @@ internal fun rememberPhotoPicker(
         )
     }
 }
+
+/**
+ * Android's photo picker for one photo ("Replace photo"). Like [rememberPhotoPicker], it needs no
+ * storage permission.
+ *
+ * @param onPhotoPick called with the picked photo's address. Not called if the user picks nothing.
+ * @return opens the picker.
+ */
+@Composable
+internal fun rememberSinglePhotoPicker(onPhotoPick: (photoUri: String) -> Unit): () -> Unit {
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) onPhotoPick(uri.toString())
+    }
+    return {
+        launcher.launch(
+            PickVisualMediaRequest(mediaType = ActivityResultContracts.PickVisualMedia.ImageOnly),
+        )
+    }
+}

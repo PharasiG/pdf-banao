@@ -21,6 +21,7 @@ junit = "4.13.2"
 kotlin = "2.4.21"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.11.0"
+krop = "0.2.0"
 ksp = "2.3.12"
 ktlint = "1.8.0"
 pdfboxAndroid = "2.0.27.0"
@@ -55,6 +56,8 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
+# The crop screen on the Arrange pages screen (docs/decisions/010-rotate-crop-filter.md).
+krop-ui = { group = "com.attafitamim.krop", name = "ui", version.ref = "krop" }
 pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 # Drag to reorder the pages on the Arrange pages screen (docs/decisions/009-arrange-pages.md).
 reorderable = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderable" }

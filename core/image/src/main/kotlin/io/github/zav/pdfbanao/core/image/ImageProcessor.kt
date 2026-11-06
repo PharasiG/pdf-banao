@@ -4,18 +4,14 @@ import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorSpace
-import android.graphics.Matrix
-import android.graphics.Paint
-import android.graphics.RectF
 import android.net.Uri
 import androidx.annotation.WorkerThread
-import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.exifinterface.media.ExifInterface
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.zav.pdfbanao.core.model.PageFilter
+import io.github.zav.pdfbanao.core.model.PageSource
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
@@ -25,8 +21,8 @@ import javax.inject.Inject
 /**
  * Turns the photos the user picked into pictures ready for a PDF page (docs/ARCHITECTURE.md §3, §6).
  *
- * A photo is read only as big as needed (never a full 12 MP photo for a smaller page) and turned
- * the right way up using its EXIF orientation. Both functions are slow, so call them off the main
+ * A photo is read only as big as needed (never a full 12 MP photo for a smaller page), turned
+ * the right way up using its EXIF orientation, and turned, cut and coloured as the user chose. Both functions are slow, so call them off the main
  * thread, one photo at a time. Choices are explained in docs/decisions/005-image-processing.md.
  */
 class ImageProcessor @Inject constructor(
@@ -48,20 +44,30 @@ class ImageProcessor @Inject constructor(
     fun decode(
         photoUri: String,
         limit: SizeLimit,
-    ): Bitmap {
-        val uri = photoUri.toUri()
-        val storedSize = readSize(uri)
-        val orientation = readOrientation(uri)
-        // A limit is the same either way round, so the maths can use the photo as it is stored.
-        val targetSize = storedSize.fitInside(limit)
-        val sampled = decodeSampled(uri, storedSize.sampleSizeFor(targetSize))
+    ): Bitmap = decode(PageSource(photoUri), limit)
 
-        val isReady = PixelSize(sampled.width, sampled.height) == targetSize &&
-            orientation == ExifOrientation.NORMAL &&
+    /**
+     * Reads [page]'s photo as a bitmap for a PDF page: turned the right way up, then turned, cut and
+     * coloured as the user chose (PRD F3), and made just small enough to fit inside [limit].
+     * Only as many of the photo's pixels are read as the kept part needs.
+     * Otherwise the same as the other [decode].
+     */
+    @WorkerThread
+    fun decode(
+        page: PageSource,
+        limit: SizeLimit,
+    ): Bitmap {
+        val uri = page.photoUri.toUri()
+        val plan = PagePlan.of(readSize(uri), readOrientation(uri), page, limit)
+        val sampled = decodeSampled(uri, plan.sampleSize)
+
+        val isReady = plan.keepsPhotoAsIs &&
+            PixelSize(sampled.width, sampled.height) == plan.outputSize &&
+            page.filter == PageFilter.Original &&
             !sampled.hasAlpha()
         if (isReady) return sampled
         try {
-            return drawUpright(sampled, targetSize, orientation)
+            return drawPage(sampled, plan, page.filter)
         } finally {
             sampled.recycle()
         }
@@ -120,34 +126,6 @@ class ImageProcessor @Inject constructor(
 
     private fun open(uri: Uri): InputStream = contentResolver.openInputStream(uri)
         ?: throw FileNotFoundException("Could not open the photo")
-
-    /**
-     * Draws [source] scaled to exactly [size] (still as stored), then mirrored and turned as
-     * [orientation] says, on a white background. Everything happens in one step, so only one
-     * extra bitmap is made.
-     */
-    private fun drawUpright(
-        source: Bitmap,
-        size: PixelSize,
-        orientation: ExifOrientation,
-    ): Bitmap {
-        val matrix = Matrix().apply {
-            setScale(size.width.toFloat() / source.width, size.height.toFloat() / source.height)
-            if (orientation.mirrored) postScale(-1f, 1f)
-            postRotate(orientation.clockwiseDegrees.toFloat())
-            // Mirroring and turning move the picture off the top-left corner. Move it back.
-            val bounds = RectF(0f, 0f, source.width.toFloat(), source.height.toFloat())
-            mapRect(bounds)
-            postTranslate(-bounds.left, -bounds.top)
-        }
-        val uprightSize = if (orientation.swapsSides) size.swapped() else size
-        val upright = createBitmap(uprightSize.width, uprightSize.height, Bitmap.Config.ARGB_8888)
-        // A JPEG can't be see-through. Without this, the transparent parts of a PNG turn black.
-        upright.eraseColor(Color.WHITE)
-        Canvas(upright).drawBitmap(source, matrix, Paint(Paint.FILTER_BITMAP_FLAG))
-        upright.setHasAlpha(false)
-        return upright
-    }
 
     private companion object {
         const val MAX_JPEG_QUALITY = 100

@@ -86,7 +86,7 @@ class PdfBoxCreator internal constructor(
         limit: SizeLimit,
         options: PdfOptions,
     ) {
-        val photo = imageProcessor.decode(page.photoUri, limit)
+        val photo = imageProcessor.decode(page, limit)
         val layout: PageLayout
         val jpeg: ByteArray
         try {

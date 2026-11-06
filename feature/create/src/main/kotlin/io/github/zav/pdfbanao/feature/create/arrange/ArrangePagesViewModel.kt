@@ -12,7 +12,9 @@ import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.model.CropRect
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageFilter
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import java.time.Clock
@@ -28,6 +30,13 @@ data class ArrangePagesUiState(
     val pages: List<PageItem> = emptyList(),
     /** The page whose options are open (its [PageItem.key]), or null. */
     val openPageKey: Long? = null,
+    /** The page being cropped (its [PageItem.key]): the crop screen is open. Null when closed. */
+    val cropPageKey: Long? = null,
+    /**
+     * True when [ArrangePagesRoute] should open the photo picker for "Replace photo", until
+     * [ArrangePagesEvent.ReplacePickerOpened].
+     */
+    val openReplacePicker: Boolean = false,
     /**
      * When not null, [ArrangePagesRoute] opens the photo picker for at most this many photos, then
      * sends [ArrangePagesEvent.PhotoPickerOpened].
@@ -82,6 +91,48 @@ sealed interface ArrangePagesEvent {
     data class MovePage(
         val fromKey: Long,
         val toKey: Long,
+    ) : ArrangePagesEvent
+
+    /** "Turn right" in the page options: the page turns a quarter clockwise. */
+    data class TurnRight(
+        val key: Long,
+    ) : ArrangePagesEvent
+
+    /** "Crop" in the page options: the crop screen opens. */
+    data class CropClick(
+        val key: Long,
+    ) : ArrangePagesEvent
+
+    /** "Done" on the crop screen, with the part to keep (null for the whole page). */
+    data class CropDone(
+        val crop: CropRect?,
+    ) : ArrangePagesEvent
+
+    /** The crop screen was closed without Done. */
+    data object CropDismiss : ArrangePagesEvent
+
+    /** The user chose a colour filter for one page. */
+    data class FilterChange(
+        val key: Long,
+        val filter: PageFilter,
+    ) : ArrangePagesEvent
+
+    /** "Use for all pages": every page gets this filter. */
+    data class FilterForAll(
+        val filter: PageFilter,
+    ) : ArrangePagesEvent
+
+    /** "Replace photo" in the page options. */
+    data class ReplaceClick(
+        val key: Long,
+    ) : ArrangePagesEvent
+
+    /** [ArrangePagesRoute] has opened the photo picker for "Replace photo". */
+    data object ReplacePickerOpened : ArrangePagesEvent
+
+    /** The user picked the new photo for the page being replaced. */
+    data class PhotoReplace(
+        val photoUri: String,
     ) : ArrangePagesEvent
 
     /** "Delete page" in the page options. */
@@ -173,6 +224,9 @@ class ArrangePagesViewModel @AssistedInject constructor(
     /** The next [PageItem.key]. */
     private var nextKey = 0L
 
+    /** The page whose photo is being replaced, while the photo picker is open. */
+    private var replacingKey: Long? = null
+
     private val _state = MutableStateFlow(
         ArrangePagesUiState(
             pages = savedPages.map(::newPage),
@@ -197,15 +251,41 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
             ArrangePagesEvent.PageOptionsDismiss -> _state.update { it.copy(openPageKey = null) }
 
-            is ArrangePagesEvent.MovePage -> editPages { it.moved(event.fromKey, event.toKey) }
+            is ArrangePagesEvent.MovePage ->
+                edit { it.copy(pages = it.pages.moved(event.fromKey, event.toKey)) }
 
-            is ArrangePagesEvent.DeletePage -> deletePage(event.key)
+            is ArrangePagesEvent.TurnRight ->
+                edit { state -> state.withPageEdited(event.key) { it.turnedRight() } }
 
-            ArrangePagesEvent.UndoDelete -> undoDelete()
+            is ArrangePagesEvent.CropClick ->
+                _state.update { it.copy(cropPageKey = event.key, openPageKey = null) }
+
+            is ArrangePagesEvent.CropDone -> edit { it.withCrop(event.crop) }
+
+            ArrangePagesEvent.CropDismiss -> _state.update { it.copy(cropPageKey = null) }
+
+            is ArrangePagesEvent.FilterChange ->
+                edit { state -> state.withPageEdited(event.key) { it.copy(filter = event.filter) } }
+
+            is ArrangePagesEvent.FilterForAll -> edit { it.withFilterForAll(event.filter) }
+
+            is ArrangePagesEvent.ReplaceClick -> {
+                replacingKey = event.key
+                _state.update { it.copy(openReplacePicker = true, openPageKey = null) }
+            }
+
+            ArrangePagesEvent.ReplacePickerOpened ->
+                _state.update { it.copy(openReplacePicker = false) }
+
+            is ArrangePagesEvent.PhotoReplace -> replacePhoto(event.photoUri)
+
+            is ArrangePagesEvent.DeletePage -> edit { it.withPageDeleted(event.key) }
+
+            ArrangePagesEvent.UndoDelete -> edit { it.withDeletedPageBack() }
 
             ArrangePagesEvent.DeletedNoteShown -> _state.update { it.copy(deletedPage = null) }
 
-            ArrangePagesEvent.AddMoreClick -> openPhotoPicker()
+            ArrangePagesEvent.AddMoreClick -> _state.update { it.withPhotoPickerAsked() }
 
             ArrangePagesEvent.PhotoPickerOpened -> _state.update {
                 it.copy(photoPickerLimit = null)
@@ -241,37 +321,23 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
     private fun newPage(source: PageSource) = PageItem(key = nextKey++, source = source)
 
-    /** Changes the pages on screen, and the saved copy with them. */
-    private fun editPages(
-        change: (ArrangePagesUiState) -> ArrangePagesUiState = { it },
-        edit: (List<PageItem>) -> List<PageItem>,
-    ) {
-        val edited = _state.updateAndGet { change(it).copy(pages = edit(it.pages)) }
+    /** Changes the screen's state, and saves its pages with it. */
+    private fun edit(change: (ArrangePagesUiState) -> ArrangePagesUiState) {
+        val edited = _state.updateAndGet(change)
         savedPages = edited.pages.map { it.source }
     }
 
-    private fun deletePage(key: Long) {
-        val (rest, deleted) = _state.value.pages.withoutPage(key) ?: return
-        editPages(change = { it.copy(openPageKey = null, deletedPage = deleted) }) { rest }
-    }
-
-    private fun undoDelete() {
-        val deleted = _state.value.deletedPage ?: return
-        editPages(change = { it.copy(deletedPage = null) }) { it.withPageBack(deleted) }
-    }
-
-    private fun openPhotoPicker() {
-        val room = MAX_PHOTOS - _state.value.pages.size
-        _state.update {
-            if (room > 0) it.copy(photoPickerLimit = room) else it.copy(showPageLimit = true)
-        }
+    /** A new photo for the page: it starts untouched, but keeps the page's colour filter. */
+    private fun replacePhoto(photoUri: String) {
+        val key = replacingKey ?: return
+        replacingKey = null
+        edit { state -> state.withPageEdited(key) { PageSource(photoUri, filter = it.filter) } }
     }
 
     /** Adds the photos at the end, as many as fit. Says so if some don't. */
     private fun addPhotos(photoUris: List<String>) {
-        val room = MAX_PHOTOS - _state.value.pages.size
-        val added = photoUris.take(room.coerceAtLeast(0)).map { newPage(PageSource(it)) }
-        editPages(change = { it.copy(showPageLimit = photoUris.size > added.size) }) { it + added }
+        val added = photoUris.take(_state.value.room).map { newPage(PageSource(it)) }
+        edit { it.withPagesAdded(added, someLeftOut = photoUris.size > added.size) }
     }
 
     override fun onCleared() {

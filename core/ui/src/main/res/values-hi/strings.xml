@@ -78,6 +78,29 @@
     <!-- TODO review -->
     <string name="move_to_page">पेज %1$d पर ले जाएँ</string>
     <!-- TODO review -->
+    <string name="turn_right">दाईं ओर घुमाएँ</string>
+    <!-- TODO review -->
+    <string name="crop">क्रॉप करें</string>
+    <!-- %1$d = the page number -->
+    <!-- TODO review -->
+    <string name="crop_page_title">पेज %1$d क्रॉप करें</string>
+    <!-- TODO review -->
+    <string name="crop_whole_page">पूरा पेज</string>
+    <!-- TODO review -->
+    <string name="done">हो गया</string>
+    <!-- TODO review -->
+    <string name="page_colours">रंग</string>
+    <!-- TODO review -->
+    <string name="filter_original">असली</string>
+    <!-- TODO review -->
+    <string name="filter_black_and_white">काला-सफ़ेद</string>
+    <!-- TODO review -->
+    <string name="filter_grey">ग्रे</string>
+    <!-- TODO review -->
+    <string name="filter_for_all_pages">सभी पेज पर लगाएँ</string>
+    <!-- TODO review -->
+    <string name="replace_photo">फ़ोटो बदलें</string>
+    <!-- TODO review -->
     <string name="delete_page">पेज हटाएँ</string>
     <!-- %1$d = the page number -->
     <!-- TODO review -->
