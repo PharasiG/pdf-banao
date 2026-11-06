@@ -1,4 +1,4 @@
-package io.github.zav.pdfbanao.feature.create.photos
+package io.github.zav.pdfbanao.feature.create.arrange
 
 /**
  * The most photos one PDF can be made from (PRD F1). This is also the Android photo picker's own

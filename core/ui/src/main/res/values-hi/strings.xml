@@ -52,22 +52,38 @@
     <!-- TODO review -->
     <string name="home_tools">टूल</string>
 
-    <!-- Selected photos screen -->
-    <!-- Screen title. %d = how many photos. -->
+    <!-- Arrange pages screen -->
+    <!-- Screen title. %d = how many pages. -->
     <!-- TODO review -->
-    <plurals name="selected_photos_title">
-        <item quantity="one">%d फ़ोटो चुनी गई</item>
-        <item quantity="other">%d फ़ोटो चुनी गईं</item>
+    <plurals name="arrange_pages_title">
+        <item quantity="one">%d पेज</item>
+        <item quantity="other">%d पेज</item>
     </plurals>
+    <!-- TODO review -->
+    <string name="arrange_pages_hint">पेज को दबाकर रखें और खींचकर उसकी जगह बदलें। और विकल्पों के लिए पेज पर टैप करें।</string>
+    <!-- TODO review -->
+    <string name="arrange_no_pages">कोई पेज नहीं बचा। फ़ोटो चुनने के लिए “और जोड़ें” दबाएँ।</string>
     <!-- %1$d = the page number -->
     <!-- TODO review -->
     <string name="page_number">पेज %1$d</string>
     <!-- %1$d = the limit (always 100) -->
     <!-- TODO review -->
-    <plurals name="selected_photos_left_out">
-        <item quantity="one">आप ज़्यादा से ज़्यादा %1$d फ़ोटो चुन सकते हैं। सिर्फ़ पहली फ़ोटो जोड़ी गई।</item>
-        <item quantity="other">आप ज़्यादा से ज़्यादा %1$d फ़ोटो चुन सकते हैं। सिर्फ़ पहली %1$d फ़ोटो जोड़ी गईं।</item>
+    <plurals name="page_limit">
+        <item quantity="one">एक PDF में ज़्यादा से ज़्यादा %1$d पेज हो सकता है। बाकी फ़ोटो नहीं जोड़ी गईं।</item>
+        <item quantity="other">एक PDF में ज़्यादा से ज़्यादा %1$d पेज हो सकते हैं। बाकी फ़ोटो नहीं जोड़ी गईं।</item>
     </plurals>
+    <!-- TODO review -->
+    <string name="add_more">और जोड़ें</string>
+    <!-- %1$d = the page number it moves to -->
+    <!-- TODO review -->
+    <string name="move_to_page">पेज %1$d पर ले जाएँ</string>
+    <!-- TODO review -->
+    <string name="delete_page">पेज हटाएँ</string>
+    <!-- %1$d = the page number -->
+    <!-- TODO review -->
+    <string name="page_deleted">पेज %1$d हटाया गया</string>
+    <!-- TODO review -->
+    <string name="undo">वापस लाएँ</string>
     <!-- TODO review -->
     <string name="make_pdf">PDF बनाएँ</string>
 

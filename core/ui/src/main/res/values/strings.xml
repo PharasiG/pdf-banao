@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- All user-visible English text. Hindi is in values-hi/strings.xml. Use the simple words from PRD §7. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">PDF Banao</string>
 
     <!-- Shared -->
@@ -30,19 +30,32 @@
     <string name="home_no_pdfs_yet">No PDFs yet. Tap “Photos to PDF” to make your first one.</string>
     <string name="home_tools">Tools</string>
 
-    <!-- Selected photos screen: the photos the user picked, one row per future PDF page -->
-    <!-- Screen title. %d = how many photos. Example: "12 photos selected" -->
-    <plurals name="selected_photos_title">
-        <item quantity="one">%d photo selected</item>
-        <item quantity="other">%d photos selected</item>
+    <!-- Arrange pages screen (PRD F3): the pages of the PDF to be made, as a grid of small pictures -->
+    <!-- Screen title. %d = how many pages. Example: "12 pages" -->
+    <plurals name="arrange_pages_title">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
     </plurals>
-    <!-- One row of the list. %1$d = the page number. Example: "Page 3" -->
+    <!-- Help text above the pages -->
+    <string name="arrange_pages_hint">Hold a page and drag it to move it. Tap a page for more.</string>
+    <!-- Shown when the user deleted every page -->
+    <string name="arrange_no_pages">No pages left. Tap “Add more” to pick photos.</string>
+    <!-- A page's number. %1$d = the page number. Example: "Page 3" -->
     <string name="page_number">Page %1$d</string>
-    <!-- Shown when more photos came in than the app takes. %1$d = the limit (always 100). -->
-    <plurals name="selected_photos_left_out">
-        <item quantity="one">You can pick up to %1$d photo. Only the first one was added.</item>
-        <item quantity="other">You can pick up to %1$d photos. Only the first %1$d were added.</item>
+    <!-- Shown when more photos came in than a PDF can have. %1$d = the limit (always 100). -->
+    <plurals name="page_limit">
+        <item quantity="one">A PDF can have up to %1$d page. The other photos were not added.</item>
+        <item quantity="other">A PDF can have up to %1$d pages. The other photos were not added.</item>
     </plurals>
+    <!-- Button at the bottom that opens the photo picker to add more pages -->
+    <string name="add_more">Add more</string>
+    <!-- Page options, after tapping a page. %1$d = the page number it moves to. -->
+    <string name="move_to_page">Move to page %1$d</string>
+    <string name="delete_page">Delete page</string>
+    <!-- Short note after deleting a page, with an Undo button. %1$d = the page number, not a count
+         (so Lint's plural warning doesn't apply). -->
+    <string name="page_deleted" tools:ignore="PluralsCandidate">Page %1$d deleted</string>
+    <string name="undo">Undo</string>
     <!-- The big button at the bottom that makes one PDF from all the photos -->
     <string name="make_pdf">Make PDF</string>
 

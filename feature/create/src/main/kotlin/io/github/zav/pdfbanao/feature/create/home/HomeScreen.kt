@@ -1,9 +1,5 @@
 package io.github.zav.pdfbanao.feature.create.home
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +49,8 @@ import io.github.zav.pdfbanao.core.ui.component.BigActionCard
 import io.github.zav.pdfbanao.core.ui.component.ToolTile
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
-import io.github.zav.pdfbanao.feature.create.photos.MAX_PHOTOS
+import io.github.zav.pdfbanao.feature.create.arrange.MAX_PHOTOS
+import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
 
 /**
  * Connects [HomeScreen] to its [HomeViewModel], and opens the Android photo picker when the
@@ -70,21 +67,10 @@ fun HomeRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    // The photo picker needs no storage permission: the app only gets the photos the user picks.
-    val photoPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(maxItems = MAX_PHOTOS),
-    ) { uris ->
-        if (uris.isNotEmpty()) onPhotosPick(uris.map(Uri::toString))
-    }
+    val openPhotoPicker = rememberPhotoPicker(maxItems = MAX_PHOTOS, onPhotosPick = onPhotosPick)
     LaunchedEffect(state.openPhotoPicker) {
         if (state.openPhotoPicker) {
-            photoPicker.launch(
-                PickVisualMediaRequest(
-                    mediaType = ActivityResultContracts.PickVisualMedia.ImageOnly,
-                    // Newer pickers number the photos as the user taps them (PRD F1: tap order).
-                    isOrderedSelection = true,
-                ),
-            )
+            openPhotoPicker()
             viewModel.onEvent(HomeEvent.PhotoPickerOpened)
         }
     }

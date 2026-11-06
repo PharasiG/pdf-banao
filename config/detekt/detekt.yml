@@ -2,6 +2,10 @@
 # Full list of rules: https://detekt.dev/docs/rules/complexity
 
 complexity:
+  CyclomaticComplexMethod:
+    # A ViewModel's onEvent is one `when` with one short line per event. Each line would count as a
+    # branch, so a screen with many buttons would look "complex" even though the code is flat.
+    ignoreSimpleWhenEntries: true
   LongParameterList:
     # Compose screens often take many small parameters (state, callbacks, modifier).
     ignoreAnnotated:

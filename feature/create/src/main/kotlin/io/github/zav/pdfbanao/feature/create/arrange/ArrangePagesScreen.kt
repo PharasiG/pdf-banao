@@ -1,0 +1,285 @@
+package io.github.zav.pdfbanao.feature.create.arrange
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
+import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageSource
+import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
+import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
+import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
+
+/**
+ * Connects [ArrangePagesScreen] to its [ArrangePagesViewModel]. It also opens what needs the
+ * Activity: the photo picker for "Add more", Android's permission question (Android 8 and 9), the
+ * phone's Settings, and the Done screen.
+ *
+ * @param photoUris the picked photos' addresses, from the navigation route.
+ * @param onBack goes back to the screen before (Home).
+ * @param onPdfSave opens the Done screen for the PDF that was just saved (its id in My PDFs).
+ */
+@Composable
+fun ArrangePagesRoute(
+    photoUris: List<String>,
+    onBack: () -> Unit,
+    onPdfSave: (documentId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ArrangePagesViewModel =
+        hiltViewModel<ArrangePagesViewModel, ArrangePagesViewModel.Factory> { factory ->
+            factory.create(photoUris)
+        },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // Ignores a second quick tap on the back arrow, which would otherwise close Home too.
+    val goBack = dropUnlessResumed(block = onBack)
+
+    val openPhotoPicker = rememberPhotoPicker(
+        maxItems = state.photoPickerLimit ?: MAX_PHOTOS,
+        onPhotosPick = { viewModel.onEvent(ArrangePagesEvent.PhotosAdd(it)) },
+    )
+    LaunchedEffect(state.photoPickerLimit) {
+        if (state.photoPickerLimit != null) {
+            openPhotoPicker()
+            viewModel.onEvent(ArrangePagesEvent.PhotoPickerOpened)
+        }
+    }
+
+    // Android 8 and 9 only: the permission to save the PDF in Documents/PDF Banao.
+    val permissionRequest = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { isGranted ->
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionResult(isGranted))
+    }
+    LaunchedEffect(state.permissionToAsk) {
+        state.permissionToAsk?.let { permission ->
+            permissionRequest.launch(permission)
+            viewModel.onEvent(ArrangePagesEvent.StoragePermissionAsked)
+        }
+    }
+
+    val currentOnPdfSave by rememberUpdatedState(onPdfSave)
+    LaunchedEffect(state.savedPdf) {
+        state.savedPdf?.let { savedPdf ->
+            currentOnPdfSave(savedPdf.id)
+            viewModel.onEvent(ArrangePagesEvent.DoneScreenOpen)
+        }
+    }
+
+    ArrangePagesScreen(
+        state = state,
+        onEvent = { event ->
+            when (event) {
+                ArrangePagesEvent.BackClick -> goBack()
+                ArrangePagesEvent.AppSettingsClick -> context.openAppSettings()
+                else -> viewModel.onEvent(event)
+            }
+        },
+        modifier = modifier,
+    )
+}
+
+/**
+ * The Arrange pages screen (PRD F3): the pages as a grid, "Add more" and "Make PDF" at the bottom.
+ * Tapping a page opens its options. While the PDF is being made, the whole screen shows its
+ * progress instead ("Page 7 of 30") with a Cancel button.
+ * No logic here: it only shows [state] and sends [ArrangePagesEvent]s.
+ */
+@Composable
+fun ArrangePagesScreen(
+    state: ArrangePagesUiState,
+    onEvent: (ArrangePagesEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // While the PDF is being made, Back does the same as the Cancel button.
+    BackHandler(enabled = state.isMakingPdf) { onEvent(ArrangePagesEvent.CancelClick) }
+    if (state.isMakingPdf) {
+        ProgressScreen(
+            title = stringResource(R.string.making_pdf),
+            current = state.progress?.current ?: 0,
+            total = state.progress?.total ?: 0,
+            onCancel = { onEvent(ArrangePagesEvent.CancelClick) },
+            modifier = modifier,
+        )
+    } else {
+        PagesScreen(state = state, onEvent = onEvent, modifier = modifier)
+    }
+    state.suggestedName?.let { suggestedName ->
+        NameDialog(
+            suggestedName = suggestedName,
+            onConfirm = { onEvent(ArrangePagesEvent.NameConfirm(it)) },
+            onDismiss = { onEvent(ArrangePagesEvent.NameDismiss) },
+        )
+    }
+    val openIndex = state.pages.indexOfFirst { it.key == state.openPageKey }
+    if (openIndex >= 0) {
+        val page = state.pages[openIndex]
+        PageOptionsSheet(
+            pageNumber = openIndex + 1,
+            pageCount = state.pages.size,
+            onMoveTo = { number ->
+                onEvent(ArrangePagesEvent.MovePage(page.key, state.pages[number - 1].key))
+            },
+            onDelete = { onEvent(ArrangePagesEvent.DeletePage(page.key)) },
+            onDismiss = { onEvent(ArrangePagesEvent.PageOptionsDismiss) },
+        )
+    }
+}
+
+/** The pages with the top bar, the bottom bar and the short notes. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PagesScreen(
+    state: ArrangePagesUiState,
+    onEvent: (ArrangePagesEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    ShowNotes(state = state, snackbarHostState = snackbarHostState, onEvent = onEvent)
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            PagesTopBar(
+                pageCount = state.pages.size,
+                onBackClick = { onEvent(ArrangePagesEvent.BackClick) },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        bottomBar = {
+            PagesBottomBar(
+                canMakePdf = state.pages.isNotEmpty(),
+                onAddMoreClick = { onEvent(ArrangePagesEvent.AddMoreClick) },
+                onMakePdfClick = { onEvent(ArrangePagesEvent.MakePdfClick) },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        if (state.pages.isEmpty()) {
+            NoPages(modifier = Modifier.padding(innerPadding))
+        } else {
+            PageGrid(
+                pages = state.pages,
+                onEvent = onEvent,
+                innerPadding = innerPadding,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+/** The bar at the top: the back arrow, and how many pages there are. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PagesTopBar(
+    pageCount: Int,
+    onBackClick: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior,
+    modifier: Modifier = Modifier,
+) {
+    TopAppBar(
+        title = {
+            Text(
+                text = pluralStringResource(R.plurals.arrange_pages_title, pageCount, pageCount),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        modifier = modifier,
+        navigationIcon = {
+            IconButton(onClick = onBackClick) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.back),
+                )
+            }
+        },
+        scrollBehavior = scrollBehavior,
+    )
+}
+
+/** Shown when the user deleted every page. */
+@Composable
+private fun NoPages(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.arrange_no_pages),
+            modifier = Modifier.widthIn(max = 480.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@PreviewLightDarkHindiBigFont
+@Composable
+private fun ArrangePagesScreenPreview() {
+    PdfBanaoTheme {
+        ArrangePagesScreen(
+            state = ArrangePagesUiState(
+                // Previews can't load real photos, so the pictures show as empty boxes.
+                pages = List(5) {
+                    PageItem(key = it.toLong(), PageSource("content://preview/$it"))
+                },
+            ),
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(name = "Making the PDF", showBackground = true)
+@Composable
+private fun ArrangePagesScreenMakingPdfPreview() {
+    PdfBanaoTheme {
+        ArrangePagesScreen(
+            state = ArrangePagesUiState(
+                pages = List(30) {
+                    PageItem(key = it.toLong(), PageSource("content://preview/$it"))
+                },
+                isMakingPdf = true,
+                progress = JobProgress(current = 7, total = 30),
+            ),
+            onEvent = {},
+        )
+    }
+}

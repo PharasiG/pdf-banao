@@ -1,5 +1,6 @@
-package io.github.zav.pdfbanao.feature.create.photos
+package io.github.zav.pdfbanao.feature.create.arrange
 
+import androidx.lifecycle.SavedStateHandle
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
 import io.github.zav.pdfbanao.core.data.StoragePermission
@@ -26,7 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class SelectedPhotosViewModelTest {
+class ArrangePagesViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -38,18 +39,28 @@ class SelectedPhotosViewModelTest {
 
     private fun photos(count: Int) = List(count) { "content://media/picker/0/photo$it" }
 
-    private fun TestScope.viewModel(photoUris: List<String> = photos(3)) = SelectedPhotosViewModel(
+    private fun TestScope.viewModel(
+        photoUris: List<String> = photos(3),
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+    ) = ArrangePagesViewModel(
         photoUris,
+        savedStateHandle,
         JobRunner(backgroundScope),
         photosToPdf,
         storagePermission,
         clock,
     )
 
+    private val ArrangePagesViewModel.photoUris: List<String>
+        get() = state.value.pages.map { it.source.photoUri }
+
+    private fun ArrangePagesViewModel.keyOfPage(number: Int): Long =
+        state.value.pages[number - 1].key
+
     /** Taps "Make PDF", then "Make PDF" in the name dialog with [name]. */
-    private fun SelectedPhotosViewModel.makePdf(name: String = DEFAULT_NAME) {
-        onEvent(SelectedPhotosEvent.MakePdfClick)
-        onEvent(SelectedPhotosEvent.NameConfirm(name))
+    private fun ArrangePagesViewModel.makePdf(name: String = DEFAULT_NAME) {
+        onEvent(ArrangePagesEvent.MakePdfClick)
+        onEvent(ArrangePagesEvent.NameConfirm(name))
     }
 
     @Test
@@ -58,26 +69,39 @@ class SelectedPhotosViewModelTest {
 
         val viewModel = viewModel(picked)
 
-        assertEquals(picked, viewModel.state.value.photoUris)
-        assertFalse(viewModel.state.value.someLeftOut)
+        assertEquals(picked, viewModel.photoUris)
+        assertFalse(viewModel.state.value.showPageLimit)
         assertFalse(viewModel.state.value.isMakingPdf)
         assertNull(viewModel.state.value.suggestedName)
+    }
+
+    @Test
+    fun theSamePhotoTwiceIsTwoPages() = runTest {
+        val viewModel = viewModel(listOf("content://photo/a", "content://photo/a"))
+
+        val keys = viewModel.state.value.pages.map { it.key }
+
+        assertEquals(2, keys.toSet().size)
     }
 
     @Test
     fun keepsAllPhotosUpToTheLimit() = runTest {
         val viewModel = viewModel(photos(MAX_PHOTOS))
 
-        assertEquals(photos(MAX_PHOTOS), viewModel.state.value.photoUris)
-        assertFalse(viewModel.state.value.someLeftOut)
+        assertEquals(photos(MAX_PHOTOS), viewModel.photoUris)
+        assertFalse(viewModel.state.value.showPageLimit)
     }
 
     @Test
     fun keepsOnlyTheFirstPhotosOverTheLimitAndSaysSo() = runTest {
         val viewModel = viewModel(photos(MAX_PHOTOS + 5))
 
-        assertEquals(photos(MAX_PHOTOS), viewModel.state.value.photoUris)
-        assertTrue(viewModel.state.value.someLeftOut)
+        assertEquals(photos(MAX_PHOTOS), viewModel.photoUris)
+        assertTrue(viewModel.state.value.showPageLimit)
+
+        viewModel.onEvent(ArrangePagesEvent.NoteShown)
+
+        assertFalse(viewModel.state.value.showPageLimit)
     }
 
     @Test
@@ -86,13 +110,143 @@ class SelectedPhotosViewModelTest {
         assertEquals(100, MAX_PHOTOS)
     }
 
+    // Arranging the pages (PRD F3)
+
+    @Test
+    fun tappingAPageOpensItsOptions() = runTest {
+        val viewModel = viewModel(photos(3))
+
+        viewModel.onEvent(ArrangePagesEvent.PageClick(viewModel.keyOfPage(2)))
+
+        assertEquals(viewModel.keyOfPage(2), viewModel.state.value.openPageKey)
+
+        viewModel.onEvent(ArrangePagesEvent.PageOptionsDismiss)
+
+        assertNull(viewModel.state.value.openPageKey)
+    }
+
+    @Test
+    fun draggingAPageMovesIt() = runTest {
+        val viewModel = viewModel(photos(4))
+
+        viewModel.onEvent(
+            ArrangePagesEvent.MovePage(viewModel.keyOfPage(1), viewModel.keyOfPage(3)),
+        )
+
+        assertEquals(listOf(1, 2, 0, 3).map { photos(4)[it] }, viewModel.photoUris)
+    }
+
+    @Test
+    fun deletingAPageClosesItsOptionsAndOffersUndo() = runTest {
+        val viewModel = viewModel(photos(3))
+        val key = viewModel.keyOfPage(2)
+        viewModel.onEvent(ArrangePagesEvent.PageClick(key))
+
+        viewModel.onEvent(ArrangePagesEvent.DeletePage(key))
+
+        assertEquals(listOf(photos(3)[0], photos(3)[2]), viewModel.photoUris)
+        assertNull(viewModel.state.value.openPageKey)
+        assertEquals(2, viewModel.state.value.deletedPage?.number)
+    }
+
+    @Test
+    fun undoPutsTheDeletedPageBack() = runTest {
+        val viewModel = viewModel(photos(3))
+        viewModel.onEvent(ArrangePagesEvent.DeletePage(viewModel.keyOfPage(2)))
+
+        viewModel.onEvent(ArrangePagesEvent.UndoDelete)
+
+        assertEquals(photos(3), viewModel.photoUris)
+        assertNull(viewModel.state.value.deletedPage)
+    }
+
+    @Test
+    fun onceTheNoteHasGoneThePageCantComeBack() = runTest {
+        val viewModel = viewModel(photos(3))
+        viewModel.onEvent(ArrangePagesEvent.DeletePage(viewModel.keyOfPage(2)))
+
+        viewModel.onEvent(ArrangePagesEvent.DeletedNoteShown)
+        viewModel.onEvent(ArrangePagesEvent.UndoDelete)
+
+        assertEquals(listOf(photos(3)[0], photos(3)[2]), viewModel.photoUris)
+    }
+
+    @Test
+    fun withNoPagesLeftMakePdfDoesNothing() = runTest {
+        val viewModel = viewModel(photos(1))
+        viewModel.onEvent(ArrangePagesEvent.DeletePage(viewModel.keyOfPage(1)))
+
+        viewModel.onEvent(ArrangePagesEvent.MakePdfClick)
+
+        assertTrue(viewModel.state.value.pages.isEmpty())
+        assertNull(viewModel.state.value.suggestedName)
+    }
+
+    @Test
+    fun addMoreOpensThePickerForThePagesThatFit() = runTest {
+        val viewModel = viewModel(photos(90))
+
+        viewModel.onEvent(ArrangePagesEvent.AddMoreClick)
+
+        assertEquals(10, viewModel.state.value.photoPickerLimit)
+
+        viewModel.onEvent(ArrangePagesEvent.PhotoPickerOpened)
+
+        assertNull(viewModel.state.value.photoPickerLimit)
+    }
+
+    @Test
+    fun addMoreWithAFullPdfSaysSoInsteadOfOpeningThePicker() = runTest {
+        val viewModel = viewModel(photos(MAX_PHOTOS))
+
+        viewModel.onEvent(ArrangePagesEvent.AddMoreClick)
+
+        assertNull(viewModel.state.value.photoPickerLimit)
+        assertTrue(viewModel.state.value.showPageLimit)
+    }
+
+    @Test
+    fun addedPhotosComeAtTheEnd() = runTest {
+        val viewModel = viewModel(photos(2))
+
+        viewModel.onEvent(ArrangePagesEvent.PhotosAdd(listOf("content://photo/new")))
+
+        assertEquals(photos(2) + "content://photo/new", viewModel.photoUris)
+        assertFalse(viewModel.state.value.showPageLimit)
+    }
+
+    @Test
+    fun addedPhotosOverTheLimitAreLeftOutAndSaysSo() = runTest {
+        // Old phones' file picker has no limit.
+        val viewModel = viewModel(photos(99))
+
+        viewModel.onEvent(ArrangePagesEvent.PhotosAdd(listOf("content://new/1", "content://new/2")))
+
+        assertEquals(photos(99) + "content://new/1", viewModel.photoUris)
+        assertTrue(viewModel.state.value.showPageLimit)
+    }
+
+    @Test
+    fun pdfIsMadeFromThePagesInTheirNewOrder() = runTest {
+        val viewModel = viewModel(photos(3))
+        viewModel.onEvent(
+            ArrangePagesEvent.MovePage(viewModel.keyOfPage(3), viewModel.keyOfPage(1)),
+        )
+
+        viewModel.makePdf()
+        runCurrent()
+
+        val expected = listOf(photos(3)[2], photos(3)[0], photos(3)[1]).map(::PageSource)
+        assertEquals(listOf(expected), photosToPdf.calls)
+    }
+
     // The name dialog (PRD F5, §5: Name → Making… → Done)
 
     @Test
     fun makePdfOpensTheNameDialogWithTheDateAndTime() = runTest {
         val viewModel = viewModel()
 
-        viewModel.onEvent(SelectedPhotosEvent.MakePdfClick)
+        viewModel.onEvent(ArrangePagesEvent.MakePdfClick)
         runCurrent()
 
         assertEquals("PDF_Banao_16-Oct-2026_14-30", viewModel.state.value.suggestedName)
@@ -103,9 +257,9 @@ class SelectedPhotosViewModelTest {
     @Test
     fun closingTheNameDialogMakesNothing() = runTest {
         val viewModel = viewModel()
-        viewModel.onEvent(SelectedPhotosEvent.MakePdfClick)
+        viewModel.onEvent(ArrangePagesEvent.MakePdfClick)
 
-        viewModel.onEvent(SelectedPhotosEvent.NameDismiss)
+        viewModel.onEvent(ArrangePagesEvent.NameDismiss)
         runCurrent()
 
         assertNull(viewModel.state.value.suggestedName)
@@ -172,7 +326,7 @@ class SelectedPhotosViewModelTest {
         assertNull(state.progress)
         assertEquals(FakePhotosToPdf.saved("Bills", pageCount = 3), state.savedPdf)
 
-        viewModel.onEvent(SelectedPhotosEvent.DoneScreenOpen)
+        viewModel.onEvent(ArrangePagesEvent.DoneScreenOpen)
 
         assertNull(viewModel.state.value.savedPdf)
     }
@@ -184,7 +338,7 @@ class SelectedPhotosViewModelTest {
         viewModel.makePdf()
         runCurrent()
 
-        viewModel.onEvent(SelectedPhotosEvent.CancelClick)
+        viewModel.onEvent(ArrangePagesEvent.CancelClick)
 
         assertFalse(viewModel.state.value.isMakingPdf)
         assertNull(viewModel.state.value.progress)
@@ -205,7 +359,7 @@ class SelectedPhotosViewModelTest {
         assertFalse(viewModel.state.value.isMakingPdf)
         assertEquals(AppError.FileNotFound, viewModel.state.value.error)
 
-        viewModel.onEvent(SelectedPhotosEvent.ErrorShown)
+        viewModel.onEvent(ArrangePagesEvent.ErrorShown)
 
         assertNull(viewModel.state.value.error)
     }
@@ -218,8 +372,8 @@ class SelectedPhotosViewModelTest {
         viewModel.makePdf()
         runCurrent()
 
-        viewModel.onEvent(SelectedPhotosEvent.MakePdfClick)
-        viewModel.onEvent(SelectedPhotosEvent.NameConfirm("Again"))
+        viewModel.onEvent(ArrangePagesEvent.MakePdfClick)
+        viewModel.onEvent(ArrangePagesEvent.NameConfirm("Again"))
         pause.complete(Unit)
         runCurrent()
 
@@ -233,7 +387,7 @@ class SelectedPhotosViewModelTest {
         val viewModel = viewModel(photos(2))
         viewModel.makePdf()
         runCurrent()
-        viewModel.onEvent(SelectedPhotosEvent.CancelClick)
+        viewModel.onEvent(ArrangePagesEvent.CancelClick)
 
         photosToPdf.pauseAfterFirstPage = null
         viewModel.makePdf("Second try")
@@ -259,7 +413,7 @@ class SelectedPhotosViewModelTest {
         assertFalse(viewModel.state.value.isMakingPdf)
         assertTrue(photosToPdf.calls.isEmpty())
 
-        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionAsked)
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionAsked)
 
         assertNull(viewModel.state.value.permissionToAsk)
     }
@@ -269,9 +423,9 @@ class SelectedPhotosViewModelTest {
         storagePermission.missing = WRITE_STORAGE
         val viewModel = viewModel()
         viewModel.makePdf("Bills")
-        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionAsked)
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionAsked)
 
-        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionResult(isGranted = true))
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionResult(isGranted = true))
         runCurrent()
 
         assertEquals(listOf("Bills"), photosToPdf.names)
@@ -283,15 +437,15 @@ class SelectedPhotosViewModelTest {
         storagePermission.missing = WRITE_STORAGE
         val viewModel = viewModel()
         viewModel.makePdf("Bills")
-        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionAsked)
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionAsked)
 
-        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionResult(isGranted = false))
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionResult(isGranted = false))
         runCurrent()
 
         assertTrue(viewModel.state.value.showPermissionNeeded)
         assertTrue(photosToPdf.calls.isEmpty())
 
-        viewModel.onEvent(SelectedPhotosEvent.NoteShown)
+        viewModel.onEvent(ArrangePagesEvent.NoteShown)
 
         assertFalse(viewModel.state.value.showPermissionNeeded)
     }
@@ -301,7 +455,7 @@ class SelectedPhotosViewModelTest {
         // For example after Android closed and reopened the app while the question was shown.
         val viewModel = viewModel()
 
-        viewModel.onEvent(SelectedPhotosEvent.StoragePermissionResult(isGranted = true))
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionResult(isGranted = true))
         runCurrent()
 
         assertTrue(photosToPdf.calls.isEmpty())

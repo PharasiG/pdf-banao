@@ -1,4 +1,4 @@
-package io.github.zav.pdfbanao.feature.create.photos
+package io.github.zav.pdfbanao.feature.create.arrange
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.first
  *
  * The box starts with [suggestedName], all selected, and the keyboard opens, so the user can type a
  * new name straight away or just tap "Make PDF". ".pdf" is shown after the name; the app adds it.
- * Characters files can't have are removed later, silently ([SelectedPhotosViewModel]).
+ * Characters files can't have are removed later, silently ([ArrangePagesViewModel]).
  *
  * @param onConfirm called with the text in the box when the user taps "Make PDF" (or the
  *   keyboard's Done key).
