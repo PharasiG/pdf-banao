@@ -142,7 +142,7 @@ private fun AddMoreMenu(
 
 /** An icon and a label that wraps instead of being cut off (big fonts, Hindi). */
 @Composable
-private fun ButtonContent(
+internal fun ButtonContent(
     label: String,
     @DrawableRes icon: Int,
 ) {
@@ -207,7 +207,7 @@ internal fun ShowNotes(
     }
 }
 
-private suspend fun SnackbarHostState.showLongNote(
+internal suspend fun SnackbarHostState.showLongNote(
     text: String,
     action: String? = null,
 ): SnackbarResult = showSnackbar(

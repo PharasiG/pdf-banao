@@ -1,5 +1,6 @@
 package io.github.zav.pdfbanao.core.pdf
 
+import io.github.zav.pdfbanao.core.model.IdCard
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSource
@@ -7,10 +8,7 @@ import io.github.zav.pdfbanao.core.model.PdfOptions
 import java.io.File
 import java.io.OutputStream
 
-/**
- * Makes new PDFs (docs/ARCHITECTURE.md §3). The PdfBox version is [PdfBoxCreator].
- * Task 2.6 adds `createIdCard`.
- */
+/** Makes new PDFs (docs/ARCHITECTURE.md §3). The PdfBox version is [PdfBoxCreator]. */
 interface PdfCreator {
     /**
      * Makes a PDF with one page per photo in [pages], in the same order, and writes it to [output].
@@ -37,6 +35,22 @@ interface PdfCreator {
         output: OutputStream,
         workFolder: File,
         encoding: PageEncoding = options.quality.encoding,
+        onProgress: (JobProgress) -> Unit,
+    )
+
+    /**
+     * Makes a one-page A4 PDF of [card] (PRD F8): the front above the back, at the card's real
+     * size, or bigger with [IdCard.makeBigger]. See [layoutIdCard].
+     *
+     * The sides are made one at a time, and [onProgress] is called just before each one.
+     * [encoding] sets the photos' DPI on the printed page and their JPEG quality. Otherwise the
+     * same as [createFromImages], with the same exceptions.
+     */
+    suspend fun createIdCard(
+        card: IdCard,
+        output: OutputStream,
+        workFolder: File,
+        encoding: PageEncoding,
         onProgress: (JobProgress) -> Unit,
     )
 }

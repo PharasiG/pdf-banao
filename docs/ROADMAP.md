@@ -60,7 +60,7 @@
 - [x] **2.3 Options sheet.** Page size, margin, quality, target size; estimated file size shown live. Target-size search logic with unit tests (ARCHITECTURE §6).
 - [x] **2.4 Scan with camera.** ML Kit Document Scanner → pages into Arrange screen. Friendly fallback if Play services unavailable. Check whether it works without `INTERNET` permission; record result.
 - [x] **2.5 Share into the app.** Intent filters for `image/*` (single + multiple) → Arrange screen.
-- [ ] **2.6 ID card mode.** Front + back on one A4 page at real card size; "Make bigger" option. Test by printing at 100%.
+- [x] **2.6 ID card mode.** Front + back on one A4 page at real card size; "Make bigger" option. Test by printing at 100%.
 - [ ] **2.7 Settings (basic).** Language (English/Hindi, per-app language), theme, default quality/page size/margin. DataStore.
 
 **Milestone check:** test with 2–3 real people from the target group. Watch them use it without helping. Note where they get stuck.

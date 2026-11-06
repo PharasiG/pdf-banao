@@ -64,6 +64,7 @@ import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
 @Composable
 fun HomeRoute(
     onPhotosPick: (photoUris: List<String>) -> Unit,
+    onIdCardOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -85,6 +86,14 @@ fun HomeRoute(
         if (state.openScanner) {
             openScanner(MAX_PHOTOS)
             viewModel.onEvent(HomeEvent.ScannerOpened)
+        }
+    }
+
+    val currentOnIdCardOpen by rememberUpdatedState(onIdCardOpen)
+    LaunchedEffect(state.openIdCard) {
+        if (state.openIdCard) {
+            currentOnIdCardOpen()
+            viewModel.onEvent(HomeEvent.IdCardOpened)
         }
     }
 

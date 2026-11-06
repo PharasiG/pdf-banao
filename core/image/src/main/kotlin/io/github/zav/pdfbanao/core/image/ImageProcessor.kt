@@ -74,6 +74,20 @@ class ImageProcessor @Inject constructor(
     }
 
     /**
+     * The width ÷ height of [page]'s photo once it is turned the right way up and turned and cut as
+     * the user chose. Only the photo's size and EXIF are read, not its pixels.
+     *
+     * @throws FileNotFoundException if the photo is gone or can no longer be opened.
+     * @throws UnreadablePhotoException if the file is not a photo this phone can read.
+     */
+    @WorkerThread
+    fun aspectRatio(page: PageSource): Float {
+        val uri = page.photoUri.toUri()
+        val plan = PagePlan.of(readSize(uri), readOrientation(uri), page, limit = null)
+        return plan.outputSize.width.toFloat() / plan.outputSize.height
+    }
+
+    /**
      * Writes [bitmap] to [output] as a JPEG. [quality] goes from 0 (smallest file) to 100 (best
      * picture). The JPEG has no EXIF data: the pixels are already the right way up, and the photo's
      * location and camera details are left out.

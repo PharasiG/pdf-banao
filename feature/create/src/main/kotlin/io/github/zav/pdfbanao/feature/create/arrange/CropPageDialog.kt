@@ -62,7 +62,7 @@ import io.github.zav.pdfbanao.core.ui.R
 @Composable
 internal fun CropPageDialog(
     page: PageSource,
-    pageNumber: Int,
+    title: String,
     onDone: (crop: CropRect?) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -116,7 +116,7 @@ internal fun CropPageDialog(
         },
         topBar = { cropState ->
             CropTopBar(
-                pageNumber = pageNumber,
+                title = title,
                 onCancelClick = { cropState.done(accept = false) },
                 onDoneClick = { cropState.done(accept = true) },
             )
@@ -130,11 +130,11 @@ internal fun CropPageDialog(
     )
 }
 
-/** ✕, "Crop page 3", and Done. */
+/** ✕, the [title] ("Crop page 3"), and Done. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CropTopBar(
-    pageNumber: Int,
+    title: String,
     onCancelClick: () -> Unit,
     onDoneClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -142,7 +142,7 @@ private fun CropTopBar(
     TopAppBar(
         title = {
             Text(
-                text = stringResource(R.string.crop_page_title, pageNumber),
+                text = title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

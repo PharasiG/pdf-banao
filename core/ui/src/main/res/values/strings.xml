@@ -164,4 +164,32 @@
     <string name="tool_pdf_to_photos">PDF to photos</string>
     <string name="tool_lock">Lock with password</string>
     <string name="tool_unlock">Remove password</string>
+
+    <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
+    <!-- Help text at the top of the screen -->
+    <string name="id_card_hint">Add the front and the back of the card. Both go on one A4 page at the card’s real size, ready to print.</string>
+    <!-- Title of the box for the card's front -->
+    <string name="id_card_front">Front side</string>
+    <!-- Title of the box for the card's back -->
+    <string name="id_card_back">Back side</string>
+    <!-- Under "Back side" while it is empty: the PDF can be made with the front only -->
+    <string name="id_card_back_hint">Leave it empty if the back has nothing on it.</string>
+    <!-- Button: pick this side's photo from the gallery -->
+    <string name="id_card_from_gallery">Photo from gallery</string>
+    <!-- Button that opens a small menu to change or remove this side's photo -->
+    <string name="id_card_change">Change</string>
+    <!-- In the Change menu: takes this side off the page -->
+    <string name="id_card_remove">Remove</string>
+    <!-- Title of the crop screen for the front -->
+    <string name="id_card_crop_front">Crop front side</string>
+    <!-- Title of the crop screen for the back -->
+    <string name="id_card_crop_back">Crop back side</string>
+    <!-- Heading above the small picture of the page -->
+    <string name="id_card_page">How the page looks</string>
+    <!-- For TalkBack: the small picture of the page -->
+    <string name="id_card_page_description">The A4 page with the card on it</string>
+    <!-- Switch: the card bigger than its real size, for easier reading -->
+    <string name="id_card_make_bigger">Make bigger</string>
+    <!-- Under "Make bigger" -->
+    <string name="id_card_make_bigger_hint">Easier to read. The card won’t print at its real size.</string>
 </resources>

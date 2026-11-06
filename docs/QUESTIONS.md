@@ -7,7 +7,13 @@ Answer them here or in chat at the milestone check. The next session then acts o
 Each question says: what was chosen for now, where (file or decision), and the other options.
 
 ## Open
-None.
+
+
+### ID card: can the PDF be made with only the front? (task 2.6)
+**Chosen:** yes. The back is optional ("Leave it empty if the back has nothing on it"); the front then sits alone in
+the middle of the page. **Other option:** require both sides before "Make PDF" can be tapped.
+Where: `IdCardUiState.canMakePdf`, decision 014.
+
 
 ## Answered
 

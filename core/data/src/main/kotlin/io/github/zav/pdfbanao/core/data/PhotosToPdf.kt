@@ -1,10 +1,12 @@
 package io.github.zav.pdfbanao.core.data
 
+import io.github.zav.pdfbanao.core.model.IdCard
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfOptions
+import io.github.zav.pdfbanao.core.model.Quality
 import io.github.zav.pdfbanao.core.pdf.PdfCreator
 import java.io.File
 import java.time.Clock
@@ -40,9 +42,26 @@ interface PhotosToPdf {
     ): PdfDocumentInfo
 }
 
+/** Makes the PDF of an ID card: its sides on one A4 page ("ID card", PRD F8). */
+interface IdCardToPdf {
+    /**
+     * Makes a one-page PDF of [card] ([PdfCreator.createIdCard]) with [quality]'s DPI and JPEG
+     * quality, saves it and adds it to My PDFs, like [PhotosToPdf.makePdf]. [onProgress] is called
+     * before each side. Without a [name], the PDF gets [PdfNames.defaultIdCardName].
+     *
+     * @return the saved PDF, as it is in My PDFs.
+     */
+    suspend fun makePdf(
+        card: IdCard,
+        quality: Quality,
+        name: String,
+        onProgress: (JobProgress) -> Unit,
+    ): PdfDocumentInfo
+}
+
 /**
- * [PhotosToPdf] that makes the PDF in a new work folder from [FileStore], then copies it into the
- * [PdfFolder]. The work folder is deleted at the end, whatever happens.
+ * [PhotosToPdf] and [IdCardToPdf] that make the PDF in a new work folder from [FileStore], then
+ * copy it into the [PdfFolder]. The work folder is deleted at the end, whatever happens.
  */
 internal class WorkFolderPhotosToPdf @Inject constructor(
     private val fileStore: FileStore,
@@ -50,27 +69,51 @@ internal class WorkFolderPhotosToPdf @Inject constructor(
     private val pdfFolder: PdfFolder,
     private val documents: DocumentRepository,
     private val clock: Clock,
-) : PhotosToPdf {
+) : PhotosToPdf,
+    IdCardToPdf {
     override suspend fun makePdf(
         pages: List<PageSource>,
         options: PdfOptions,
         name: String,
         onProgress: (JobProgress) -> Unit,
-    ): PdfDocumentInfo = withContext(Dispatchers.IO) {
-        val fileName = PdfNames.clean(name).ifEmpty {
-            PdfNames.defaultName(LocalDateTime.now(clock))
+    ): PdfDocumentInfo = makeAndSave(name, PdfNames::defaultName, pageCount = pages.size) {
+        val target = options.targetSizeBytes
+        if (target == null) {
+            makeOne(pages, options, it, onProgress)
+        } else {
+            makeSmallEnough(pages, options, target, it, onProgress)
         }
+    }
+
+    override suspend fun makePdf(
+        card: IdCard,
+        quality: Quality,
+        name: String,
+        onProgress: (JobProgress) -> Unit,
+    ): PdfDocumentInfo = makeAndSave(name, PdfNames::defaultIdCardName, pageCount = 1) { folder ->
+        val pdf = File(folder, PDF_FILE_NAME)
+        pdf.outputStream().buffered().use {
+            pdfCreator.createIdCard(card, it, folder, quality.encoding, onProgress)
+        }
+        pdf
+    }
+
+    /**
+     * Makes the PDF with [make] in a new work folder, saves it as [name] (or [defaultName] if
+     * nothing is left of it) and adds it to My PDFs.
+     */
+    private suspend fun makeAndSave(
+        name: String,
+        defaultName: (LocalDateTime) -> String,
+        pageCount: Int,
+        make: suspend (workFolder: File) -> File,
+    ): PdfDocumentInfo = withContext(Dispatchers.IO) {
+        val fileName = PdfNames.clean(name).ifEmpty { defaultName(LocalDateTime.now(clock)) }
         val folder = fileStore.newWorkFolder()
         try {
-            val target = options.targetSizeBytes
-            val pdf = if (target == null) {
-                makeOne(pages, options, folder, onProgress)
-            } else {
-                makeSmallEnough(pages, options, target, folder, onProgress)
-            }
-            val saved = pdfFolder.save(pdf, fileName)
+            val saved = pdfFolder.save(make(folder), fileName)
             // The PDF is in the folder now, so it goes into My PDFs even if Cancel comes now.
-            withContext(NonCancellable) { documents.addCreated(saved, pageCount = pages.size) }
+            withContext(NonCancellable) { documents.addCreated(saved, pageCount = pageCount) }
         } finally {
             // Saved, failed or cancelled: the work folder is no longer needed (ARCHITECTURE §6).
             // NonCancellable: after Cancel, this clean-up must still run.

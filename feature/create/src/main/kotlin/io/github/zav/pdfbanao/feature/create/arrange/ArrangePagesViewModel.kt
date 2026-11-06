@@ -101,6 +101,26 @@ data class ArrangePagesUiState(
     val error: AppError? = null,
 )
 
+internal fun ArrangePagesUiState.making() = MakePdfState(
+    suggestedName = suggestedName,
+    permissionToAsk = permissionToAsk,
+    showPermissionNeeded = showPermissionNeeded,
+    isMakingPdf = isMakingPdf,
+    progress = progress,
+    savedPdf = savedPdf,
+    error = error,
+)
+
+internal fun ArrangePagesUiState.withMaking(making: MakePdfState) = copy(
+    suggestedName = making.suggestedName,
+    permissionToAsk = making.permissionToAsk,
+    showPermissionNeeded = making.showPermissionNeeded,
+    isMakingPdf = making.isMakingPdf,
+    progress = making.progress,
+    savedPdf = making.savedPdf,
+    error = making.error,
+)
+
 /** Everything the user can do on the Arrange pages screen. */
 sealed interface ArrangePagesEvent {
     /** The user tapped the back arrow. [ArrangePagesRoute] goes back, the ViewModel isn't told. */
@@ -305,11 +325,16 @@ class ArrangePagesViewModel @AssistedInject constructor(
     /** "Make PDF" → name → (permission) → making and saving. */
     private val making = MakePdfFlow(
         state = _state,
+        read = ArrangePagesUiState::making,
+        write = ArrangePagesUiState::withMaking,
         scope = viewModelScope,
         jobRunner = jobRunner,
-        photosToPdf = photosToPdf,
         storagePermission = storagePermission,
         clock = clock,
+        canMake = { it.pages.isNotEmpty() },
+        makePdf = { from, name, onProgress ->
+            photosToPdf.makePdf(from.pages.map { it.source }, from.options, name, onProgress)
+        },
     )
 
     init {

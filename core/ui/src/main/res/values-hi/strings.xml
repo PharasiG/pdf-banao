@@ -243,4 +243,32 @@
     <string name="tool_lock">पासवर्ड से लॉक करें</string>
     <!-- TODO review (from PRD §7) -->
     <string name="tool_unlock">पासवर्ड हटाएँ</string>
+
+    <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
+    <!-- TODO review -->
+    <string name="id_card_hint">कार्ड का आगे और पीछे का हिस्सा जोड़ें। दोनों एक A4 पेज पर कार्ड के असली साइज़ में आएँगे, प्रिंट के लिए तैयार।</string>
+    <!-- TODO review -->
+    <string name="id_card_front">आगे का हिस्सा</string>
+    <!-- TODO review -->
+    <string name="id_card_back">पीछे का हिस्सा</string>
+    <!-- TODO review -->
+    <string name="id_card_back_hint">अगर पीछे कुछ नहीं लिखा है, तो इसे खाली छोड़ दें।</string>
+    <!-- TODO review -->
+    <string name="id_card_from_gallery">गैलरी से फ़ोटो</string>
+    <!-- TODO review -->
+    <string name="id_card_change">बदलें</string>
+    <!-- TODO review -->
+    <string name="id_card_remove">हटाएँ</string>
+    <!-- TODO review -->
+    <string name="id_card_crop_front">आगे का हिस्सा क्रॉप करें</string>
+    <!-- TODO review -->
+    <string name="id_card_crop_back">पीछे का हिस्सा क्रॉप करें</string>
+    <!-- TODO review -->
+    <string name="id_card_page">पेज ऐसा दिखेगा</string>
+    <!-- TODO review -->
+    <string name="id_card_page_description">A4 पेज, जिस पर कार्ड है</string>
+    <!-- TODO review -->
+    <string name="id_card_make_bigger">बड़ा करें</string>
+    <!-- TODO review -->
+    <string name="id_card_make_bigger_hint">पढ़ने में आसान। कार्ड असली साइज़ में प्रिंट नहीं होगा।</string>
 </resources>

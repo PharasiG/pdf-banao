@@ -1,5 +1,6 @@
 package io.github.zav.pdfbanao.core.data
 
+import io.github.zav.pdfbanao.core.model.IdCard
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSource
@@ -56,6 +57,39 @@ class WorkFolderPhotosToPdfTest {
         assertEquals(FakePdfCreator.CONTENT, pdfFolder.savedContent)
         assertEquals(listOf(FakePdfFolder.saved("Bills.pdf") to 2), documents.added)
         assertEquals(FakeDocumentRepository.info("Bills.pdf", pageCount = 2), made)
+    }
+
+    @Test
+    fun anIdCardIsOnePageWithItsOwnDefaultName() = runTest {
+        val card = IdCard(front = pages[0], back = pages[1], makeBigger = true)
+        val progress = mutableListOf<JobProgress>()
+
+        val made = photosToPdf.makePdf(card, Quality.High, "  ") { progress += it }
+
+        assertEquals(card, pdfCreator.idCard)
+        assertEquals(listOf(Quality.High.encoding), pdfCreator.encodings)
+        assertEquals(listOf(JobProgress(1, 2), JobProgress(2, 2)), progress)
+        assertEquals("ID_card_16-Oct-2026_14-30", pdfFolder.savedName)
+        assertEquals(FakePdfCreator.CONTENT, pdfFolder.savedContent)
+        assertEquals(
+            FakeDocumentRepository.info("ID_card_16-Oct-2026_14-30.pdf", pageCount = 1),
+            made,
+        )
+        assertEquals(emptyList<File>(), workFolders())
+    }
+
+    @Test
+    fun aFailedIdCardLeavesNothingBehind() = runTest {
+        pdfCreator.failure = IOException("Phone is full")
+
+        val result = runCatching {
+            photosToPdf.makePdf(IdCard(front = pages[0]), Quality.Medium, "Aadhaar") {}
+        }
+
+        assertTrue(result.exceptionOrNull() is IOException)
+        assertNull(pdfFolder.savedName)
+        assertTrue(documents.added.isEmpty())
+        assertEquals(emptyList<File>(), workFolders())
     }
 
     @Test
@@ -274,6 +308,23 @@ class WorkFolderPhotosToPdfTest {
                 // The JPEG quality as the first byte, so the test can tell the tries apart.
                 output.write(ByteArray(size(encoding)) { encoding.jpegQuality.toByte() })
             }
+        }
+
+        var idCard: IdCard? = null
+
+        override suspend fun createIdCard(
+            card: IdCard,
+            output: OutputStream,
+            workFolder: File,
+            encoding: PageEncoding,
+            onProgress: (JobProgress) -> Unit,
+        ) {
+            idCard = card
+            this.workFolder = workFolder
+            encodings += encoding
+            failure?.let { throw it }
+            card.sides.indices.forEach { onProgress(JobProgress(it + 1, card.sides.size)) }
+            output.write(CONTENT.toByteArray())
         }
 
         companion object {

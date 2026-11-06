@@ -27,6 +27,11 @@ data class HomeUiState(
     val openScanner: Boolean = false,
     /** True while the "Scanning isn't available" dialog is open (PRD F2). */
     val showScannerUnavailable: Boolean = false,
+    /**
+     * True when the ID card screen should open.
+     * [HomeRoute] opens it, then sends [HomeEvent.IdCardOpened].
+     */
+    val openIdCard: Boolean = false,
 )
 
 /** Every button on the Home screen. */
@@ -69,6 +74,9 @@ sealed interface HomeEvent {
 
     /** The "Scanning isn't available" dialog was closed. */
     data object ScannerUnavailableDismiss : HomeEvent
+
+    /** The ID card screen was opened. */
+    data object IdCardOpened : HomeEvent
 }
 
 @HiltViewModel
@@ -93,6 +101,8 @@ class HomeViewModel @Inject constructor() : ViewModel() {
 
             HomeEvent.ScannerUnavailableDismiss ->
                 _state.update { it.copy(showScannerUnavailable = false) }
+
+            HomeEvent.IdCardOpened -> _state.update { it.copy(openIdCard = false) }
         }
     }
 
@@ -101,6 +111,8 @@ class HomeViewModel @Inject constructor() : ViewModel() {
             HomeButton.PhotosToPdf -> _state.update { it.copy(openPhotoPicker = true) }
 
             HomeButton.Scan -> _state.update { it.copy(openScanner = true) }
+
+            HomeButton.IdCard -> _state.update { it.copy(openIdCard = true) }
 
             // These screens aren't built yet, so their buttons say "Coming soon".
             // As each screen is built (see docs/ROADMAP.md), its button opens that screen instead.

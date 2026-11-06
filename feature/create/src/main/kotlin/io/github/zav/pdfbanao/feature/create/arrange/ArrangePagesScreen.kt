@@ -215,7 +215,7 @@ fun ArrangePagesScreen(
     if (cropIndex >= 0) {
         CropPageDialog(
             page = state.pages[cropIndex].source,
-            pageNumber = cropIndex + 1,
+            title = stringResource(R.string.crop_page_title, cropIndex + 1),
             onDone = { onEvent(ArrangePagesEvent.CropDone(it)) },
             onCancel = { onEvent(ArrangePagesEvent.CropDismiss) },
         )

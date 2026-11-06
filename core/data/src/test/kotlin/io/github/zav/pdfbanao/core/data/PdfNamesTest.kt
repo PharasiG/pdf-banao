@@ -23,6 +23,13 @@ class PdfNamesTest {
     }
 
     @Test
+    fun anIdCardsDefaultNameSaysIdCard() {
+        val name = PdfNames.defaultIdCardName(LocalDateTime.of(2026, 10, 16, 14, 30))
+
+        assertEquals("ID_card_16-Oct-2026_14-30", name)
+    }
+
+    @Test
     fun defaultNameUsesTheTwentyFourHourClock() {
         assertEquals(
             "PDF_Banao_31-Dec-2026_23-59",

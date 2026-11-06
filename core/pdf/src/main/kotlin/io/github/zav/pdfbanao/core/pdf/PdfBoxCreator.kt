@@ -1,6 +1,7 @@
 package io.github.zav.pdfbanao.core.pdf
 
 import android.content.Context
+import android.graphics.Bitmap
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -11,6 +12,7 @@ import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.zav.pdfbanao.core.image.ImageProcessor
 import io.github.zav.pdfbanao.core.image.SizeLimit
+import io.github.zav.pdfbanao.core.model.IdCard
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageEncoding
 import io.github.zav.pdfbanao.core.model.PageSource
@@ -71,6 +73,45 @@ class PdfBoxCreator internal constructor(
         }
     }
 
+    override suspend fun createIdCard(
+        card: IdCard,
+        output: OutputStream,
+        workFolder: File,
+        encoding: PageEncoding,
+        onProgress: (JobProgress) -> Unit,
+    ) {
+        withContext(Dispatchers.IO) {
+            val sides = card.sides
+            val layout = layoutIdCard(sides.map(imageProcessor::aspectRatio), card.makeBigger)
+            newDocument(workFolder).use { document ->
+                val pdfPage = PDPage(PDRectangle(layout.pageWidth, layout.pageHeight))
+                document.addPage(pdfPage)
+                PDPageContentStream(document, pdfPage).use { content ->
+                    sides.zip(layout.sides).forEachIndexed { index, (side, place) ->
+                        ensureActive()
+                        onProgress(JobProgress(current = index + 1, total = sides.size))
+                        val photo = imageProcessor.decode(side, place.sizeLimit(encoding))
+                        val jpeg = try {
+                            jpegOf(photo, encoding)
+                        } finally {
+                            photo.recycle()
+                        }
+                        // PDF pages count from the bottom-left corner.
+                        content.drawImage(
+                            JPEGFactory.createFromByteArray(document, jpeg),
+                            place.left,
+                            layout.pageHeight - place.top - place.height,
+                            place.width,
+                            place.height,
+                        )
+                    }
+                }
+                ensureActive()
+                document.save(output)
+            }
+        }
+    }
+
     private fun newDocument(workFolder: File): PDDocument {
         // By default PdfBox keeps every page's JPEG in memory until the PDF is saved: about
         // 0.5 MB a page, so 50 MB for 100 photos. A temporary file keeps memory use flat.
@@ -94,10 +135,7 @@ class PdfBoxCreator internal constructor(
         val jpeg: ByteArray
         try {
             layout = layoutPage(photo.width, photo.height, options, encoding.dotsPerInch)
-            jpeg = ByteArrayOutputStream(JPEG_BUFFER_BYTES).use {
-                imageProcessor.encodeJpeg(photo, encoding.jpegQuality, it)
-                it.toByteArray()
-            }
+            jpeg = jpegOf(photo, encoding)
         } finally {
             photo.recycle()
         }
@@ -115,6 +153,14 @@ class PdfBoxCreator internal constructor(
                 layout.photoHeight,
             )
         }
+    }
+
+    private fun jpegOf(
+        photo: Bitmap,
+        encoding: PageEncoding,
+    ): ByteArray = ByteArrayOutputStream(JPEG_BUFFER_BYTES).use {
+        imageProcessor.encodeJpeg(photo, encoding.jpegQuality, it)
+        it.toByteArray()
     }
 
     private companion object {

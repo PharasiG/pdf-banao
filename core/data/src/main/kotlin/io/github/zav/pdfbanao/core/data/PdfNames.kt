@@ -17,11 +17,20 @@ object PdfNames {
      * the date and time, with no spaces, so it works on every upload form.
      * The month is always in English letters, also when the app is in Hindi.
      */
-    fun defaultName(at: LocalDateTime): String {
+    fun defaultName(at: LocalDateTime): String = dated(DEFAULT_START, at)
+
+    /** Like [defaultName], for an ID card's PDF (PRD F8): `ID_card_16-Oct-2026_14-30`. */
+    fun defaultIdCardName(at: LocalDateTime): String = dated(ID_CARD_START, at)
+
+    private fun dated(
+        start: String,
+        at: LocalDateTime,
+    ): String {
         val month = MONTHS[at.monthValue - 1]
         return String.format(
             Locale.ROOT,
-            "PDF_Banao_%02d-%s-%04d_%02d-%02d",
+            "%s_%02d-%s-%04d_%02d-%02d",
+            start,
             at.dayOfMonth,
             month,
             at.year,
@@ -90,6 +99,9 @@ object PdfNames {
     }
 
     /** `/ \ : * ? " < > |`: not allowed in file names on phones, computers or SD cards. */
+    private const val DEFAULT_START = "PDF_Banao"
+    private const val ID_CARD_START = "ID_card"
+
     private const val NOT_ALLOWED = "/\\:*?\"<>|"
 
     /**

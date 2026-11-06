@@ -8,7 +8,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Points (the unit PDFs use) in one inch. */
-private const val POINTS_PER_INCH = 72f
+internal const val POINTS_PER_INCH = 72f
 
 /**
  * The biggest a photo needs to be for these options: the space inside the margins, at
