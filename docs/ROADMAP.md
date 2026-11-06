@@ -1,7 +1,7 @@
 # PDF Banao — Roadmap
 
 > Put this file at `docs/ROADMAP.md`.
-> Each task is sized for **one Claude Code session**. Do them in order. Tick `[x]` when done.
+> Do the tasks in order, one at a time. One Claude Code session works through a milestone (or about 2–4 tasks of it). Tick `[x]` when done.
 
 ---
 
@@ -13,24 +13,24 @@
 3. Install **Claude Code** and open a terminal in the repo folder.
 4. Copy these files in: `CLAUDE.md` (root), `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`. Commit them.
 
-### The loop for every task
-1. Start a fresh Claude Code session (or `/clear`) — a clean start for each task keeps it focused.
-2. Switch to **plan mode** (Shift+Tab) and paste:
+### The loop for every milestone
+1. Start a fresh Claude Code session and say:
    ```
-   Do task <number> from docs/ROADMAP.md.
-   Read CLAUDE.md, the PRD section for this feature, and ARCHITECTURE.md first.
-   Show me your plan before writing code.
+   Do the next tasks of milestone <number> from docs/ROADMAP.md, following CLAUDE.md.
    ```
-3. Read the plan. If something looks wrong or too big, say so. Then approve.
-4. Let it build. When it says done, **run the app yourself** on the emulator and try the feature.
-5. If something is wrong, describe what you saw ("the 3rd photo is sideways in the PDF"), not how to fix it.
-6. When happy: commit (`git add -A && git commit -m "<message it suggested>"`) and push.
+2. It works through the tasks one by one: builds, tests, ticks the box and commits each task. It decides the
+   routine things itself and only stops to ask about big or noticeable choices (CLAUDE.md, "When to ask the owner").
+   Questions that can wait go into `docs/QUESTIONS.md`.
+3. At the end of the milestone, it tells you in plain words what it did and what to try.
+4. **Run the app yourself** on the emulator and a real phone (the "Milestone check" below). If something is
+   wrong, describe what you saw ("the 3rd photo is sideways in the PDF"), not how to fix it.
+5. Answer the questions in `docs/QUESTIONS.md` (in the file or in chat).
+6. When happy: `git push`.
 
 ### Tips
-- **Small steps win.** If a task feels big, ask Claude Code to split it.
 - **Don't let it skip tests.** Say: "Run the tests and show me they pass."
-- **If it goes in circles** (same bug 3 times), stop, `/clear`, and start the task again with what you learned.
-- **Commit before each task**, so you can always go back: `git checkout .` undoes everything since the last commit.
+- **If it goes in circles** (same bug 3 times), stop it and start a fresh session with what you learned.
+- **Every task is its own commit**, so one task is easy to undo: `git log` shows them, and `git revert <commit>` undoes one.
 - **Check in a real phone** at the end of each milestone, ideally a cheap one.
 
 ---
