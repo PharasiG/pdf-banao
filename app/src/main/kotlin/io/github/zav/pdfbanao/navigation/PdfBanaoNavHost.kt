@@ -1,6 +1,7 @@
 package io.github.zav.pdfbanao.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -10,10 +11,19 @@ import io.github.zav.pdfbanao.feature.create.navigation.doneScreen
 import io.github.zav.pdfbanao.feature.create.navigation.homeScreen
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToArrangePages
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToDone
+import kotlinx.coroutines.flow.Flow
 
-/** The app's navigation map. Every screen of every feature is added here. */
+/**
+ * The app's navigation map. Every screen of every feature is added here.
+ *
+ * @param sharedPhotos photos other apps share with the app ("Share → PDF Banao", PRD F7). Each
+ *   share opens the Arrange pages screen with them, on top of Home.
+ */
 @Composable
-fun PdfBanaoNavHost(modifier: Modifier = Modifier) {
+fun PdfBanaoNavHost(
+    sharedPhotos: Flow<List<String>>,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
@@ -28,5 +38,8 @@ fun PdfBanaoNavHost(modifier: Modifier = Modifier) {
         doneScreen(onMakeAnother = {
             navController.popBackStack<HomeDestination>(inclusive = false)
         })
+    }
+    LaunchedEffect(sharedPhotos) {
+        sharedPhotos.collect(navController::navigateToArrangePages)
     }
 }

@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.github.zav.pdfbanao.feature.create.arrange.ArrangePagesRoute
+import io.github.zav.pdfbanao.feature.create.arrange.MAX_PHOTOS
 import kotlinx.serialization.Serializable
 
 /**
@@ -18,9 +19,13 @@ data class ArrangePagesDestination(
     val photoUris: List<String>,
 )
 
-/** Opens the Arrange pages screen with these photos as its pages. */
+/**
+ * Opens the Arrange pages screen with these photos as its pages. Only the first [MAX_PHOTOS] can
+ * be pages: one more is kept so the screen can say the others were left out, and the rest are
+ * dropped here, so a share of thousands of photos can't make the saved screen too big.
+ */
 fun NavController.navigateToArrangePages(photoUris: List<String>) {
-    navigate(ArrangePagesDestination(photoUris))
+    navigate(ArrangePagesDestination(photoUris.take(MAX_PHOTOS + 1)))
 }
 
 /**
