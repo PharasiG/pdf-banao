@@ -8,14 +8,15 @@ Each question says: what was chosen for now, where (file or decision), and the o
 
 ## Open
 
-
-### ID card: can the PDF be made with only the front? (task 2.6)
-**Chosen:** yes. The back is optional ("Leave it empty if the back has nothing on it"); the front then sits alone in
-the middle of the page. **Other option:** require both sides before "Make PDF" can be tapped.
-Where: `IdCardUiState.canMakePdf`, decision 014.
-
+None.
 
 ## Answered
+
+### 4. Can an ID card PDF be made with only the front? (task 2.6)
+- **Answer (owner, 11 Nov 2026, Milestone 2 check):** yes. The back stays optional ("Leave it empty if the back has
+  nothing on it"); the front then sits alone in the middle of the page.
+- **Where:** `IdCardUiState.canMakePdf` in `feature/create/.../idcard/IdCardViewModel.kt` (decision 014). Nothing to
+  change.
 
 ### 1. How should a second PDF with the same name be named? (task 1.4)
 - **Answer (owner, 6 Nov 2026, Milestone 1 check):** keep `Bills (1).pdf`, `Bills (2).pdf`, with a space.

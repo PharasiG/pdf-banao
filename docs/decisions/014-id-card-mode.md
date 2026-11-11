@@ -17,8 +17,8 @@ print. **Make PDF** → name dialog → Done screen, like Photos to PDF (the sam
   many pixels as the printed size needs: a real-size side is 674 × 425 pixels. The sample card PDF was 99 kB.
 - Default name: `ID_card_07-Nov-2026_14-30`, so it is easy to find in My PDFs.
 
-## Choices made without asking (in QUESTIONS.md)
-- **The back is optional:** the PDF can be made with only the front ("Leave it empty if the back has nothing on it").
+## Choices made without asking (QUESTIONS.md)
+- **The back is optional** (the owner agreed, 11 Nov 2026): the PDF can be made with only the front ("Leave it empty if the back has nothing on it").
 - One screen with both sides, not two separate steps: it follows PRD's order (front, back, page, name, done) top to
   bottom, and the user can see and fix both sides before making the PDF.
 
