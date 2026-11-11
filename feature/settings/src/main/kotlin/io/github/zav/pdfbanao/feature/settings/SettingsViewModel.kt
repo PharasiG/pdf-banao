@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 
 /** Everything the Settings screen shows (PRD F18). */
 data class SettingsUiState(
-    val language: AppLanguage = AppLanguage.Phone,
+    /** The language the app is in now (the phone's, until the user picks one). */
+    val language: AppLanguage = AppLanguage.English,
     val theme: AppTheme = AppTheme.FollowPhone,
     /** The page size, margin and quality every new PDF starts with. */
     val defaultOptions: PdfOptions = PdfOptions(),

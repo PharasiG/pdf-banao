@@ -100,6 +100,13 @@ data class ArrangePagesUiState(
     val savedPdf: PdfDocumentInfo? = null,
     /** A problem to tell the user about, until [ArrangePagesEvent.ErrorShown]. */
     val error: AppError? = null,
+    /**
+     * True while "Leave without making the PDF?" is open: Back was pressed while there is work to
+     * lose (PRD §3.6), until the user picks Stay or Leave.
+     */
+    val showLeaveQuestion: Boolean = false,
+    /** True when the screen should close. [ArrangePagesRoute] then goes back. */
+    val leave: Boolean = false,
 )
 
 internal fun ArrangePagesUiState.making() = MakePdfState(
@@ -124,8 +131,17 @@ internal fun ArrangePagesUiState.withMaking(making: MakePdfState) = copy(
 
 /** Everything the user can do on the Arrange pages screen. */
 sealed interface ArrangePagesEvent {
-    /** The user tapped the back arrow. [ArrangePagesRoute] goes back, the ViewModel isn't told. */
+    /**
+     * The back arrow or the phone's Back button. With nothing to lose the screen closes; otherwise
+     * "Leave without making the PDF?" opens first.
+     */
     data object BackClick : ArrangePagesEvent
+
+    /** "Leave" in "Leave without making the PDF?". */
+    data object LeaveConfirm : ArrangePagesEvent
+
+    /** "Stay" (or Back) in "Leave without making the PDF?". */
+    data object LeaveDismiss : ArrangePagesEvent
 
     /** "Options" in the top bar: the PDF options sheet opens. */
     data object OptionsClick : ArrangePagesEvent
@@ -451,8 +467,32 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
             ArrangePagesEvent.ErrorShown -> _state.update { it.copy(error = null) }
 
+            ArrangePagesEvent.BackClick, ArrangePagesEvent.LeaveConfirm,
+            ArrangePagesEvent.LeaveDismiss,
+            -> onLeaveEvent(event)
+
             // Handled by ArrangePagesRoute.
-            ArrangePagesEvent.BackClick, ArrangePagesEvent.AppSettingsClick -> Unit
+            ArrangePagesEvent.AppSettingsClick -> Unit
+        }
+    }
+
+    /** Back, and "Leave without making the PDF?" when there are pages to lose. */
+    private fun onLeaveEvent(event: ArrangePagesEvent) {
+        _state.update {
+            when (event) {
+                ArrangePagesEvent.BackClick ->
+                    if (it.pages.isEmpty()) {
+                        it.copy(
+                            leave = true,
+                        )
+                    } else {
+                        it.copy(showLeaveQuestion = true)
+                    }
+
+                ArrangePagesEvent.LeaveConfirm -> it.copy(showLeaveQuestion = false, leave = true)
+
+                else -> it.copy(showLeaveQuestion = false)
+            }
         }
     }
 

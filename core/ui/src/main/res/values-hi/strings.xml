@@ -60,7 +60,7 @@
         <item quantity="other">%d पेज</item>
     </plurals>
     <!-- TODO review -->
-    <string name="arrange_pages_hint">पेज को दबाकर रखें और खींचकर उसकी जगह बदलें। और विकल्पों के लिए पेज पर टैप करें।</string>
+    <string name="arrange_pages_hint">पेज घुमाने, क्रॉप करने, जगह बदलने या हटाने के लिए उस पर टैप करें। आप पेज को दबाकर खींच भी सकते हैं।</string>
     <!-- TODO review -->
     <string name="arrange_no_pages">कोई पेज नहीं बचा। फ़ोटो चुनने के लिए “और जोड़ें” दबाएँ।</string>
     <!-- %1$d = the page number -->
@@ -276,8 +276,6 @@
     <!-- TODO review -->
     <string name="settings_language">भाषा</string>
     <!-- TODO review -->
-    <string name="settings_language_phone">फ़ोन की भाषा</string>
-    <!-- TODO review -->
     <string name="settings_theme">थीम</string>
     <!-- TODO review -->
     <string name="settings_theme_phone">फ़ोन जैसा</string>
@@ -289,4 +287,14 @@
     <string name="settings_new_pdfs">नए PDF</string>
     <!-- TODO review -->
     <string name="settings_new_pdfs_hint">हर नया PDF इन्हीं से शुरू होगा। किसी एक PDF के लिए आप इन्हें विकल्प में बदल सकते हैं।</string>
+
+    <!-- Asked when Back would throw away the photos the user added -->
+    <!-- TODO review -->
+    <string name="leave_title">PDF बनाए बिना बाहर निकलें?</string>
+    <!-- TODO review -->
+    <string name="leave_message">आपकी जोड़ी गई फ़ोटो नहीं रहेंगी।</string>
+    <!-- TODO review -->
+    <string name="leave_stay">रुकें</string>
+    <!-- TODO review -->
+    <string name="leave_leave">बाहर निकलें</string>
 </resources>

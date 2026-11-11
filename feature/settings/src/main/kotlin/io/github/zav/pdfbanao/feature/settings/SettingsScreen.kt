@@ -268,7 +268,6 @@ private fun SettingsTopBar(
 @get:StringRes
 private val AppLanguage.labelRes: Int
     get() = when (this) {
-        AppLanguage.Phone -> R.string.settings_language_phone
         AppLanguage.English -> R.string.language_english
         AppLanguage.Hindi -> R.string.language_hindi
     }

@@ -116,6 +116,43 @@ class ArrangePagesViewModelTest {
     }
 
     @Test
+    fun backWithPagesAsksBeforeLeaving() = runTest {
+        val viewModel = viewModel(photos(2))
+
+        viewModel.onEvent(ArrangePagesEvent.BackClick)
+
+        assertTrue(viewModel.state.value.showLeaveQuestion)
+        assertFalse(viewModel.state.value.leave)
+    }
+
+    @Test
+    fun stayKeepsThePagesAndLeaveCloses() = runTest {
+        val viewModel = viewModel(photos(2))
+        viewModel.onEvent(ArrangePagesEvent.BackClick)
+
+        viewModel.onEvent(ArrangePagesEvent.LeaveDismiss)
+        assertFalse(viewModel.state.value.showLeaveQuestion)
+        assertEquals(photos(2), viewModel.photoUris)
+        assertFalse(viewModel.state.value.leave)
+
+        viewModel.onEvent(ArrangePagesEvent.BackClick)
+        viewModel.onEvent(ArrangePagesEvent.LeaveConfirm)
+        assertFalse(viewModel.state.value.showLeaveQuestion)
+        assertTrue(viewModel.state.value.leave)
+    }
+
+    @Test
+    fun backWithNoPagesLeftLeavesAtOnce() = runTest {
+        val viewModel = viewModel(photos(1))
+        viewModel.onEvent(ArrangePagesEvent.DeletePage(viewModel.keyOfPage(1)))
+
+        viewModel.onEvent(ArrangePagesEvent.BackClick)
+
+        assertFalse(viewModel.state.value.showLeaveQuestion)
+        assertTrue(viewModel.state.value.leave)
+    }
+
+    @Test
     fun theSamePhotoTwiceIsTwoPages() = runTest {
         val viewModel = viewModel(listOf("content://photo/a", "content://photo/a"))
 

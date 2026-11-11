@@ -7,10 +7,12 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.zav.pdfbanao.core.model.AppLanguage
+import java.util.Locale
 import javax.inject.Inject
 
 /** The app's own language (PRD F17), which Android keeps for the app. */
 interface LanguageSetting {
+    /** The language the app is in now: the one the user picked, or else the phone's. */
     fun current(): AppLanguage
 
     /** Changes the app's language. Android then redraws the open screens in it. */
@@ -24,15 +26,15 @@ interface LanguageSetting {
  */
 internal class AppCompatLanguageSetting @Inject constructor() : LanguageSetting {
     override fun current(): AppLanguage {
-        val chosen = AppCompatDelegate.getApplicationLocales()[0]?.language
-        return AppLanguage.entries.firstOrNull { it.tag != null && it.tag == chosen }
-            ?: AppLanguage.Phone
+        // Nothing picked yet: the phone's language. The app only has English and Hindi, so any
+        // other phone language shows the app in English.
+        val language = AppCompatDelegate.getApplicationLocales()[0]?.language
+            ?: Locale.getDefault().language
+        return if (language == AppLanguage.Hindi.tag) AppLanguage.Hindi else AppLanguage.English
     }
 
     override fun set(language: AppLanguage) {
-        val locales = language.tag?.let(LocaleListCompat::forLanguageTags)
-            ?: LocaleListCompat.getEmptyLocaleList()
-        AppCompatDelegate.setApplicationLocales(locales)
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
     }
 }
 

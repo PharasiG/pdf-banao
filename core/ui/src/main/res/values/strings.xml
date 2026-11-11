@@ -37,7 +37,7 @@
         <item quantity="other">%d pages</item>
     </plurals>
     <!-- Help text above the pages -->
-    <string name="arrange_pages_hint">Hold a page and drag it to move it. Tap a page for more.</string>
+    <string name="arrange_pages_hint">Tap a page to turn, crop, move or delete it. You can also hold a page and drag it.</string>
     <!-- Shown when the user deleted every page -->
     <string name="arrange_no_pages">No pages left. Tap “Add more” to pick photos.</string>
     <!-- A page's number. %1$d = the page number. Example: "Page 3" -->
@@ -196,8 +196,6 @@
     <!-- Settings screen (PRD F18). The screen's title is "settings". -->
     <!-- Heading of the language choices -->
     <string name="settings_language">Language</string>
-    <!-- Language choice: the same language as the phone -->
-    <string name="settings_language_phone">Phone’s language</string>
     <!-- Language names are always shown in their own language -->
     <string name="language_english" translatable="false">English</string>
     <string name="language_hindi" translatable="false">हिन्दी</string>
@@ -211,4 +209,12 @@
     <string name="settings_new_pdfs">New PDFs</string>
     <!-- Under "New PDFs" -->
     <string name="settings_new_pdfs_hint">Every new PDF starts with these. You can still change them for one PDF in Options.</string>
+
+    <!-- Asked when Back would throw away the photos the user added (Arrange pages, ID card) -->
+    <string name="leave_title">Leave without making the PDF?</string>
+    <string name="leave_message">The photos you added will not be kept.</string>
+    <!-- The main button: stay on the screen and keep the photos -->
+    <string name="leave_stay">Stay</string>
+    <!-- Leave the screen; the photos are not kept -->
+    <string name="leave_leave">Leave</string>
 </resources>

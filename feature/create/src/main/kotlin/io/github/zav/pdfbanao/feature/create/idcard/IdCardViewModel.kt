@@ -71,6 +71,13 @@ data class IdCardUiState(
     val savedPdf: PdfDocumentInfo? = null,
     /** A problem to tell the user about, until [IdCardEvent.ErrorShown]. */
     val error: AppError? = null,
+    /**
+     * True while "Leave without making the PDF?" is open: Back was pressed while there is work to
+     * lose (PRD §3.6), until the user picks Stay or Leave.
+     */
+    val showLeaveQuestion: Boolean = false,
+    /** True when the screen should close. [IdCardRoute] then goes back. */
+    val leave: Boolean = false,
 ) {
     /** The PDF can be made once the front is there. */
     val canMakePdf: Boolean get() = front != null
@@ -83,8 +90,17 @@ data class IdCardUiState(
 
 /** Everything the user can do on the ID card screen. */
 sealed interface IdCardEvent {
-    /** The back arrow. [IdCardRoute] goes back; the ViewModel isn't told. */
+    /**
+     * The back arrow or the phone's Back button. With nothing to lose the screen closes; otherwise
+     * "Leave without making the PDF?" opens first.
+     */
     data object BackClick : IdCardEvent
+
+    /** "Leave" in "Leave without making the PDF?". */
+    data object LeaveConfirm : IdCardEvent
+
+    /** "Stay" (or Back) in "Leave without making the PDF?". */
+    data object LeaveDismiss : IdCardEvent
 
     /** "Photo from gallery" for a side (also in its Change menu). */
     data class FromGalleryClick(
@@ -297,8 +313,19 @@ class IdCardViewModel @Inject constructor(
 
             IdCardEvent.ErrorShown -> _state.update { it.copy(error = null) }
 
+            IdCardEvent.BackClick ->
+                _state.update {
+                    val isEmpty = it.front == null && it.back == null
+                    if (isEmpty) it.copy(leave = true) else it.copy(showLeaveQuestion = true)
+                }
+
+            IdCardEvent.LeaveConfirm ->
+                _state.update { it.copy(showLeaveQuestion = false, leave = true) }
+
+            IdCardEvent.LeaveDismiss -> _state.update { it.copy(showLeaveQuestion = false) }
+
             // Handled by IdCardRoute.
-            IdCardEvent.BackClick, IdCardEvent.AppSettingsClick -> Unit
+            IdCardEvent.AppSettingsClick -> Unit
         }
     }
 

@@ -55,7 +55,7 @@ class SettingsScreenTest {
         )
 
         composeTestRule.onNodeWithText(text(R.string.language_hindi)).assertIsSelected()
-        composeTestRule.onNodeWithText(text(R.string.settings_language_phone)).assertIsNotSelected()
+        composeTestRule.onNodeWithText(text(R.string.language_english)).assertIsNotSelected()
         composeTestRule.onNodeWithText(text(R.string.settings_theme_dark)).assertIsSelected()
         composeTestRule.onNodeWithText(
             text(R.string.quality_high),

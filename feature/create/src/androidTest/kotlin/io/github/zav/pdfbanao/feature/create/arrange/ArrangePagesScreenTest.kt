@@ -126,6 +126,29 @@ class ArrangePagesScreenTest {
     }
 
     @Test
+    fun thePhonesBackButtonSendsBackClick() {
+        showScreen(ArrangePagesUiState(pages = pages(2)))
+
+        pressPhoneBack()
+
+        assertEquals(listOf(ArrangePagesEvent.BackClick), events)
+    }
+
+    @Test
+    fun theLeaveQuestionOffersStayOrLeave() {
+        showScreen(ArrangePagesUiState(pages = pages(2), showLeaveQuestion = true))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.leave_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.leave_stay)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.leave_leave)).performClick()
+
+        assertEquals(
+            listOf(ArrangePagesEvent.LeaveDismiss, ArrangePagesEvent.LeaveConfirm),
+            events,
+        )
+    }
+
+    @Test
     fun tappingAPageSendsPageClick() {
         showScreen(ArrangePagesUiState(pages = pages(3)))
 
@@ -523,6 +546,8 @@ class ArrangePagesScreenTest {
             hasAnyAncestor(isDialog())
 
     private fun pressPhoneBack() {
+        // The screen's Back handler is only there once the screen has been drawn.
+        composeTestRule.waitForIdle()
         composeTestRule.runOnUiThread {
             composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
         }

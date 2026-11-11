@@ -160,6 +160,33 @@ class IdCardViewModelTest {
         assertNull(viewModel.state.value.front)
     }
 
+    @Test
+    fun backWithNothingAddedLeavesAtOnce() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(IdCardEvent.BackClick)
+
+        assertFalse(viewModel.state.value.showLeaveQuestion)
+        assertTrue(viewModel.state.value.leave)
+    }
+
+    @Test
+    fun backWithASideAsksBeforeLeaving() = runTest {
+        val viewModel = viewModel()
+        viewModel.pick(CardSide.Back, backPhoto)
+
+        viewModel.onEvent(IdCardEvent.BackClick)
+        assertTrue(viewModel.state.value.showLeaveQuestion)
+        viewModel.onEvent(IdCardEvent.LeaveDismiss)
+        assertFalse(viewModel.state.value.showLeaveQuestion)
+        assertFalse(viewModel.state.value.leave)
+        assertEquals(PageSource(backPhoto), viewModel.state.value.back)
+
+        viewModel.onEvent(IdCardEvent.BackClick)
+        viewModel.onEvent(IdCardEvent.LeaveConfirm)
+        assertTrue(viewModel.state.value.leave)
+    }
+
     // Turn, crop, change, remove
 
     @Test

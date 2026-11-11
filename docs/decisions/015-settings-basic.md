@@ -10,9 +10,12 @@ Every choice is a list of round buttons, all on one scrolling page, so nothing h
 kept the moment it is tapped; there is no Save button.
 
 ## Language (PRD F17)
-- Choices: **Phone's language** (the default), **English**, **हिन्दी**. The language names are always written in
-  their own language, so someone who can't read the other one can still find theirs. "Phone's language" is what the
-  app did until now (Hindi on a phone set to Hindi), so nothing changes for users who never open Settings.
+- Choices: **English** and **हिन्दी**, with the one the app is in now ticked. Until the user picks one, the app
+  follows the phone: Hindi on a phone set to Hindi, otherwise English (also for other Indian languages, which the app
+  doesn't have yet). The language names are always written in their own language, so someone who can't read the
+  other one can still find theirs.
+- At first there was also a "Phone's language" choice. The owner chose to drop it (11 Nov 2026, simplicity review):
+  two choices, same result, one less idea to understand (decision 016).
 - Android's per-app language (ARCHITECTURE §2: "per-app language API (AppCompat)"): `AppCompatDelegate.
   setApplicationLocales`. On Android 13 and newer, Android itself keeps the choice, and it also shows in the phone's
   Settings → Apps → PDF Banao → Language (`res/xml/locales_config.xml`). On Android 8–12, AppCompat keeps it

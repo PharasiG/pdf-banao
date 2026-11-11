@@ -57,6 +57,7 @@ import io.github.zav.pdfbanao.core.ui.text.message
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import io.github.zav.pdfbanao.feature.create.arrange.ButtonContent
 import io.github.zav.pdfbanao.feature.create.arrange.CropPageDialog
+import io.github.zav.pdfbanao.feature.create.arrange.LeaveQuestionDialog
 import io.github.zav.pdfbanao.feature.create.arrange.NameDialog
 import io.github.zav.pdfbanao.feature.create.arrange.ScannerUnavailableDialog
 import io.github.zav.pdfbanao.feature.create.arrange.openAppSettings
@@ -97,6 +98,10 @@ fun IdCardRoute(
         }
     }
 
+    LaunchedEffect(state.leave) {
+        if (state.leave) goBack()
+    }
+
     val currentOnPdfSave by rememberUpdatedState(onPdfSave)
     LaunchedEffect(state.savedPdf) {
         state.savedPdf?.let { savedPdf ->
@@ -109,7 +114,6 @@ fun IdCardRoute(
         state = state,
         onEvent = { event ->
             when (event) {
-                IdCardEvent.BackClick -> goBack()
                 IdCardEvent.AppSettingsClick -> context.openAppSettings()
                 else -> viewModel.onEvent(event)
             }
@@ -159,8 +163,7 @@ fun IdCardScreen(
     onEvent: (IdCardEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // While the PDF is being made, Back does the same as the Cancel button.
-    BackHandler(enabled = state.isMakingPdf) { onEvent(IdCardEvent.CancelClick) }
+    BackButton(state = state, onEvent = onEvent)
     if (state.isMakingPdf) {
         // One page: no "Page 1 of 2", which would count the sides.
         ProgressScreen(
@@ -202,6 +205,25 @@ fun IdCardScreen(
             ),
             onDone = { onEvent(IdCardEvent.CropDone(it)) },
             onCancel = { onEvent(IdCardEvent.CropDismiss) },
+        )
+    }
+}
+
+/**
+ * The phone's Back button: Cancel while the PDF is being made, otherwise [IdCardEvent.BackClick],
+ * which may first ask "Leave without making the PDF?".
+ */
+@Composable
+private fun BackButton(
+    state: IdCardUiState,
+    onEvent: (IdCardEvent) -> Unit,
+) {
+    BackHandler(enabled = state.isMakingPdf) { onEvent(IdCardEvent.CancelClick) }
+    BackHandler(enabled = !state.isMakingPdf) { onEvent(IdCardEvent.BackClick) }
+    if (state.showLeaveQuestion) {
+        LeaveQuestionDialog(
+            onStay = { onEvent(IdCardEvent.LeaveDismiss) },
+            onLeave = { onEvent(IdCardEvent.LeaveConfirm) },
         )
     }
 }

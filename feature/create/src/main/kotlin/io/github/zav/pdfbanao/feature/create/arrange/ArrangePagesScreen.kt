@@ -90,6 +90,10 @@ fun ArrangePagesRoute(
         }
     }
 
+    LaunchedEffect(state.leave) {
+        if (state.leave) goBack()
+    }
+
     val currentOnPdfSave by rememberUpdatedState(onPdfSave)
     LaunchedEffect(state.savedPdf) {
         state.savedPdf?.let { savedPdf ->
@@ -102,7 +106,6 @@ fun ArrangePagesRoute(
         state = state,
         onEvent = { event ->
             when (event) {
-                ArrangePagesEvent.BackClick -> goBack()
                 ArrangePagesEvent.AppSettingsClick -> context.openAppSettings()
                 else -> viewModel.onEvent(event)
             }
@@ -166,8 +169,7 @@ fun ArrangePagesScreen(
     onEvent: (ArrangePagesEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // While the PDF is being made, Back does the same as the Cancel button.
-    BackHandler(enabled = state.isMakingPdf) { onEvent(ArrangePagesEvent.CancelClick) }
+    BackButton(state = state, onEvent = onEvent)
     if (state.isMakingPdf) {
         ProgressScreen(
             title = stringResource(R.string.making_pdf),
@@ -218,6 +220,25 @@ fun ArrangePagesScreen(
             title = stringResource(R.string.crop_page_title, cropIndex + 1),
             onDone = { onEvent(ArrangePagesEvent.CropDone(it)) },
             onCancel = { onEvent(ArrangePagesEvent.CropDismiss) },
+        )
+    }
+}
+
+/**
+ * The phone's Back button: Cancel while the PDF is being made, otherwise [ArrangePagesEvent.BackClick],
+ * which may first ask "Leave without making the PDF?".
+ */
+@Composable
+private fun BackButton(
+    state: ArrangePagesUiState,
+    onEvent: (ArrangePagesEvent) -> Unit,
+) {
+    BackHandler(enabled = state.isMakingPdf) { onEvent(ArrangePagesEvent.CancelClick) }
+    BackHandler(enabled = !state.isMakingPdf) { onEvent(ArrangePagesEvent.BackClick) }
+    if (state.showLeaveQuestion) {
+        LeaveQuestionDialog(
+            onStay = { onEvent(ArrangePagesEvent.LeaveDismiss) },
+            onLeave = { onEvent(ArrangePagesEvent.LeaveConfirm) },
         )
     }
 }

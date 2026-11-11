@@ -52,8 +52,8 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun startsWithThePhonesLanguageAndThePrdDefaults() = runTest {
-        assertEquals(SettingsUiState(), viewModel().state.value)
+    fun startsWithTheLanguageInUseAndThePrdDefaults() = runTest {
+        assertEquals(SettingsUiState(language = AppLanguage.English), viewModel().state.value)
     }
 
     @Test
@@ -109,7 +109,7 @@ class SettingsViewModelTest {
     }
 
     private class FakeLanguageSetting : LanguageSetting {
-        var language = AppLanguage.Phone
+        var language = AppLanguage.English
         val changes = mutableListOf<AppLanguage>()
 
         override fun current(): AppLanguage = language

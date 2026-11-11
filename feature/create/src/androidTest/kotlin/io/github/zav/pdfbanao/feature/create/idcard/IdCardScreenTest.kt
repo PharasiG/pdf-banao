@@ -147,6 +147,30 @@ class IdCardScreenTest {
     }
 
     @Test
+    fun theLeaveQuestionOffersStayOrLeave() {
+        showScreen(IdCardUiState(front = front, showLeaveQuestion = true))
+
+        composeTestRule.onNodeWithText(text(R.string.leave_message)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.leave_stay)).performClick()
+        composeTestRule.onNodeWithText(text(R.string.leave_leave)).performClick()
+
+        assertEquals(listOf(IdCardEvent.LeaveDismiss, IdCardEvent.LeaveConfirm), events)
+    }
+
+    @Test
+    fun thePhonesBackButtonSendsBackClick() {
+        showScreen(IdCardUiState(front = front))
+        // The screen's Back handler is only there once the screen has been drawn.
+        composeTestRule.waitForIdle()
+
+        composeTestRule.runOnUiThread {
+            composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        assertEquals(listOf(IdCardEvent.BackClick), events)
+    }
+
+    @Test
     fun whileMakingBackCancels() {
         showScreen(IdCardUiState(front = front, isMakingPdf = true, progress = JobProgress(1, 2)))
 

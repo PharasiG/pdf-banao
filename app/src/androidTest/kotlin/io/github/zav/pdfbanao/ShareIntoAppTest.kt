@@ -9,6 +9,7 @@ import android.provider.MediaStore
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -61,12 +62,18 @@ class ShareIntoAppTest {
     private fun pagesTitle(count: Int) =
         context.resources.getQuantityString(R.plurals.arrange_pages_title, count, count)
 
+    /** Back, then "Leave" in "Leave without making the PDF?". */
+    private fun ActivityScenario<MainActivity>.leave() {
+        onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+        composeTestRule.onNodeWithText(context.getString(R.string.leave_leave)).performClick()
+    }
+
     @Test
     fun sharedPhotosOpenOnArrangePagesAndBackGoesHome() {
         ActivityScenario.launch<MainActivity>(share(galleryPhoto("a"), galleryPhoto("b"))).use {
             composeTestRule.onNodeWithText(pagesTitle(2)).assertIsDisplayed()
 
-            it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+            it.leave()
 
             composeTestRule.onNodeWithText(context.getString(R.string.home_photos_to_pdf))
                 .assertIsDisplayed()
@@ -80,7 +87,7 @@ class ShareIntoAppTest {
 
             it.recreate()
             composeTestRule.onNodeWithText(pagesTitle(1)).assertIsDisplayed()
-            it.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
+            it.leave()
 
             composeTestRule.onNodeWithText(context.getString(R.string.home_photos_to_pdf))
                 .assertIsDisplayed()
