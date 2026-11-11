@@ -64,6 +64,8 @@
 - [x] **2.7 Settings (basic).** Language (English/Hindi, per-app language), theme, default quality/page size/margin. DataStore.
 
 **Milestone check:** test with 2–3 real people from the target group. Watch them use it without helping. Note where they get stuck.
+*Owner's check, 11 Nov 2026: everything works. Reminder for all later work: keep the UI and options as simple as
+possible, so a 55–60-year-old who isn't tech-savvy can use it conveniently.*
 
 ### Milestone 3 — My PDFs and viewer
 - [ ] **3.1 My PDFs list.** Thumbnails, name, size, pages, date. Search and sort. Remove entries whose files are gone. "Recent PDFs" on Home.

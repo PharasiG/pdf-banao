@@ -15,7 +15,7 @@ A free Android app that makes PDFs from photos in a few taps, and does the every
 
 ## 2. Who is it for?
 
-Indian smartphone users, age 25–55. Many are not "tech" people. They use WhatsApp every day, and they need PDFs for real-life paperwork.
+Indian smartphone users, age 25–60. Many are not "tech" people. The owner's yardstick (11 Nov 2026): a 55–60-year-old who isn't tech-savvy must be able to use the app easily, without help. They use WhatsApp every day, and they need PDFs for real-life paperwork.
 
 | Person | Situation | What they need |
 |---|---|---|
@@ -35,7 +35,7 @@ Indian smartphone users, age 25–55. Many are not "tech" people. They use Whats
 
 ## 3. Product principles (use these to decide anything not written here)
 
-1. **Simple first.** If a feature makes the main flow harder, hide it under "More options".
+1. **Simple first.** If a feature makes the main flow harder, hide it under "More options". Keep screens and choices as few as possible, with good defaults: ask "could a 55–60-year-old who isn't tech-savvy do this without help?"
 2. **3 taps to a PDF.** Open app → pick photos → Done → share. Everything else is optional.
 3. **Say it simply.** "Make PDF smaller", not "Compress". "Join PDFs", not "Merge". Always icon **plus** text label.
 4. **Private by design.** No login, no ads, no analytics, no internet use. Files stay on the phone.

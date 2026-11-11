@@ -4,7 +4,8 @@
 
 ## What this project is
 **PDF Banao** — a free, offline, no-ads Android app that turns photos into PDFs and does everyday PDF jobs (make smaller, join, split, lock, view).
-Users: **Indian smartphone users aged 25–55**, many on cheap phones, many prefer Hindi, many not tech-savvy.
+Users: **Indian smartphone users aged 25–60**, many on cheap phones, many prefer Hindi, many not tech-savvy.
+The owner's yardstick (11 Nov 2026): **a 55–60-year-old who isn't tech-savvy must be able to use every screen easily, without help.**
 
 Before working on anything, read:
 - `docs/PRD.md` — what to build (features + acceptance criteria)
@@ -66,6 +67,8 @@ The owner wants as few interruptions as possible. Make the routine choices yours
 **Questions that can wait:** don't stop. Pick a safe default that is easy to change, carry on, and add the question to `docs/QUESTIONS.md`: what you chose, where, and what the other options were. The owner answers them all at once at the milestone check.
 
 ## Rules — always
+- Keep the UI and the choices as simple and as few as possible (the 55–60-year-old yardstick above). Prefer good
+  defaults over options; hide anything rarely needed behind "Options"; one clear main button per screen.
 - Follow the module rules: features → core only; features never import other features; no PDF/file logic in ViewModels or Composables.
 - Every screen: `UiState` data class + `Event` sealed interface + `@HiltViewModel` + stateless `Screen` composable + `Route` composable.
 - **All user-visible text goes in `core/ui/src/main/res/values/strings.xml` AND `values-hi/strings.xml`.** Never hard-code text in Kotlin. Mark new Hindi strings with a `<!-- TODO review -->` comment so a native speaker can check them.
