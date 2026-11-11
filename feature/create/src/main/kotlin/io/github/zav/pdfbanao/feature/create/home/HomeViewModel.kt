@@ -32,6 +32,11 @@ data class HomeUiState(
      * [HomeRoute] opens it, then sends [HomeEvent.IdCardOpened].
      */
     val openIdCard: Boolean = false,
+    /**
+     * True when the Settings screen should open.
+     * [HomeRoute] opens it, then sends [HomeEvent.SettingsOpened].
+     */
+    val openSettings: Boolean = false,
 )
 
 /** Every button on the Home screen. */
@@ -77,6 +82,9 @@ sealed interface HomeEvent {
 
     /** The ID card screen was opened. */
     data object IdCardOpened : HomeEvent
+
+    /** The Settings screen was opened. */
+    data object SettingsOpened : HomeEvent
 }
 
 @HiltViewModel
@@ -103,6 +111,8 @@ class HomeViewModel @Inject constructor() : ViewModel() {
                 _state.update { it.copy(showScannerUnavailable = false) }
 
             HomeEvent.IdCardOpened -> _state.update { it.copy(openIdCard = false) }
+
+            HomeEvent.SettingsOpened -> _state.update { it.copy(openSettings = false) }
         }
     }
 
@@ -113,6 +123,8 @@ class HomeViewModel @Inject constructor() : ViewModel() {
             HomeButton.Scan -> _state.update { it.copy(openScanner = true) }
 
             HomeButton.IdCard -> _state.update { it.copy(openIdCard = true) }
+
+            HomeButton.Settings -> _state.update { it.copy(openSettings = true) }
 
             // These screens aren't built yet, so their buttons say "Coming soon".
             // As each screen is built (see docs/ROADMAP.md), its button opens that screen instead.

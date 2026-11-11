@@ -9,6 +9,7 @@ import io.github.zav.pdfbanao.core.data.IdCardToPdf
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.PdfNames
 import io.github.zav.pdfbanao.core.data.ScanFiles
+import io.github.zav.pdfbanao.core.data.SettingsRepository
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.CropRect
@@ -16,7 +17,6 @@ import io.github.zav.pdfbanao.core.model.IdCard
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
-import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.feature.create.arrange.MakePdfFlow
 import io.github.zav.pdfbanao.feature.create.arrange.MakePdfState
 import java.time.Clock
@@ -24,6 +24,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 
@@ -194,6 +195,7 @@ class IdCardViewModel @Inject constructor(
     private val scanFiles: ScanFiles,
     storagePermission: StoragePermission,
     clock: Clock,
+    settings: SettingsRepository,
 ) : ViewModel() {
     /** What Android saves. Kept the same as [state]. */
     private var saved: SavedIdCard by savedStateHandle.saved(key = CARD_KEY) { SavedIdCard() }
@@ -225,7 +227,9 @@ class IdCardViewModel @Inject constructor(
                 back = from.back,
                 makeBigger = from.makeBigger,
             )
-            idCardToPdf.makePdf(card, PdfOptions().quality, name, onProgress)
+            // The default quality from Settings (PRD F18).
+            val quality = settings.defaultPdfOptions.first().quality
+            idCardToPdf.makePdf(card, quality, name, onProgress)
         },
     )
 

@@ -14,12 +14,18 @@ data object HomeDestination
  *
  * @param onPhotosPick called with the photos the user picked after tapping "Photos to PDF".
  * @param onIdCardOpen opens the ID card screen ("ID card" in Tools).
+ * @param onSettingsOpen opens the Settings screen (the button at the top right).
  */
 fun NavGraphBuilder.homeScreen(
     onPhotosPick: (photoUris: List<String>) -> Unit,
     onIdCardOpen: () -> Unit,
+    onSettingsOpen: () -> Unit,
 ) {
     composable<HomeDestination> {
-        HomeRoute(onPhotosPick = onPhotosPick, onIdCardOpen = onIdCardOpen)
+        HomeRoute(
+            onPhotosPick = onPhotosPick,
+            onIdCardOpen = onIdCardOpen,
+            onSettingsOpen = onSettingsOpen,
+        )
     }
 }

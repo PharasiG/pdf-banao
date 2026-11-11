@@ -26,6 +26,8 @@ dependencies {
     implementation(libs.androidx.annotation)
     // FileProvider, for PDFs saved on Android 8 and 9.
     implementation(libs.androidx.core.ktx)
+    // The user's settings (SettingsRepository).
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.room.runtime)
     implementation(libs.sqlite.framework)
     ksp(libs.room.compiler)

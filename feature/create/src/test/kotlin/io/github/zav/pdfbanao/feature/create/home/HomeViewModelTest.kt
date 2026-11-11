@@ -57,8 +57,25 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun settingsOpensItsScreenOnce() {
+        val viewModel = HomeViewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Settings))
+        assertTrue(viewModel.state.value.openSettings)
+        assertFalse(viewModel.state.value.showComingSoon)
+
+        viewModel.onEvent(HomeEvent.SettingsOpened)
+        assertFalse(viewModel.state.value.openSettings)
+    }
+
+    @Test
     fun everyOtherButtonShowsComingSoon() {
-        val built = setOf(HomeButton.PhotosToPdf, HomeButton.Scan, HomeButton.IdCard)
+        val built = setOf(
+            HomeButton.PhotosToPdf,
+            HomeButton.Scan,
+            HomeButton.IdCard,
+            HomeButton.Settings,
+        )
         HomeButton.entries.filter { it !in built }.forEach { button ->
             val viewModel = HomeViewModel()
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only. Screen colours come from PdfBanaoTheme in :core:ui. -->
-    <style name="Theme.PdfBanao" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Window theme only. Screen colours come from PdfBanaoTheme in :core:ui.
+         AppCompat, because MainActivity is an AppCompatActivity (decision 015). -->
+    <style name="Theme.PdfBanao" parent="Theme.AppCompat.Light.NoActionBar" />
 </resources>

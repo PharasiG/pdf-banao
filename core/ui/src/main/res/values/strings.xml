@@ -192,4 +192,23 @@
     <string name="id_card_make_bigger">Make bigger</string>
     <!-- Under "Make bigger" -->
     <string name="id_card_make_bigger_hint">Easier to read. The card won’t print at its real size.</string>
+
+    <!-- Settings screen (PRD F18). The screen's title is "settings". -->
+    <!-- Heading of the language choices -->
+    <string name="settings_language">Language</string>
+    <!-- Language choice: the same language as the phone -->
+    <string name="settings_language_phone">Phone’s language</string>
+    <!-- Language names are always shown in their own language -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_hindi" translatable="false">हिन्दी</string>
+    <!-- Heading of the light/dark choices -->
+    <string name="settings_theme">Theme</string>
+    <!-- Theme choice: light or dark, as the phone is set (PRD F18: "Follow phone") -->
+    <string name="settings_theme_phone">Follow phone</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <!-- Heading of the options every new PDF starts with -->
+    <string name="settings_new_pdfs">New PDFs</string>
+    <!-- Under "New PDFs" -->
+    <string name="settings_new_pdfs_hint">Every new PDF starts with these. You can still change them for one PDF in Options.</string>
 </resources>

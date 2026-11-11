@@ -1,19 +1,36 @@
 package io.github.zav.pdfbanao
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.zav.pdfbanao.core.data.SettingsRepository
+import io.github.zav.pdfbanao.core.model.AppTheme
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import io.github.zav.pdfbanao.navigation.PdfBanaoNavHost
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
-/** The app's only Activity. Every screen is a Compose destination inside [PdfBanaoNavHost]. */
+/**
+ * The app's only Activity. Every screen is a Compose destination inside [PdfBanaoNavHost].
+ *
+ * An [AppCompatActivity], so the language chosen in Settings also works on Android 8-12
+ * (decision 015).
+ */
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+    @Inject
+    lateinit var settings: SettingsRepository
+
     /** Photos other apps shared with the app, waiting to open on the Arrange pages screen. */
     private val sharedPhotos = Channel<List<String>>(Channel.UNLIMITED)
 
@@ -26,7 +43,29 @@ class MainActivity : ComponentActivity() {
         addOnNewIntentListener(::receive)
         val sharedPhotoFlow = sharedPhotos.receiveAsFlow()
         setContent {
-            PdfBanaoTheme {
+            // Null for the moment it takes to read the settings file: then nothing is drawn yet,
+            // instead of drawing the wrong theme first.
+            val theme by settings.theme.collectAsStateWithLifecycle(initialValue = null)
+            val chosen = theme ?: return@setContent
+            val darkTheme = when (chosen) {
+                AppTheme.FollowPhone -> isSystemInDarkTheme()
+                AppTheme.Light -> false
+                AppTheme.Dark -> true
+            }
+            // The status bar's and navigation bar's icons follow the app's theme, not the phone's.
+            LaunchedEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(
+                        lightScrim = Color.TRANSPARENT,
+                        darkScrim = Color.TRANSPARENT,
+                    ) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(
+                        lightScrim = LIGHT_SCRIM,
+                        darkScrim = DARK_SCRIM,
+                    ) { darkTheme },
+                )
+            }
+            PdfBanaoTheme(darkTheme = darkTheme) {
                 PdfBanaoNavHost(sharedPhotos = sharedPhotoFlow)
             }
         }
@@ -34,5 +73,11 @@ class MainActivity : ComponentActivity() {
 
     private fun receive(intent: Intent) {
         sharedPhotos(intent, this)?.let(sharedPhotos::trySend)
+    }
+
+    private companion object {
+        // The scrims Android's own enableEdgeToEdge() uses for 3-button navigation bars.
+        val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+        val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
     }
 }

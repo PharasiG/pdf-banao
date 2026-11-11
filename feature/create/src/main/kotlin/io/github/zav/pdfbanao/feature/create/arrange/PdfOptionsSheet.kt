@@ -1,6 +1,5 @@
 package io.github.zav.pdfbanao.feature.create.arrange
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -31,6 +30,7 @@ import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.core.model.Quality
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.text.formatFileSize
+import io.github.zav.pdfbanao.core.ui.text.labelRes
 
 /** The size limits the user can choose (PRD F4), in bytes. 1 KB is 1000 bytes (decision 011). */
 internal val SIZE_LIMITS = listOf(100_000L, 200_000L, 500_000L, 1_000_000L, 2_000_000L)
@@ -200,28 +200,3 @@ private fun Estimate(
         }
     }
 }
-
-@get:StringRes
-private val PageSize.labelRes: Int
-    get() = when (this) {
-        PageSize.A4 -> R.string.page_size_a4
-        PageSize.Letter -> R.string.page_size_letter
-        PageSize.Legal -> R.string.page_size_legal
-        PageSize.SameAsPhoto -> R.string.page_size_same_as_photo
-    }
-
-@get:StringRes
-private val Margin.labelRes: Int
-    get() = when (this) {
-        Margin.None -> R.string.margin_none
-        Margin.Small -> R.string.margin_small
-        Margin.Big -> R.string.margin_big
-    }
-
-@get:StringRes
-private val Quality.labelRes: Int
-    get() = when (this) {
-        Quality.High -> R.string.quality_high
-        Quality.Medium -> R.string.quality_medium
-        Quality.Small -> R.string.quality_small
-    }

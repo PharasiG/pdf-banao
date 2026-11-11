@@ -271,4 +271,22 @@
     <string name="id_card_make_bigger">बड़ा करें</string>
     <!-- TODO review -->
     <string name="id_card_make_bigger_hint">पढ़ने में आसान। कार्ड असली साइज़ में प्रिंट नहीं होगा।</string>
+
+    <!-- Settings screen (PRD F18) -->
+    <!-- TODO review -->
+    <string name="settings_language">भाषा</string>
+    <!-- TODO review -->
+    <string name="settings_language_phone">फ़ोन की भाषा</string>
+    <!-- TODO review -->
+    <string name="settings_theme">थीम</string>
+    <!-- TODO review -->
+    <string name="settings_theme_phone">फ़ोन जैसा</string>
+    <!-- TODO review -->
+    <string name="settings_theme_light">लाइट</string>
+    <!-- TODO review -->
+    <string name="settings_theme_dark">डार्क</string>
+    <!-- TODO review -->
+    <string name="settings_new_pdfs">नए PDF</string>
+    <!-- TODO review -->
+    <string name="settings_new_pdfs_hint">हर नया PDF इन्हीं से शुरू होगा। किसी एक PDF के लिए आप इन्हें विकल्प में बदल सकते हैं।</string>
 </resources>

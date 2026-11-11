@@ -26,7 +26,10 @@ dependencies {
     implementation(project(":feature:viewer"))
 
     implementation(libs.androidx.activity.compose)
+    // AppCompatActivity: the per-app language on Android 8-12 (decision 015).
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.core)
 

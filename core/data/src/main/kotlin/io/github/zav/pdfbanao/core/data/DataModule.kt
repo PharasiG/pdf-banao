@@ -5,6 +5,12 @@ import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Environment
 import android.util.Log
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import dagger.Binds
@@ -46,6 +52,9 @@ internal interface DataBindings {
 
     @Binds
     fun scanFiles(fileStore: FileStore): ScanFiles
+
+    @Binds
+    fun settingsRepository(repository: DataStoreSettingsRepository): SettingsRepository
 }
 
 /** Makes the app's one [JobRunner]. */
@@ -67,7 +76,7 @@ internal object JobRunnerModule {
     private const val TAG = "JobRunner"
 }
 
-/** Where PDFs are saved, the database, and the clock. */
+/** Where PDFs are saved, the database, the settings file, and the clock. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object StorageModule {
@@ -100,10 +109,22 @@ internal object StorageModule {
     @Provides
     fun documentDao(database: PdfBanaoDatabase): DocumentDao = database.documentDao()
 
+    /** The settings file. Only one may be open, so the app has one. */
+    @Provides
+    @Singleton
+    fun settingsStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            // A damaged file starts again with the defaults instead of stopping the app.
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { context.preferencesDataStoreFile(SETTINGS_FILE_NAME) },
+        )
+
     /** The phone's clock, in the phone's time zone. Tests use a fixed one. */
     @Provides
     fun clock(): Clock = Clock.systemDefaultZone()
 }
+
+private const val SETTINGS_FILE_NAME = "settings"
 
 /** The FileProvider in this module's AndroidManifest.xml. */
 internal fun fileProviderAuthority(context: Context) = "${context.packageName}.files"

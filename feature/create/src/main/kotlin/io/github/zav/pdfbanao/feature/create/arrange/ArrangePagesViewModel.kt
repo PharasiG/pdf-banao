@@ -12,6 +12,7 @@ import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.JobStatus
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
 import io.github.zav.pdfbanao.core.data.ScanFiles
+import io.github.zav.pdfbanao.core.data.SettingsRepository
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.CropRect
@@ -289,6 +290,7 @@ class ArrangePagesViewModel @AssistedInject constructor(
     private val scanFiles: ScanFiles,
     storagePermission: StoragePermission,
     clock: Clock,
+    settings: SettingsRepository,
 ) : ViewModel() {
     private val isRestored = savedStateHandle.contains(PAGES_KEY)
 
@@ -299,10 +301,16 @@ class ArrangePagesViewModel @AssistedInject constructor(
         photoUris.take(MAX_PHOTOS).map(::PageSource)
     }
 
-    /** The PDF options as Android saves them. Kept the same as the options in [state]. */
+    /**
+     * The PDF options as Android saves them. Kept the same as the options in [state]. They start as
+     * the defaults from Settings, which come in a moment after the screen opens.
+     */
     private var savedOptions: PdfOptions by savedStateHandle.saved(key = OPTIONS_KEY) {
         PdfOptions()
     }
+
+    /** True once the user changed an option here, so the defaults from Settings don't undo it. */
+    private var optionsChanged = isRestored
 
     /** The next [PageItem.key]. */
     private var nextKey = 0L
@@ -338,6 +346,16 @@ class ArrangePagesViewModel @AssistedInject constructor(
     )
 
     init {
+        // New pages start with the defaults the user chose in Settings (PRD F18).
+        if (!isRestored) {
+            viewModelScope.launch {
+                val defaults = settings.defaultPdfOptions.first()
+                if (!optionsChanged) {
+                    savedOptions = defaults
+                    _state.update { it.copy(options = defaults) }
+                }
+            }
+        }
         // Works out the estimate again whenever the sheet is open and the pages or options change.
         // A newer change cancels the estimate that is still being worked out.
         viewModelScope.launch {
@@ -362,6 +380,7 @@ class ArrangePagesViewModel @AssistedInject constructor(
             ArrangePagesEvent.OptionsDismiss -> _state.update { it.copy(showOptions = false) }
 
             is ArrangePagesEvent.OptionsChange -> {
+                optionsChanged = true
                 savedOptions = event.options
                 _state.update { it.copy(options = event.options) }
             }

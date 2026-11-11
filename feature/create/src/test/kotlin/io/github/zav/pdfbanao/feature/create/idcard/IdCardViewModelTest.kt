@@ -12,7 +12,9 @@ import io.github.zav.pdfbanao.core.model.IdCard
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.core.model.Quality
+import io.github.zav.pdfbanao.feature.create.FakeSettingsRepository
 import io.github.zav.pdfbanao.feature.create.MainDispatcherRule
 import java.io.FileNotFoundException
 import java.time.Clock
@@ -38,6 +40,7 @@ class IdCardViewModelTest {
     private val idCardToPdf = FakeIdCardToPdf()
     private val storagePermission = FakeStoragePermission()
     private val scanFiles = FakeScanFiles()
+    private val settings = FakeSettingsRepository()
 
     // 16 Oct 2026, 14:30, in the phone's time zone (UTC here).
     private val clock = Clock.fixed(Instant.parse("2026-10-16T14:30:00Z"), ZoneOffset.UTC)
@@ -53,6 +56,7 @@ class IdCardViewModelTest {
         scanFiles,
         storagePermission,
         clock,
+        settings,
     )
 
     /** "Photo from gallery" for [side], and the user picks [photo]. */
@@ -253,11 +257,23 @@ class IdCardViewModelTest {
         )
         assertEquals(listOf(card), idCardToPdf.cards)
         assertEquals(listOf("Aadhaar"), idCardToPdf.names)
-        // The PDF options' default quality (Medium).
+        // The default quality from Settings: Medium until the user changes it.
         assertEquals(Quality.Medium, idCardToPdf.quality)
         assertEquals(FakeIdCardToPdf.saved("Aadhaar"), viewModel.state.value.savedPdf)
         viewModel.onEvent(IdCardEvent.DoneScreenOpen)
         assertNull(viewModel.state.value.savedPdf)
+    }
+
+    @Test
+    fun theQualityIsTheDefaultFromSettings() = runTest {
+        settings.defaultPdfOptions.value = PdfOptions(quality = Quality.High)
+        val viewModel = viewModel()
+        viewModel.pick(CardSide.Front, frontPhoto)
+
+        viewModel.makePdf()
+        runCurrent()
+
+        assertEquals(Quality.High, idCardToPdf.quality)
     }
 
     @Test

@@ -17,6 +17,7 @@ import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.core.model.Quality
 import io.github.zav.pdfbanao.core.pdf.PdfSizeEstimator
+import io.github.zav.pdfbanao.feature.create.FakeSettingsRepository
 import io.github.zav.pdfbanao.feature.create.MainDispatcherRule
 import java.io.FileNotFoundException
 import java.time.Clock
@@ -44,6 +45,7 @@ class ArrangePagesViewModelTest {
     private val storagePermission = FakeStoragePermission()
     private val estimator = FakeEstimator()
     private val scanFiles = FakeScanFiles()
+    private val settings = FakeSettingsRepository()
 
     // 16 Oct 2026, 14:30, in the phone's time zone (UTC here).
     private val clock = Clock.fixed(Instant.parse("2026-10-16T14:30:00Z"), ZoneOffset.UTC)
@@ -62,6 +64,7 @@ class ArrangePagesViewModelTest {
         scanFiles,
         storagePermission,
         clock,
+        settings,
     )
 
     private val ArrangePagesViewModel.photoUris: List<String>
@@ -86,6 +89,30 @@ class ArrangePagesViewModelTest {
         assertFalse(viewModel.state.value.showPageLimit)
         assertFalse(viewModel.state.value.isMakingPdf)
         assertNull(viewModel.state.value.suggestedName)
+    }
+
+    @Test
+    fun newPagesStartWithTheDefaultOptionsFromSettings() = runTest {
+        val defaults =
+            PdfOptions(pageSize = PageSize.Letter, margin = Margin.None, quality = Quality.High)
+        settings.defaultPdfOptions.value = defaults
+
+        val viewModel = viewModel()
+        runCurrent()
+
+        assertEquals(defaults, viewModel.state.value.options)
+    }
+
+    @Test
+    fun anOptionChangedBeforeTheDefaultsArriveIsKept() = runTest {
+        settings.defaultPdfOptions.value = PdfOptions(quality = Quality.High)
+        val viewModel = viewModel()
+        val chosen = PdfOptions(quality = Quality.Small)
+
+        viewModel.onEvent(ArrangePagesEvent.OptionsChange(chosen))
+        runCurrent()
+
+        assertEquals(chosen, viewModel.state.value.options)
     }
 
     @Test

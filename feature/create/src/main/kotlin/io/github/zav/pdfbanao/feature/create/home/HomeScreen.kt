@@ -65,6 +65,7 @@ import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
 fun HomeRoute(
     onPhotosPick: (photoUris: List<String>) -> Unit,
     onIdCardOpen: () -> Unit,
+    onSettingsOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -94,6 +95,14 @@ fun HomeRoute(
         if (state.openIdCard) {
             currentOnIdCardOpen()
             viewModel.onEvent(HomeEvent.IdCardOpened)
+        }
+    }
+
+    val currentOnSettingsOpen by rememberUpdatedState(onSettingsOpen)
+    LaunchedEffect(state.openSettings) {
+        if (state.openSettings) {
+            currentOnSettingsOpen()
+            viewModel.onEvent(HomeEvent.SettingsOpened)
         }
     }
 
