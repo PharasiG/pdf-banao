@@ -19,6 +19,9 @@ internal interface DocumentDao {
     @Query("SELECT * FROM documents WHERE id = :id")
     suspend fun get(id: Long): DocumentEntity?
 
+    @Query("SELECT * FROM documents WHERE uri = :uri")
+    suspend fun getByUri(uri: String): DocumentEntity?
+
     /** Every row, newest first. A new list comes each time the table changes. */
     @Query("SELECT * FROM documents ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<DocumentEntity>>

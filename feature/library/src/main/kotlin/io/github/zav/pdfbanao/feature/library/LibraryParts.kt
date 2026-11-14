@@ -2,7 +2,6 @@ package io.github.zav.pdfbanao.feature.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -46,18 +45,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
-import io.github.zav.pdfbanao.core.ui.component.ConfirmDialog
 import io.github.zav.pdfbanao.core.ui.component.PdfDocumentRow
-import io.github.zav.pdfbanao.core.ui.component.PdfNameDialog
-import io.github.zav.pdfbanao.core.ui.text.formatDate
-import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 
 // The parts of the My PDFs screen: the list, the search box, the order, each PDF's ⋮ menu, the
 // bar for several chosen PDFs, and the dialogs.
@@ -111,8 +105,13 @@ internal fun DocumentList(
             )
             HorizontalDivider(modifier = Modifier.widthIn(max = 640.dp))
         }
+        // Room under the last PDF, so "Open a PDF" doesn't cover its ⋮ button.
+        item(key = "button-space") { Spacer(Modifier.height(BUTTON_SPACE)) }
     }
 }
+
+/** About the height of "Open a PDF" with the space around it. */
+private val BUTTON_SPACE = 96.dp
 
 /**
  * One PDF. A tap opens it, a long press chooses it, and its ⋮ menu has the rest. While choosing,
@@ -154,7 +153,11 @@ private fun DocumentRow(
     )
 }
 
-/** The ⋮ button and its menu: Open, Share, Change name, Save as, Details, Delete (PRD F9). */
+/**
+ * The ⋮ button and its menu: Open, Share, Change name, Save as, Details, Delete (PRD F9). A PDF
+ * opened from elsewhere has no Change name (the app doesn't rename other apps' files), and
+ * "Remove from list" instead of Delete.
+ */
 @Composable
 private fun DocumentMenu(
     document: PdfDocumentInfo,
@@ -169,28 +172,8 @@ private fun DocumentMenu(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            val items = listOf(
-                MenuItem(
-                    R.string.open,
-                    R.drawable.ic_open_in_new,
-                    LibraryEvent.OpenClick(document),
-                ),
-                MenuItem(R.string.share, R.drawable.ic_share, LibraryEvent.ShareClick(document)),
-                MenuItem(
-                    R.string.change_name,
-                    R.drawable.ic_edit,
-                    LibraryEvent.ChangeNameClick(document),
-                ),
-                MenuItem(
-                    R.string.save_as,
-                    R.drawable.ic_save_as,
-                    LibraryEvent.SaveAsClick(document),
-                ),
-                MenuItem(R.string.details, R.drawable.ic_info, LibraryEvent.DetailsClick(document)),
-                MenuItem(R.string.delete, R.drawable.ic_delete, LibraryEvent.DeleteClick(document)),
-            )
-            items.forEach { item ->
-                val color = if (item.event is LibraryEvent.DeleteClick) {
+            menuItems(document).forEach { item ->
+                val color = if (item.isDestructive) {
                     MaterialTheme.colorScheme.error
                 } else {
                     Color.Unspecified
@@ -215,10 +198,46 @@ private fun DocumentMenu(
     }
 }
 
+private fun menuItems(document: PdfDocumentInfo): List<MenuItem> = buildList {
+    add(MenuItem(R.string.open, R.drawable.ic_open_in_new, LibraryEvent.OpenClick(document)))
+    add(MenuItem(R.string.share, R.drawable.ic_share, LibraryEvent.ShareClick(document)))
+    if (!document.isImported) {
+        add(
+            MenuItem(
+                R.string.change_name,
+                R.drawable.ic_edit,
+                LibraryEvent.ChangeNameClick(document),
+            ),
+        )
+    }
+    add(MenuItem(R.string.save_as, R.drawable.ic_save_as, LibraryEvent.SaveAsClick(document)))
+    add(MenuItem(R.string.details, R.drawable.ic_info, LibraryEvent.DetailsClick(document)))
+    if (document.isImported) {
+        add(
+            MenuItem(
+                R.string.remove_from_list,
+                R.drawable.ic_close,
+                LibraryEvent.DeleteClick(document),
+            ),
+        )
+    } else {
+        add(
+            MenuItem(
+                R.string.delete,
+                R.drawable.ic_delete,
+                LibraryEvent.DeleteClick(document),
+                isDestructive = true,
+            ),
+        )
+    }
+}
+
 private data class MenuItem(
     val label: Int,
     val icon: Int,
     val event: LibraryEvent,
+    /** Shown in red: it deletes a file. */
+    val isDestructive: Boolean = false,
 )
 
 @Composable
@@ -276,75 +295,6 @@ private fun ButtonLabel(
             textAlign = TextAlign.Center,
         )
     }
-}
-
-/** "Change name", "Delete …?" and Details, when the state asks for them. */
-@Composable
-internal fun LibraryDialogs(
-    state: LibraryUiState,
-    onEvent: (LibraryEvent) -> Unit,
-) {
-    state.renaming?.let { document ->
-        PdfNameDialog(
-            suggestedName = document.name.removeSuffix(".pdf").removeSuffix(".PDF"),
-            onConfirm = { onEvent(LibraryEvent.ChangeNameConfirm(it)) },
-            onDismiss = { onEvent(LibraryEvent.ChangeNameDismiss) },
-            title = stringResource(R.string.change_name),
-            confirmLabel = stringResource(R.string.save),
-        )
-    }
-    if (state.deleting.isNotEmpty()) {
-        val count = state.deleting.size
-        ConfirmDialog(
-            title = if (count == 1) {
-                stringResource(R.string.delete_pdf_title)
-            } else {
-                pluralStringResource(R.plurals.delete_pdfs_title, count, count)
-            },
-            message = if (count == 1) {
-                stringResource(R.string.delete_pdf_named_message, state.deleting.single().name)
-            } else {
-                stringResource(R.string.delete_pdfs_message)
-            },
-            confirmLabel = stringResource(R.string.delete),
-            onConfirm = { onEvent(LibraryEvent.DeleteConfirm) },
-            onDismiss = { onEvent(LibraryEvent.DeleteDismiss) },
-            isDestructive = true,
-        )
-    }
-    state.details?.let { document ->
-        DetailsDialog(document = document, onDismiss = { onEvent(LibraryEvent.DetailsDismiss) })
-    }
-}
-
-/** A PDF's name, pages, size, date and folder. */
-@Composable
-private fun DetailsDialog(
-    document: PdfDocumentInfo,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
-        },
-        title = { Text(document.name) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val lines = listOf(
-                    pluralStringResource(
-                        R.plurals.done_pages_and_size,
-                        document.pageCount,
-                        document.pageCount,
-                        formatFileSize(document.sizeBytes),
-                    ),
-                    stringResource(R.string.library_made_on, formatDate(document.createdAt)),
-                    stringResource(R.string.done_saved_in),
-                )
-                lines.forEach { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
-            }
-        },
-    )
 }
 
 /** "Search by name", with a ✕ to empty it. The keyboard's search key just closes the keyboard. */

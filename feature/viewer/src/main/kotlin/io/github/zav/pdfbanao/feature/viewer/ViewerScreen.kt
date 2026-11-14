@@ -34,15 +34,22 @@ import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.text.message
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 
-/** The viewer with its ViewModel, for the PDF at [uri] named [name] (PRD F10). */
+/**
+ * The viewer with its ViewModel, for the PDF at [uri] named [name] (PRD F10).
+ *
+ * @param isFromAnotherApp true for a PDF another app sent ("Open with PDF Banao" or Share): its
+ *   [name] is empty and is looked up.
+ */
 @Composable
 fun ViewerRoute(
     uri: String,
     name: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ViewerViewModel =
-        hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> { it.create(uri, name) },
+    isFromAnotherApp: Boolean = false,
+    viewModel: ViewerViewModel = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> {
+        it.create(uri, name, isFromAnotherApp)
+    },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -89,7 +96,11 @@ fun ViewerScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(text = state.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        text = state.name.ifEmpty { stringResource(R.string.viewer_no_name) },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = { onEvent(ViewerEvent.BackClick) }) {

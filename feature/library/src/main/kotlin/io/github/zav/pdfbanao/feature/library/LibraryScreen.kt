@@ -6,10 +6,14 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -30,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,7 +51,8 @@ import java.time.Instant
 
 /**
  * The My PDFs screen with its ViewModel. Opening goes to the app's viewer; sharing and "Save as"
- * hand the PDF to other apps or to Android's "save to" screen.
+ * hand the PDF to other apps or to Android's "save to" screen, and "Open a PDF" opens Android's
+ * "open" screen.
  *
  * @param onPdfOpen opens the PDF at this address, with this name, in the viewer.
  */
@@ -69,6 +75,17 @@ fun LibraryRoute(
         ActivityResultContracts.CreateDocument(PDF_MIME_TYPE),
     ) { uri ->
         if (uri != null) viewModel.onEvent(LibraryEvent.SaveAsPick(uri.toString()))
+    }
+    val pickPdf = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.onEvent(LibraryEvent.PdfPick(uri.toString()))
+    }
+    // A PDF picked with "Open a PDF" opens once it is in the list.
+    val currentOnPdfOpen by rememberUpdatedState(onPdfOpen)
+    LaunchedEffect(state.openNow) {
+        state.openNow?.let { document ->
+            viewModel.onEvent(LibraryEvent.OpenNowDone)
+            currentOnPdfOpen(document.uri, document.name)
+        }
     }
     val shareTitle = stringResource(R.string.share_pdf_title)
     val shareSeveralTitle = stringResource(R.string.share_pdfs_title)
@@ -102,6 +119,12 @@ fun LibraryRoute(
                     saveTo.launch(event.document.name)
                 }
 
+                LibraryEvent.OpenAPdfClick -> try {
+                    pickPdf.launch(arrayOf(PDF_MIME_TYPE))
+                } catch (_: ActivityNotFoundException) {
+                    // Every phone with Google Play has Android's "open" screen; nothing else to try.
+                }
+
                 else -> viewModel.onEvent(event)
             }
         },
@@ -121,7 +144,8 @@ private fun Context.tryToStart(intent: Intent) {
 /**
  * The My PDFs screen (PRD F9): a search box, the order of the list, and one row per PDF with its
  * first page, name, pages, size and date, and a ⋮ menu. A long press starts choosing several PDFs
- * to share or delete together. No logic here: it only shows [state] and sends [LibraryEvent]s.
+ * to share or delete together. A big "Open a PDF" button at the bottom adds a PDF from elsewhere on
+ * the phone (task 3.4). No logic here: it only shows [state] and sends [LibraryEvent]s.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -147,6 +171,9 @@ fun LibraryScreen(
         },
         bottomBar = {
             if (state.isSelecting) SelectionBottomBar(onEvent = onEvent)
+        },
+        floatingActionButton = {
+            if (!state.isSelecting && !state.isLoading) OpenAPdfButton(onEvent = onEvent)
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -209,6 +236,20 @@ private fun LibraryTopBar(
     )
 }
 
+/** "Open a PDF", with a folder: picks a PDF on the phone to open and keep in the list. */
+@Composable
+private fun OpenAPdfButton(onEvent: (LibraryEvent) -> Unit) {
+    // Icon and text as content: the version with text = {…} hides the text from TalkBack.
+    ExtendedFloatingActionButton(onClick = { onEvent(LibraryEvent.OpenAPdfClick) }) {
+        Icon(painterResource(R.drawable.ic_folder), contentDescription = null)
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = stringResource(R.string.open_a_pdf),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
 /** The notes ("Copy saved", "2 PDFs deleted") and problem messages, one at a time, at the bottom. */
 @Composable
 private fun ShowNotes(
@@ -224,6 +265,9 @@ private fun ShowNotes(
 
         is LibraryNote.Deleted ->
             pluralStringResource(R.plurals.library_deleted, note.count, note.count)
+
+        is LibraryNote.Removed ->
+            pluralStringResource(R.plurals.library_removed, note.count, note.count)
     }
     LaunchedEffect(state.note) {
         if (noteText != null) {
@@ -258,7 +302,16 @@ private val previewDocuments = List(3) {
         createdAt = Instant.parse("2026-11-12T10:30:00Z"),
         isLocked = false,
     )
-}
+} + PdfDocumentInfo(
+    id = 3,
+    uri = "content://preview/3",
+    name = "Bank statement.pdf",
+    sizeBytes = 180_000,
+    pageCount = 0,
+    createdAt = Instant.parse("2026-11-11T10:30:00Z"),
+    isLocked = true,
+    isImported = true,
+)
 
 @PreviewLightDarkHindiBigFont
 @Composable
@@ -266,7 +319,7 @@ private fun LibraryScreenPreview() {
     PdfBanaoTheme {
         LibraryScreen(
             // Previews can't draw real PDFs, so the pictures show the PDF icon.
-            state = LibraryUiState(documents = previewDocuments, totalCount = 3, isLoading = false),
+            state = LibraryUiState(documents = previewDocuments, totalCount = 4, isLoading = false),
             onEvent = {},
         )
     }
@@ -279,7 +332,7 @@ private fun LibraryScreenSelectingPreview() {
         LibraryScreen(
             state = LibraryUiState(
                 documents = previewDocuments,
-                totalCount = 3,
+                totalCount = 4,
                 isLoading = false,
                 selectedIds = setOf(0, 2),
             ),

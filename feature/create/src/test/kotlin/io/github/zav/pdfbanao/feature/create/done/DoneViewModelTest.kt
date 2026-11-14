@@ -164,6 +164,9 @@ class DoneViewModelTest {
     private class FakeDocumentRepository : DocumentRepository {
         override fun observeAll(): Flow<List<PdfDocumentInfo>> = emptyFlow()
 
+        override suspend fun addOpened(uri: String): PdfDocumentInfo? =
+            error("Not used by these tests")
+
         override suspend fun refresh() = Unit
 
         override suspend fun rename(

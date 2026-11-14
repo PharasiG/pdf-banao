@@ -23,6 +23,8 @@ class FakeDocumentRepository : DocumentRepository {
         pageCount: Int,
     ): PdfDocumentInfo = error("Not used by these tests")
 
+    override suspend fun addOpened(uri: String): PdfDocumentInfo? = error("Not used by these tests")
+
     override suspend fun refresh() {
         refreshCount++
     }

@@ -4,6 +4,9 @@ import io.github.zav.pdfbanao.core.data.database.DocumentDao
 import io.github.zav.pdfbanao.core.data.database.DocumentEntity
 import io.github.zav.pdfbanao.core.data.database.DocumentSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
+import io.github.zav.pdfbanao.core.pdf.PdfRendererService
+import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
 import java.io.FileNotFoundException
 import java.time.Clock
 import java.time.Instant
@@ -28,6 +31,20 @@ interface DocumentRepository {
     ): PdfDocumentInfo
 
     /**
+     * Adds a PDF the user opened from somewhere else (task 3.4: "Open a PDF" in My PDFs, or "Open
+     * with PDF Banao" in another app), with today's date, if Android lets the app keep opening it
+     * ([PdfFiles.keep]). The file stays where it is. A locked PDF is added with 0 pages: they can't
+     * be counted without its password. Run it with [JobRunner].
+     *
+     * @return the PDF in the list, or null if Android doesn't let the app keep opening it. A PDF
+     *   already in the list (the same address, or the same name and size: a PDF the app made, picked
+     *   in the Files app) is given back as it is.
+     * @throws UnreadablePdfException if it is not a PDF this phone can read.
+     * @throws FileNotFoundException if it is gone or can't be opened.
+     */
+    suspend fun addOpened(uri: String): PdfDocumentInfo?
+
+    /**
      * Makes the list match the phone (PRD F9, docs/ARCHITECTURE.md §5): PDFs whose files were
      * deleted outside the app leave the list quietly, and names and sizes changed outside the app
      * (for example in the Files app) are taken over. Call it when My PDFs or Home opens.
@@ -49,7 +66,9 @@ interface DocumentRepository {
 
     /**
      * Deletes these PDFs from the phone and from the list (PRD F9; the screen asks first). A file
-     * already gone outside the app just leaves the list. Run it with [JobRunner].
+     * already gone outside the app just leaves the list. A PDF opened from somewhere else
+     * ([PdfDocumentInfo.isImported]) only leaves the list: its file stays where it is. Run it
+     * with [JobRunner].
      */
     suspend fun delete(ids: Collection<Long>)
 }
@@ -58,6 +77,7 @@ internal class RoomDocumentRepository @Inject constructor(
     private val dao: DocumentDao,
     private val files: PdfFiles,
     private val folder: PdfFolder,
+    private val renderer: PdfRendererService,
     private val clock: Clock,
 ) : DocumentRepository {
     override fun observeAll(): Flow<List<PdfDocumentInfo>> =
@@ -81,11 +101,50 @@ internal class RoomDocumentRepository @Inject constructor(
         return row.copy(id = id).toInfo()
     }
 
+    override suspend fun addOpened(uri: String): PdfDocumentInfo? = withContext(Dispatchers.IO) {
+        dao.getByUri(uri)?.let { return@withContext it.toInfo() }
+        val file = files.stateOf(uri) ?: throw FileNotFoundException("Could not open the PDF")
+        val sameFile = dao.getAll().firstOrNull {
+            it.displayName == file.name && it.sizeBytes == file.sizeBytes
+        }
+        if (sameFile != null) return@withContext sameFile.toInfo()
+        // Before keeping it: a file that isn't a PDF fails here, and nothing is kept.
+        val pages = countPages(uri)
+        if (!files.keep(uri)) return@withContext null
+        val row = DocumentEntity(
+            uri = uri,
+            displayName = file.name,
+            sizeBytes = file.sizeBytes,
+            pageCount = pages ?: 0,
+            createdAt = clock.millis(),
+            source = DocumentSource.Imported.name,
+            isLocked = pages == null,
+        )
+        val id = dao.insert(row)
+        row.copy(id = id).toInfo()
+    }
+
+    /** How many pages the PDF at [uri] has, or null if it is locked with a password. */
+    private suspend fun countPages(uri: String): Int? {
+        val pdf = try {
+            renderer.open(uri)
+        } catch (_: PdfPasswordException) {
+            return null
+        }
+        return try {
+            pdf.pageCount
+        } finally {
+            pdf.close()
+        }
+    }
+
     override suspend fun rename(
         id: Long,
         name: String,
     ): PdfDocumentInfo? {
         val row = dao.get(id) ?: return null
+        // The app doesn't change the names of other apps' files; My PDFs doesn't offer it.
+        check(row.source == DocumentSource.Created.name) { "Only PDFs the app made get new names" }
         val cleaned = PdfNames.clean(name)
         require(cleaned.isNotEmpty()) { "Nothing is left of the name" }
         val renamed = folder.rename(row.uri, cleaned)
@@ -96,10 +155,15 @@ internal class RoomDocumentRepository @Inject constructor(
     override suspend fun delete(ids: Collection<Long>) {
         ids.forEach { id ->
             val row = dao.get(id) ?: return@forEach
-            try {
-                folder.delete(row.uri)
-            } catch (_: FileNotFoundException) {
-                // Already gone outside the app: only the list still has it.
+            if (row.source == DocumentSource.Imported.name) {
+                // Not the app's file: it stays where it is.
+                files.letGo(row.uri)
+            } else {
+                try {
+                    folder.delete(row.uri)
+                } catch (_: FileNotFoundException) {
+                    // Already gone outside the app: only the list still has it.
+                }
             }
             dao.delete(id)
         }
@@ -126,4 +190,5 @@ private fun DocumentEntity.toInfo() = PdfDocumentInfo(
     pageCount = pageCount,
     createdAt = Instant.ofEpochMilli(createdAt),
     isLocked = isLocked,
+    isImported = source == DocumentSource.Imported.name,
 )

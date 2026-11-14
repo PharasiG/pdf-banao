@@ -7,12 +7,15 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.zav.pdfbanao.core.data.DocumentRepository
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.JobStatus
+import io.github.zav.pdfbanao.core.data.PdfFiles
 import io.github.zav.pdfbanao.core.data.RunningJob
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.pdf.OpenedPdf
 import io.github.zav.pdfbanao.core.pdf.PdfRendererService
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +35,10 @@ enum class PasswordPrompt {
 
 /** Everything the viewer shows (PRD F10). */
 data class ViewerUiState(
-    /** The PDF's name, for the top bar. */
+    /**
+     * The PDF's name, for the top bar. Empty while the name of a PDF from another app is looked up,
+     * or if that app didn't give one.
+     */
     val name: String,
     /** True while the PDF opens (unlocking a locked one can take a few seconds). */
     val isOpening: Boolean = true,
@@ -85,13 +91,20 @@ sealed interface ViewerEvent {
  * password of a locked PDF) and draws its pages when the screen asks ([pagePicture]). Opening runs
  * with [JobRunner]; the open PDF is closed when the screen is gone. The password is only passed to
  * the opening job: it is never kept in the state, saved, or logged (ARCHITECTURE §8).
+ *
+ * A PDF another app sent ([isFromAnotherApp]: "Open with PDF Banao" or Share, task 3.4) has its
+ * name looked up, and is added to My PDFs if Android lets the app keep opening it
+ * ([DocumentRepository.addOpened]).
  */
 @HiltViewModel(assistedFactory = ViewerViewModel.Factory::class)
 class ViewerViewModel @AssistedInject constructor(
     @Assisted("uri") private val uri: String,
     @Assisted("name") name: String,
+    @Assisted isFromAnotherApp: Boolean,
     private val renderer: PdfRendererService,
     private val jobRunner: JobRunner,
+    private val documents: DocumentRepository,
+    private val files: PdfFiles,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ViewerUiState(name = name))
     val state: StateFlow<ViewerUiState> = _state.asStateFlow()
@@ -101,6 +114,7 @@ class ViewerViewModel @AssistedInject constructor(
     private var opened: OpenedPdf? = null
 
     init {
+        if (isFromAnotherApp) findNameAndKeep()
         open(password = null)
     }
 
@@ -148,6 +162,24 @@ class ViewerViewModel @AssistedInject constructor(
         }
     }
 
+    /** For a PDF from another app: its name, and adding it to My PDFs if Android allows. */
+    private fun findNameAndKeep() {
+        val job = jobRunner.start {
+            val kept = try {
+                documents.addOpened(uri)
+            } catch (_: IOException) {
+                // Not a PDF, or it can't be opened: the opening below says so.
+                null
+            }
+            kept?.name ?: files.stateOf(uri)?.name
+        }
+        viewModelScope.launch {
+            val end = job.status.first { it !is JobStatus.Running }
+            val name = (end as? JobStatus.Done)?.result ?: return@launch
+            _state.update { it.copy(name = name) }
+        }
+    }
+
     private fun open(password: String?) {
         _state.update { it.copy(isOpening = true, passwordPrompt = null, problem = null) }
         val job = jobRunner.start { renderer.open(uri, password) }
@@ -189,6 +221,7 @@ class ViewerViewModel @AssistedInject constructor(
         fun create(
             @Assisted("uri") uri: String,
             @Assisted("name") name: String,
+            isFromAnotherApp: Boolean,
         ): ViewerViewModel
     }
 }

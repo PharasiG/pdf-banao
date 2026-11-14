@@ -47,6 +47,15 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <!-- "Open with PDF Banao" and "Share → PDF Banao" for one PDF, from WhatsApp, the
+                 Files app or any other app (PRD F10, task 3.4). The PDF opens in the viewer.
+                 Several PDFs at once wait for Join PDFs (Milestone 4). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
         </activity>
 
         <!--

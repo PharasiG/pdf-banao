@@ -34,14 +34,18 @@ class MainActivity : AppCompatActivity() {
     /** Photos other apps shared with the app, waiting to open on the Arrange pages screen. */
     private val sharedPhotos = Channel<List<String>>(Channel.UNLIMITED)
 
+    /** PDFs other apps opened with the app or shared with it, waiting to open in the viewer. */
+    private val sharedPdfs = Channel<String>(Channel.UNLIMITED)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // When the Activity comes back (after a turn of the phone, or after Android closed the app
-        // in the background), navigation already shows the shared photos.
+        // in the background), navigation already shows the shared photos or PDF.
         if (savedInstanceState == null) receive(intent)
         addOnNewIntentListener(::receive)
         val sharedPhotoFlow = sharedPhotos.receiveAsFlow()
+        val sharedPdfFlow = sharedPdfs.receiveAsFlow()
         setContent {
             // Null for the moment it takes to read the settings file: then nothing is drawn yet,
             // instead of drawing the wrong theme first.
@@ -66,13 +70,14 @@ class MainActivity : AppCompatActivity() {
                 )
             }
             PdfBanaoTheme(darkTheme = darkTheme) {
-                PdfBanaoNavHost(sharedPhotos = sharedPhotoFlow)
+                PdfBanaoNavHost(sharedPhotos = sharedPhotoFlow, sharedPdfs = sharedPdfFlow)
             }
         }
     }
 
     private fun receive(intent: Intent) {
         sharedPhotos(intent, this)?.let(sharedPhotos::trySend)
+        sharedPdf(intent, this)?.let(sharedPdfs::trySend)
     }
 
     private companion object {

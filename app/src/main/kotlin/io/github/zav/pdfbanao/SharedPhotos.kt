@@ -50,7 +50,8 @@ private fun Intent.streams(): List<Uri> = if (action == Intent.ACTION_SEND) {
 private fun ClipData?.uris(): List<Uri> =
     if (this == null) emptyList() else (0 until itemCount).mapNotNull { getItemAt(it).uri }
 
-private fun Uri.isFromAnotherApp(context: Context): Boolean {
+/** True for a `content://` address of another app's file (not PDF Banao's own files). */
+internal fun Uri.isFromAnotherApp(context: Context): Boolean {
     if (scheme != ContentResolver.SCHEME_CONTENT) return false
     val provider = authority?.let { context.packageManager.resolveContentProvider(it, 0) }
     return provider?.packageName != context.packageName

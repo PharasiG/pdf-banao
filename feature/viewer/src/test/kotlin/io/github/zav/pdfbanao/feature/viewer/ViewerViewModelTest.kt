@@ -2,14 +2,22 @@ package io.github.zav.pdfbanao.feature.viewer
 
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModelStore
+import io.github.zav.pdfbanao.core.data.DocumentRepository
 import io.github.zav.pdfbanao.core.data.JobRunner
+import io.github.zav.pdfbanao.core.data.PdfFileState
+import io.github.zav.pdfbanao.core.data.PdfFiles
+import io.github.zav.pdfbanao.core.data.SavedPdf
 import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.pdf.OpenedPdf
 import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
 import io.github.zav.pdfbanao.core.pdf.PdfRendererService
 import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
 import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -26,12 +34,22 @@ class ViewerViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val renderer = FakeRenderer()
+    private val documents = FakeDocumentRepository()
+    private val files = FakePdfFiles()
     private val uri = "content://media/external_primary/file/7"
 
-    private fun TestScope.viewModel(): ViewerViewModel =
-        ViewerViewModel(uri, "Bills.pdf", renderer, JobRunner(backgroundScope)).also {
-            runCurrent()
-        }
+    private fun TestScope.viewModel(
+        name: String = "Bills.pdf",
+        isFromAnotherApp: Boolean = false,
+    ): ViewerViewModel = ViewerViewModel(
+        uri,
+        name,
+        isFromAnotherApp,
+        renderer,
+        JobRunner(backgroundScope),
+        documents,
+        files,
+    ).also { runCurrent() }
 
     @Test
     fun opensThePdfAndShowsItsPages() = runTest {
@@ -141,6 +159,49 @@ class ViewerViewModelTest {
         assertNull(viewModel.pagePicture(0, widthPx = 100))
     }
 
+    // A PDF from another app (task 3.4)
+
+    @Test
+    fun aPdfFromTheListIsNotAddedAgain() = runTest {
+        viewModel()
+
+        assertTrue(documents.added.isEmpty())
+    }
+
+    @Test
+    fun aPdfFromAnotherAppIsKeptInMyPdfsAndShowsItsName() = runTest {
+        documents.addedPdf = pdfInList("Ration card.pdf")
+
+        val viewModel = viewModel(name = "", isFromAnotherApp = true)
+
+        assertEquals(listOf(uri), documents.added)
+        assertEquals("Ration card.pdf", viewModel.state.value.name)
+        assertEquals(3, viewModel.state.value.pageCount)
+    }
+
+    @Test
+    fun aPdfAndroidDoesNotLetTheAppKeepStillShowsItsName() = runTest {
+        files.state = PdfFileState("Letter.pdf", 50_000)
+
+        val viewModel = viewModel(name = "", isFromAnotherApp = true)
+
+        assertEquals("Letter.pdf", viewModel.state.value.name)
+        assertEquals(3, viewModel.state.value.pageCount)
+    }
+
+    @Test
+    fun aFileFromAnotherAppThatIsNotAPdfSaysWhy() = runTest {
+        documents.failure = UnreadablePdfException(IOException("Not a PDF"))
+        renderer.failure = UnreadablePdfException(IOException("Not a PDF"))
+        files.state = PdfFileState("Photo.jpg", 50_000)
+
+        val viewModel = viewModel(name = "", isFromAnotherApp = true)
+
+        val state = viewModel.state.value
+        assertEquals("Photo.jpg", state.name)
+        assertEquals(AppError.NotAPdf, state.problem)
+    }
+
     @Test
     fun leavingClosesThePdf() = runTest {
         val viewModel = viewModel()
@@ -149,6 +210,58 @@ class ViewerViewModelTest {
         runCurrent()
 
         assertTrue(renderer.page.isClosed)
+    }
+
+    private fun pdfInList(name: String) = PdfDocumentInfo(
+        id = 1,
+        uri = uri,
+        name = name,
+        sizeBytes = 50_000,
+        pageCount = 3,
+        createdAt = Instant.parse("2026-11-14T10:00:00Z"),
+        isLocked = false,
+        isImported = true,
+    )
+
+    /** Adds every PDF it is given as [addedPdf], or fails with [failure]. */
+    private class FakeDocumentRepository : DocumentRepository {
+        var addedPdf: PdfDocumentInfo? = null
+        var failure: Exception? = null
+        val added = mutableListOf<String>()
+
+        override suspend fun addOpened(uri: String): PdfDocumentInfo? {
+            added += uri
+            failure?.let { throw it }
+            return addedPdf
+        }
+
+        override fun observeAll(): Flow<List<PdfDocumentInfo>> = emptyFlow()
+
+        override suspend fun get(id: Long): PdfDocumentInfo? = error("Not used by these tests")
+
+        override suspend fun addCreated(
+            saved: SavedPdf,
+            pageCount: Int,
+        ): PdfDocumentInfo = error("Not used by these tests")
+
+        override suspend fun refresh() = error("Not used by these tests")
+
+        override suspend fun rename(
+            id: Long,
+            name: String,
+        ): PdfDocumentInfo? = error("Not used by these tests")
+
+        override suspend fun delete(ids: Collection<Long>) = error("Not used by these tests")
+    }
+
+    private class FakePdfFiles : PdfFiles {
+        var state: PdfFileState? = null
+
+        override suspend fun stateOf(uri: String): PdfFileState? = state
+
+        override fun keep(uri: String): Boolean = error("Not used by these tests")
+
+        override fun letGo(uri: String) = error("Not used by these tests")
     }
 
     private class FakeRenderer : PdfRendererService {

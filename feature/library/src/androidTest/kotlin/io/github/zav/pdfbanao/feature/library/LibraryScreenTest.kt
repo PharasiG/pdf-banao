@@ -3,6 +3,7 @@ package io.github.zav.pdfbanao.feature.library
 import android.content.Context
 import android.text.format.Formatter
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,6 +25,9 @@ import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -44,6 +49,13 @@ class LibraryScreenTest {
     // Not real PDFs, so the pictures show the PDF icon. The tests check everything else.
     private val bills = pdf(1, "Bills.pdf")
     private val aadhaar = pdf(2, "Aadhaar.pdf")
+
+    /** A locked PDF opened from elsewhere: its pages can't be counted. */
+    private val statement = pdf(3, "Statement.pdf").copy(
+        pageCount = 0,
+        isLocked = true,
+        isImported = true,
+    )
 
     private fun pdf(
         id: Long,
@@ -208,6 +220,90 @@ class LibraryScreenTest {
         dialogButton(text(R.string.close)).performClick()
 
         assertEquals(listOf(LibraryEvent.DetailsDismiss), events)
+    }
+
+    // PDFs opened from elsewhere (task 3.4)
+
+    @Test
+    fun openAPdfIsABigButton() {
+        showScreen(stateWith(bills))
+
+        composeTestRule.onNodeWithText(text(R.string.open_a_pdf)).performClick()
+
+        assertEquals(listOf(LibraryEvent.OpenAPdfClick), events)
+    }
+
+    @Test
+    fun openAPdfIsThereWithoutPdfsToo() {
+        showScreen(LibraryUiState(isLoading = false))
+
+        composeTestRule.onNodeWithText(text(R.string.open_a_pdf)).assertIsDisplayed()
+    }
+
+    @Test
+    fun aLockedPdfSaysLockedInsteadOfPages() {
+        showScreen(stateWith(statement))
+
+        composeTestRule.onNodeWithText(
+            context.getString(
+                R.string.locked_and_size,
+                Formatter.formatShortFileSize(context, 245_000),
+            ),
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun aPdfOpenedFromElsewhereCanOnlyBeRemovedFromTheList() {
+        showScreen(stateWith(statement))
+        val more = context.getString(R.string.library_more_for, "Statement.pdf")
+
+        composeTestRule.onNodeWithContentDescription(more).performClick()
+
+        composeTestRule.onAllNodesWithText(text(R.string.change_name)).assertCountEquals(0)
+        composeTestRule.onAllNodesWithText(text(R.string.delete)).assertCountEquals(0)
+        composeTestRule.onNodeWithText(text(R.string.remove_from_list)).performClick()
+        assertEquals(listOf(LibraryEvent.DeleteClick(statement)), events)
+    }
+
+    @Test
+    fun removingSaysTheFileStays() {
+        showScreen(stateWith(statement).copy(deleting = listOf(statement)))
+
+        composeTestRule.onNodeWithText(text(R.string.remove_pdf_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.remove_pdf_named_message, "Statement.pdf"),
+        ).assertIsDisplayed()
+        dialogButton(text(R.string.remove)).performClick()
+
+        assertEquals(listOf(LibraryEvent.DeleteConfirm), events)
+    }
+
+    @Test
+    fun deletingSomePdfsOpenedFromElsewhereSaysWhatHappensToEach() {
+        showScreen(stateWith(bills, statement).copy(deleting = listOf(bills, statement)))
+
+        composeTestRule.onNodeWithText(text(R.string.delete_some_pdfs_message)).assertIsDisplayed()
+        dialogButton(text(R.string.delete)).assertIsDisplayed()
+    }
+
+    @Test
+    fun detailsOfAPdfOpenedFromElsewhereSayWhenItWasAdded() {
+        showScreen(stateWith(statement).copy(details = statement))
+
+        val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(context.resources.configuration.locales[0])
+            .withZone(ZoneId.systemDefault())
+            .format(statement.createdAt)
+        composeTestRule.onNodeWithText(context.getString(R.string.library_added_on, date))
+            .assertIsDisplayed()
+        composeTestRule.onAllNodesWithText(text(R.string.done_saved_in)).assertCountEquals(0)
+    }
+
+    @Test
+    fun whileChoosingOpenAPdfIsHidden() {
+        showScreen(stateWith(bills).copy(selectedIds = setOf(bills.id)))
+
+        composeTestRule.onAllNodesWithText(text(R.string.open_a_pdf)).assertCountEquals(0)
     }
 
     // Choosing several PDFs

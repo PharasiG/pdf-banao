@@ -44,7 +44,7 @@
     <!-- TODO review -->
     <string name="home_my_pdfs">मेरी PDF</string>
     <!-- TODO review -->
-    <string name="home_my_pdfs_hint">अपनी बनाई PDF देखें</string>
+    <string name="home_my_pdfs_hint">अपनी PDF देखें</string>
     <!-- TODO review -->
     <string name="home_recent_pdfs">हाल की PDF</string>
     <!-- TODO review -->
@@ -314,7 +314,7 @@
     <!-- TODO review -->
     <string name="library_sort_biggest">सबसे बड़ी पहले</string>
     <!-- TODO review -->
-    <string name="library_empty">अभी कोई PDF नहीं है। आपकी बनाई PDF यहाँ दिखेंगी।</string>
+    <string name="library_empty">अभी कोई PDF नहीं है। आप जो PDF बनाएँगे या खोलेंगे, वे यहाँ दिखेंगी।</string>
     <!-- TODO review -->
     <string name="library_no_results">किसी PDF के नाम में “%1$s” नहीं है।</string>
 
@@ -352,6 +352,36 @@
     </plurals>
     <!-- TODO review -->
     <string name="library_stop_selecting">चुनना बंद करें</string>
+
+    <!-- My PDFs: PDFs opened from somewhere else (task 3.4) -->
+    <!-- TODO review -->
+    <string name="open_a_pdf">PDF खोलें</string>
+    <!-- TODO review -->
+    <string name="locked_and_size">लॉक है · %1$s</string>
+    <!-- TODO review -->
+    <string name="library_added_on">%1$s को जोड़ी गई</string>
+    <!-- TODO review -->
+    <string name="remove_from_list">सूची से हटाएँ</string>
+    <!-- TODO review -->
+    <string name="remove">हटाएँ</string>
+    <!-- TODO review -->
+    <string name="remove_pdf_title">मेरी PDF से हटाएँ?</string>
+    <!-- TODO review -->
+    <string name="remove_pdf_named_message">“%1$s” आपके फ़ोन में रहेगी। यह सिर्फ़ इस सूची से हटेगी।</string>
+    <!-- TODO review -->
+    <plurals name="remove_pdfs_title">
+        <item quantity="one">%1$d PDF मेरी PDF से हटाएँ?</item>
+        <item quantity="other">%1$d PDF मेरी PDF से हटाएँ?</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="remove_pdfs_message">फ़ाइलें आपके फ़ोन में रहेंगी। ये सिर्फ़ इस सूची से हटेंगी।</string>
+    <!-- TODO review -->
+    <string name="delete_some_pdfs_message">इस ऐप में बनी PDF आपके फ़ोन से हट जाएँगी। इन्हें वापस नहीं ला सकते। दूसरी जगह से खोली गई PDF आपके फ़ोन में रहेंगी।</string>
+    <!-- TODO review -->
+    <plurals name="library_removed">
+        <item quantity="one">%1$d PDF मेरी PDF से हटाई गई</item>
+        <item quantity="other">%1$d PDF मेरी PDF से हटाई गईं</item>
+    </plurals>
     <!-- TODO review -->
     <string name="share_pdfs_title">PDF शेयर करें</string>
 
@@ -376,4 +406,6 @@
     <string name="viewer_page_range">1 से %1$d तक</string>
     <!-- TODO review -->
     <string name="viewer_go">जाएँ</string>
+    <!-- TODO review -->
+    <string name="viewer_no_name">PDF</string>
 </resources>

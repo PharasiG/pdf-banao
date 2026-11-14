@@ -25,7 +25,7 @@
     <string name="home_scan">Scan with camera</string>
     <string name="home_scan_hint">Take photos of paper</string>
     <string name="home_my_pdfs">My PDFs</string>
-    <string name="home_my_pdfs_hint">See the PDFs you made</string>
+    <string name="home_my_pdfs_hint">See your PDFs</string>
     <string name="home_recent_pdfs">Recent PDFs</string>
     <string name="home_no_pdfs_yet">No PDFs yet. Tap “Photos to PDF” to make your first one.</string>
     <string name="home_tools">Tools</string>
@@ -230,7 +230,7 @@
     <string name="library_sort_name">By name (A to Z)</string>
     <string name="library_sort_biggest">Biggest first</string>
     <!-- Shown while the list is empty -->
-    <string name="library_empty">No PDFs yet. The PDFs you make will show here.</string>
+    <string name="library_empty">No PDFs yet. The PDFs you make or open will show here.</string>
     <!-- Shown when no name has the searched words. %1$s = what the user typed. -->
     <string name="library_no_results">No PDF has “%1$s” in its name.</string>
 
@@ -271,6 +271,35 @@
     <!-- Title of Android's share menu for several PDFs -->
     <string name="share_pdfs_title">Share PDFs</string>
 
+    <!-- My PDFs: PDFs opened from somewhere else (task 3.4) -->
+    <!-- Big button at the bottom of My PDFs: pick a PDF on the phone to open and keep in the list -->
+    <string name="open_a_pdf">Open a PDF</string>
+    <!-- Instead of pages, for a locked PDF whose pages can't be counted. %1$s = file size. -->
+    <string name="locked_and_size">Locked · %1$s</string>
+    <!-- In the details of a PDF opened from elsewhere: when it was added. %1$s = the date. -->
+    <string name="library_added_on">Added on %1$s</string>
+    <!-- Menu item for a PDF opened from elsewhere: it leaves the list, its file stays -->
+    <string name="remove_from_list">Remove from list</string>
+    <!-- Button in the question below -->
+    <string name="remove">Remove</string>
+    <!-- Asked before removing one PDF opened from elsewhere from the list -->
+    <string name="remove_pdf_title">Remove from My PDFs?</string>
+    <!-- %1$s = the PDF's name -->
+    <string name="remove_pdf_named_message">“%1$s” stays on your phone. It is only taken off this list.</string>
+    <!-- Asked before removing several PDFs opened from elsewhere. %1$d = how many. -->
+    <plurals name="remove_pdfs_title">
+        <item quantity="one">Remove %1$d PDF from My PDFs?</item>
+        <item quantity="other">Remove %1$d PDFs from My PDFs?</item>
+    </plurals>
+    <string name="remove_pdfs_message">The files stay on your phone. They are only taken off this list.</string>
+    <!-- Asked before deleting several PDFs, some made in the app and some opened from elsewhere -->
+    <string name="delete_some_pdfs_message">The PDFs made in this app will be deleted from your phone. You can’t get them back. The PDFs you opened from elsewhere stay on your phone.</string>
+    <!-- Note after removing PDFs opened from elsewhere. %1$d = how many. -->
+    <plurals name="library_removed">
+        <item quantity="one">%1$d PDF removed from My PDFs</item>
+        <item quantity="other">%1$d PDFs removed from My PDFs</item>
+    </plurals>
+
     <!-- PDF viewer (PRD F10) -->
     <!-- Shown while the PDF opens -->
     <string name="viewer_opening">Opening your PDF…</string>
@@ -290,4 +319,6 @@
     <string name="viewer_page_range">From 1 to %1$d</string>
     <!-- Button that goes to the typed page -->
     <string name="viewer_go">Go</string>
+    <!-- The top bar's title for a PDF whose name another app didn't give -->
+    <string name="viewer_no_name">PDF</string>
 </resources>

@@ -204,6 +204,80 @@ class LibraryViewModelTest {
         assertTrue(repository.deleted.isEmpty())
     }
 
+    // PDFs opened from elsewhere (task 3.4)
+
+    @Test
+    fun aPickedPdfIsAddedThenOpened() = runTest {
+        val picked = opened(4, "Ration card.pdf")
+        repository.opened = picked
+        val viewModel = viewModel()
+
+        viewModel.onEvent(LibraryEvent.PdfPick(picked.uri))
+        runCurrent()
+
+        assertEquals(listOf(picked.uri), repository.openedUris)
+        assertEquals(picked, viewModel.state.value.openNow)
+        viewModel.onEvent(LibraryEvent.OpenNowDone)
+        runCurrent()
+        assertNull(viewModel.state.value.openNow)
+    }
+
+    @Test
+    fun aPickedPdfThatCanNotBeKeptSaysSo() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(LibraryEvent.PdfPick("content://elsewhere/1"))
+        runCurrent()
+
+        assertNull(viewModel.state.value.openNow)
+        assertEquals(AppError.FileNotFound, viewModel.state.value.error)
+    }
+
+    @Test
+    fun aPickedFileThatCanNotBeOpenedSaysSo() = runTest {
+        repository.failure = FileNotFoundException("Gone")
+        val viewModel = viewModel()
+
+        viewModel.onEvent(LibraryEvent.PdfPick("content://elsewhere/1"))
+        runCurrent()
+
+        assertNull(viewModel.state.value.openNow)
+        assertEquals(AppError.FileNotFound, viewModel.state.value.error)
+    }
+
+    @Test
+    fun removingPdfsOpenedFromElsewhereSaysRemoved() = runTest {
+        val card = opened(4, "Ration card.pdf")
+        repository.documents.value = listOf(bills, card)
+        val viewModel = viewModel()
+
+        viewModel.onEvent(LibraryEvent.DeleteClick(card))
+        runCurrent()
+        assertEquals(listOf(card), viewModel.state.value.deleting)
+        viewModel.onEvent(LibraryEvent.DeleteConfirm)
+        runCurrent()
+
+        assertEquals(listOf(card.id), repository.deleted)
+        assertEquals(LibraryNote.Removed(1), viewModel.state.value.note)
+    }
+
+    @Test
+    fun deletingSomePdfsOpenedFromElsewhereSaysDeleted() = runTest {
+        val card = opened(4, "Ration card.pdf")
+        repository.documents.value = listOf(bills, card)
+        val viewModel = viewModel()
+        viewModel.onEvent(LibraryEvent.LongClick(bills))
+        viewModel.onEvent(LibraryEvent.SelectionToggle(card))
+        runCurrent()
+
+        viewModel.onEvent(LibraryEvent.SelectionDeleteClick)
+        viewModel.onEvent(LibraryEvent.DeleteConfirm)
+        runCurrent()
+
+        assertEquals(setOf(bills.id, card.id), repository.deleted.toSet())
+        assertEquals(LibraryNote.Deleted(2), viewModel.state.value.note)
+    }
+
     // Choosing several PDFs
 
     @Test
@@ -314,12 +388,25 @@ class LibraryViewModelTest {
         isLocked = false,
     )
 
+    /** A PDF opened from elsewhere, already in the list. */
+    private fun opened(
+        id: Long,
+        name: String,
+    ) = pdf(id, name, sizeBytes = 200_000, secondsOld = 5).copy(
+        uri = "content://com.android.externalstorage.documents/document/$id",
+        isImported = true,
+    )
+
     private class FakeDocumentRepository : DocumentRepository {
         val documents = MutableStateFlow<List<PdfDocumentInfo>>(emptyList())
         var refreshCount = 0
         val renamed = mutableListOf<Pair<Long, String>>()
         val deleted = mutableListOf<Long>()
         var failure: Exception? = null
+
+        /** What [addOpened] gives back: null when Android doesn't let the app keep the PDF. */
+        var opened: PdfDocumentInfo? = null
+        val openedUris = mutableListOf<String>()
 
         override fun observeAll(): Flow<List<PdfDocumentInfo>> = documents
 
@@ -332,6 +419,12 @@ class LibraryViewModelTest {
             saved: SavedPdf,
             pageCount: Int,
         ): PdfDocumentInfo = error("Not used by these tests")
+
+        override suspend fun addOpened(uri: String): PdfDocumentInfo? {
+            failure?.let { throw it }
+            openedUris += uri
+            return opened
+        }
 
         override suspend fun refresh() {
             refreshCount++

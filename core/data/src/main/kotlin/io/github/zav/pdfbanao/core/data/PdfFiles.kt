@@ -2,6 +2,7 @@ package io.github.zav.pdfbanao.core.data
 
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -14,10 +15,25 @@ data class PdfFileState(
     val sizeBytes: Long,
 )
 
-/** Looks at the PDF files behind My PDFs (PRD F9), for files deleted or renamed outside the app. */
+/**
+ * Looks at the PDF files behind My PDFs (PRD F9), for files deleted or renamed outside the app, and
+ * keeps the app's permission to open PDFs the user opened from somewhere else (task 3.4).
+ */
 interface PdfFiles {
     /** The file at [uri] as it is now, or null if it is gone or the app may no longer open it. */
     suspend fun stateOf(uri: String): PdfFileState?
+
+    /**
+     * Asks Android to let the app keep opening the file at [uri], also after the phone restarts
+     * (docs/ARCHITECTURE.md §5). Android allows it for files picked in its own "open" screen, and
+     * for some other apps' files.
+     *
+     * @return false if Android doesn't allow it: then the app can open the file only for now.
+     */
+    fun keep(uri: String): Boolean
+
+    /** Gives back the permission [keep] got, when the PDF leaves My PDFs. Fine if there was none. */
+    fun letGo(uri: String)
 }
 
 /**
@@ -49,5 +65,25 @@ internal class ContentResolverPdfFiles @Inject constructor(
             val size = row.getLong(1)
             if (name.isNullOrBlank()) null else PdfFileState(name, size)
         }
+    }
+
+    override fun keep(uri: String): Boolean = try {
+        contentResolver.takePersistableUriPermission(uri.toUri(), READ)
+        true
+    } catch (_: SecurityException) {
+        // The app that gave the file didn't allow keeping it.
+        false
+    }
+
+    override fun letGo(uri: String) {
+        try {
+            contentResolver.releasePersistableUriPermission(uri.toUri(), READ)
+        } catch (_: SecurityException) {
+            // There was nothing to give back.
+        }
+    }
+
+    private companion object {
+        const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
     }
 }

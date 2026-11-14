@@ -11,6 +11,7 @@ import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,5 +60,14 @@ class ContentResolverPdfFilesTest {
     @Test
     fun anAddressNoAppKnowsIsGone() = runTest {
         assertNull(files.stateOf("content://no.such.app/file/1"))
+    }
+
+    @Test
+    fun aFileNoAppAllowedToKeepIsNotKeptAndLettingGoIsFine() = runTest {
+        // Only Android's "open" screen (or an app that allows it) gives a permission to keep.
+        val pdf = savePdf("%PDF-not-kept")
+
+        assertFalse(files.keep(pdf.uri))
+        files.letGo(pdf.uri)
     }
 }

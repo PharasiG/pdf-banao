@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -34,7 +33,7 @@ import io.github.zav.pdfbanao.core.model.PdfThumbnail
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.text.formatDate
-import io.github.zav.pdfbanao.core.ui.text.formatFileSize
+import io.github.zav.pdfbanao.core.ui.text.pagesAndSize
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import java.time.Instant
 
@@ -81,12 +80,7 @@ fun PdfDocumentRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = pluralStringResource(
-                    R.plurals.done_pages_and_size,
-                    document.pageCount,
-                    document.pageCount,
-                    formatFileSize(document.sizeBytes),
-                ),
+                text = pagesAndSize(document),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -168,11 +162,13 @@ private fun PdfDocumentRowLockedPreview() {
             document = PdfDocumentInfo(
                 id = 2,
                 uri = "content://preview/2",
-                name = "PDF_Banao_12-Nov-2026_10-30.pdf",
-                sizeBytes = 1_800_000,
-                pageCount = 1,
+                name = "Bank statement.pdf",
+                sizeBytes = 180_000,
+                // A locked PDF opened from elsewhere: its pages can't be counted.
+                pageCount = 0,
                 createdAt = Instant.parse("2026-11-12T10:30:00Z"),
                 isLocked = true,
+                isImported = true,
             ),
             onClick = {},
         )

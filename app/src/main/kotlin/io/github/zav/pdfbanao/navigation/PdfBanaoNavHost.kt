@@ -18,6 +18,7 @@ import io.github.zav.pdfbanao.feature.library.navigation.navigateToLibrary
 import io.github.zav.pdfbanao.feature.settings.navigation.navigateToSettings
 import io.github.zav.pdfbanao.feature.settings.navigation.settingsScreen
 import io.github.zav.pdfbanao.feature.viewer.navigation.navigateToViewer
+import io.github.zav.pdfbanao.feature.viewer.navigation.navigateToViewerFromAnotherApp
 import io.github.zav.pdfbanao.feature.viewer.navigation.viewerScreen
 import kotlinx.coroutines.flow.Flow
 
@@ -26,10 +27,13 @@ import kotlinx.coroutines.flow.Flow
  *
  * @param sharedPhotos photos other apps share with the app ("Share → PDF Banao", PRD F7). Each
  *   share opens the Arrange pages screen with them, on top of Home.
+ * @param sharedPdfs PDFs other apps open with the app or share with it ("Open with PDF Banao",
+ *   task 3.4). Each one opens in the viewer, on top of the screen shown.
  */
 @Composable
 fun PdfBanaoNavHost(
     sharedPhotos: Flow<List<String>>,
+    sharedPdfs: Flow<String>,
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
@@ -66,5 +70,8 @@ fun PdfBanaoNavHost(
     }
     LaunchedEffect(sharedPhotos) {
         sharedPhotos.collect(navController::navigateToArrangePages)
+    }
+    LaunchedEffect(sharedPdfs) {
+        sharedPdfs.collect(navController::navigateToViewerFromAnotherApp)
     }
 }

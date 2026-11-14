@@ -41,6 +41,11 @@ sealed interface LibraryNote {
     data class Deleted(
         val count: Int,
     ) : LibraryNote
+
+    /** "Remove from list" has finished: [count] PDFs opened from elsewhere left the list. */
+    data class Removed(
+        val count: Int,
+    ) : LibraryNote
 }
 
 /** Everything the My PDFs screen shows (PRD F9). */
@@ -64,6 +69,11 @@ data class LibraryUiState(
     val details: PdfDocumentInfo? = null,
     /** True while "Save as" copies a PDF. */
     val isSavingCopy: Boolean = false,
+    /**
+     * A PDF to show in the viewer now: the one just picked with "Open a PDF", once it is in the
+     * list. Until [LibraryEvent.OpenNowDone].
+     */
+    val openNow: PdfDocumentInfo? = null,
     /** A short note to show, until [LibraryEvent.NoteShown]. */
     val note: LibraryNote? = null,
     /** A problem to tell the user about, until [LibraryEvent.ErrorShown]. */
@@ -145,7 +155,24 @@ sealed interface LibraryEvent {
 
     data object DetailsDismiss : LibraryEvent
 
-    /** Delete in a PDF's menu: "Delete this PDF?" opens. */
+    /**
+     * "Open a PDF" at the bottom. [LibraryRoute] opens Android's "open" screen, to pick a PDF on the
+     * phone; the ViewModel isn't told.
+     */
+    data object OpenAPdfClick : LibraryEvent
+
+    /** The user picked this PDF in Android's "open" screen: it is added to the list and opened. */
+    data class PdfPick(
+        val uri: String,
+    ) : LibraryEvent
+
+    /** [LibraryUiState.openNow] has been opened. */
+    data object OpenNowDone : LibraryEvent
+
+    /**
+     * Delete in a PDF's menu ("Remove from list" for a PDF opened from elsewhere): "Delete this
+     * PDF?" opens.
+     */
     data class DeleteClick(
         val document: PdfDocumentInfo,
     ) : LibraryEvent
@@ -175,7 +202,8 @@ sealed interface LibraryEvent {
 /**
  * The My PDFs list (PRD F9): every PDF the app knows, with search and sort (task 3.1), and what
  * can be done with them (task 3.2): change name, save as, details and delete for one PDF, and
- * share or delete for several chosen with a long press. Opening goes to the viewer and sharing to
+ * share or delete for several chosen with a long press. "Open a PDF" adds a PDF from elsewhere on
+ * the phone and opens it (task 3.4); deleting such a PDF only takes it off the list. Opening goes to the viewer and sharing to
  * other apps ([LibraryRoute]). Each time the screen shows, PDFs deleted outside the app leave the list
  * quietly ([DocumentRepository.refresh]). File work runs with [JobRunner].
  */
@@ -189,6 +217,9 @@ class LibraryViewModel @Inject constructor(
 
     /** The PDF "Save as" copies, while Android's "save to" screen is open. */
     private var saveAsFrom: PdfDocumentInfo? = null
+
+    /** True while a PDF picked with "Open a PDF" is being added to the list. */
+    private var isAddingPicked = false
 
     val state: StateFlow<LibraryUiState> =
         combine(documents.observeAll(), choices) { all, choices ->
@@ -205,6 +236,7 @@ class LibraryViewModel @Inject constructor(
                 deleting = choices.deleting,
                 details = choices.details,
                 isSavingCopy = choices.isSavingCopy,
+                openNow = choices.openNow,
                 note = choices.note,
                 error = choices.error,
             )
@@ -234,11 +266,15 @@ class LibraryViewModel @Inject constructor(
 
             LibraryEvent.ErrorShown -> choices.update { it.copy(error = null) }
 
+            is LibraryEvent.PdfPick -> addPicked(event.uri)
+
+            LibraryEvent.OpenNowDone -> choices.update { it.copy(openNow = null) }
+
             LibraryEvent.Resumed -> viewModelScope.launch { documents.refresh() }
 
             // Handled by LibraryRoute.
             LibraryEvent.BackClick, is LibraryEvent.OpenClick, is LibraryEvent.ShareClick,
-            LibraryEvent.SelectionShareClick,
+            LibraryEvent.SelectionShareClick, LibraryEvent.OpenAPdfClick,
             -> Unit
         }
     }
@@ -322,9 +358,37 @@ class LibraryViewModel @Inject constructor(
         choices.update {
             it.copy(deleting = emptyList(), selectedIds = it.selectedIds - ids.toSet())
         }
+        // PDFs opened from elsewhere only leave the list (their files stay): "removed", not "deleted".
+        val note = if (deleting.all { it.isImported }) {
+            LibraryNote.Removed(ids.size)
+        } else {
+            LibraryNote.Deleted(ids.size)
+        }
         runJob(
             work = { documents.delete(ids) },
-            onDone = { choices.update { it.copy(note = LibraryNote.Deleted(ids.size)) } },
+            onDone = { choices.update { it.copy(note = note) } },
+        )
+    }
+
+    /** "Open a PDF": adds the picked PDF to the list (once), then opens it. */
+    private fun addPicked(uri: String) {
+        if (isAddingPicked) return
+        isAddingPicked = true
+        runJob(
+            work = { documents.addOpened(uri) },
+            onDone = { added ->
+                choices.update {
+                    // Null: Android didn't let the app keep the PDF, so it can't be opened later.
+                    if (added ==
+                        null
+                    ) {
+                        it.copy(error = AppError.FileNotFound)
+                    } else {
+                        it.copy(openNow = added)
+                    }
+                }
+            },
+            onEnd = { isAddingPicked = false },
         )
     }
 
@@ -357,6 +421,7 @@ class LibraryViewModel @Inject constructor(
         val deleting: List<PdfDocumentInfo> = emptyList(),
         val details: PdfDocumentInfo? = null,
         val isSavingCopy: Boolean = false,
+        val openNow: PdfDocumentInfo? = null,
         val note: LibraryNote? = null,
         val error: AppError? = null,
     )

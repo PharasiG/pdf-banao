@@ -1,11 +1,16 @@
 package io.github.zav.pdfbanao.core.data
 
+import android.graphics.Bitmap
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.data.database.PdfBanaoDatabase
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.core.pdf.OpenedPdf
+import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
+import io.github.zav.pdfbanao.core.pdf.PdfRendererService
+import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.Clock
@@ -31,11 +36,13 @@ class RoomDocumentRepositoryTest {
     private var now = Instant.parse("2026-10-16T09:00:00Z")
     private val files = FakePdfFiles()
     private val folder = FakePdfFolder()
+    private val renderer = FakePdfRendererService()
     private val repository
         get() = RoomDocumentRepository(
             database.documentDao(),
             files,
             folder,
+            renderer,
             Clock.fixed(now, ZoneOffset.UTC),
         )
 
@@ -203,6 +210,120 @@ class RoomDocumentRepositoryTest {
         assertTrue(repository.observeAll().first().isEmpty())
     }
 
+    // PDFs opened from somewhere else (task 3.4)
+
+    @Test
+    fun anOpenedPdfIsAddedWithItsNamePagesAndToday() = runTest {
+        files.states[OPENED] = PdfFileState("Ration card.pdf", 310_000)
+        renderer.pageCount = 2
+
+        val added = repository.addOpened(OPENED)
+
+        val expected = PdfDocumentInfo(
+            id = added!!.id,
+            uri = OPENED,
+            name = "Ration card.pdf",
+            sizeBytes = 310_000,
+            pageCount = 2,
+            createdAt = now,
+            isLocked = false,
+            isImported = true,
+        )
+        assertEquals(expected, added)
+        assertEquals(listOf(expected), repository.observeAll().first())
+        assertEquals(listOf(OPENED), files.kept)
+        assertTrue(renderer.closed)
+    }
+
+    @Test
+    fun aLockedPdfIsAddedWithoutItsPages() = runTest {
+        files.states[OPENED] = PdfFileState("Bank statement.pdf", 90_000)
+        renderer.openFailure = PdfPasswordException(wasWrong = false)
+
+        val added = repository.addOpened(OPENED)!!
+
+        assertTrue(added.isLocked)
+        assertEquals(0, added.pageCount)
+    }
+
+    @Test
+    fun aPdfAndroidDoesNotLetTheAppKeepIsNotAdded() = runTest {
+        files.states[OPENED] = PdfFileState("Ration card.pdf", 310_000)
+        files.canKeep = false
+
+        assertNull(repository.addOpened(OPENED))
+        assertTrue(repository.observeAll().first().isEmpty())
+    }
+
+    @Test
+    fun aFileThatIsNotAPdfIsNotAddedOrKept() = runTest {
+        files.states[OPENED] = PdfFileState("Photo.pdf", 310_000)
+        renderer.openFailure = UnreadablePdfException(IllegalStateException("Not a PDF"))
+
+        val result = runCatching { repository.addOpened(OPENED) }
+
+        assertTrue(result.exceptionOrNull() is UnreadablePdfException)
+        assertTrue(files.kept.isEmpty())
+        assertTrue(repository.observeAll().first().isEmpty())
+    }
+
+    @Test
+    fun aFileThatIsGoneIsAProblem() = runTest {
+        val result = runCatching { repository.addOpened(OPENED) }
+
+        assertTrue(result.exceptionOrNull() is FileNotFoundException)
+    }
+
+    @Test
+    fun aPdfOpenedAgainIsNotAddedTwice() = runTest {
+        files.states[OPENED] = PdfFileState("Ration card.pdf", 310_000)
+        val first = repository.addOpened(OPENED)
+        now = now.plusSeconds(60)
+
+        val again = repository.addOpened(OPENED)
+
+        assertEquals(first, again)
+        assertEquals(listOf(first), repository.observeAll().first())
+    }
+
+    @Test
+    fun aPdfTheAppMadeOpenedThroughTheFilesAppIsNotAddedTwice() = runTest {
+        val made = repository.addCreated(saved("Bills.pdf", uri = "content://pdf/1"), pageCount = 3)
+        // The same file, through the Files app's own address for it.
+        files.states[OPENED] = PdfFileState("Bills.pdf", 2_400_000)
+
+        val opened = repository.addOpened(OPENED)
+
+        assertEquals(made, opened)
+        assertEquals(listOf(made), repository.observeAll().first())
+        assertTrue(files.kept.isEmpty())
+    }
+
+    @Test
+    fun deletingAnOpenedPdfOnlyTakesItOffTheList() = runTest {
+        files.states[OPENED] = PdfFileState("Ration card.pdf", 310_000)
+        val opened = repository.addOpened(OPENED)!!
+        val made = repository.addCreated(saved("Bills.pdf", uri = "content://pdf/1"), pageCount = 3)
+
+        repository.delete(listOf(opened.id, made.id))
+
+        assertEquals(listOf("content://pdf/1"), folder.deleted)
+        assertEquals(listOf(OPENED), files.letGo)
+        assertTrue(repository.observeAll().first().isEmpty())
+    }
+
+    @Test
+    fun anOpenedPdfDoesNotGetANewName() = runTest {
+        files.states[OPENED] = PdfFileState("Ration card.pdf", 310_000)
+        val opened = repository.addOpened(OPENED)!!
+
+        val result = runCatching { repository.rename(opened.id, "Card") }
+
+        assertTrue(result.exceptionOrNull() is IllegalStateException)
+        assertNull(folder.renamedTo)
+        assertEquals(opened, repository.get(opened.id))
+    }
+
     /** Remembers what it was asked to rename and delete. */
     private class FakePdfFolder : PdfFolder {
         var renamedTo: String? = null
@@ -235,7 +356,61 @@ class RoomDocumentRepositoryTest {
     /** Files that are there only if the test says so. */
     private class FakePdfFiles : PdfFiles {
         val states = mutableMapOf<String, PdfFileState>()
+        var canKeep = true
+        val kept = mutableListOf<String>()
+        val letGo = mutableListOf<String>()
 
         override suspend fun stateOf(uri: String): PdfFileState? = states[uri]
+
+        override fun keep(uri: String): Boolean {
+            if (canKeep) kept += uri
+            return canKeep
+        }
+
+        override fun letGo(uri: String) {
+            letGo += uri
+        }
+    }
+
+    /** Opens every PDF with [pageCount] pages, or fails with [openFailure]. */
+    private class FakePdfRendererService : PdfRendererService {
+        var pageCount = 1
+        var openFailure: Exception? = null
+        var closed = false
+
+        override suspend fun pageCount(uri: String): Int = error("Not used by these tests")
+
+        override suspend fun renderPage(
+            uri: String,
+            index: Int,
+            widthPx: Int,
+        ): Bitmap = error("Not used by these tests")
+
+        override suspend fun open(
+            uri: String,
+            password: String?,
+        ): OpenedPdf {
+            openFailure?.let { throw it }
+            val count = pageCount
+            return object : OpenedPdf {
+                override val pageCount = count
+                override val pageShapes = List(count) { A4_SHAPE }
+
+                override suspend fun render(
+                    index: Int,
+                    widthPx: Int,
+                ): Bitmap = error("Not used by these tests")
+
+                override suspend fun close() {
+                    closed = true
+                }
+            }
+        }
+    }
+
+    private companion object {
+        /** A PDF's address in another app, like the Files app. */
+        const val OPENED = "content://com.android.externalstorage.documents/document/1"
+        const val A4_SHAPE = 1.414f
     }
 }
