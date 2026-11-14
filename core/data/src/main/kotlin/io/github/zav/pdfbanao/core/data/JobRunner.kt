@@ -20,6 +20,10 @@ import kotlinx.coroutines.sync.withLock
  * Jobs run in the app-wide [scope], not in a screen's, so a screen can come and go while its job
  * runs. There is one JobRunner for the whole app (Hilt gives everyone the same one).
  *
+ * A long job (making a PDF, a tool) can ask to keep going when the user switches to another app:
+ * while it works, [isLongJobWorking] is true, and the app asks Android to keep it running
+ * (decision 021).
+ *
  * @param logError called with the real error when a job fails. The app logs it in debug builds
  *   only (ARCHITECTURE §7). The user sees a simple [AppError] instead.
  */
@@ -29,25 +33,46 @@ class JobRunner(
 ) {
     private val oneAtATime = Mutex()
 
+    private val longJobWorking = MutableStateFlow(false)
+
+    /**
+     * True while a job started with `keepGoingInBackground = true` works (not while it waits for
+     * its turn).
+     */
+    val isLongJobWorking: StateFlow<Boolean> = longJobWorking.asStateFlow()
+
     /**
      * Starts [work] as soon as no other job is running. [work] reports how far it has got with
      * the function it is given.
+     *
+     * @param keepGoingInBackground true for a job that can take minutes, like making a PDF or a
+     *   tool's work: the app then keeps running while it works, also after the user switches to
+     *   another app ([isLongJobWorking]). False for quick jobs, like opening or renaming a PDF.
      *
      * An error thrown by [work] becomes [JobStatus.Failed] with a simple [AppError], instead of
      * crashing the app. Only serious problems that are not about the job itself (like a bug that
      * makes the app run out of stack) still crash it, so they show up in the Play Console.
      */
-    fun <T> start(work: suspend (onProgress: (JobProgress) -> Unit) -> T): RunningJob<T> {
+    fun <T> start(
+        keepGoingInBackground: Boolean = false,
+        work: suspend (onProgress: (JobProgress) -> Unit) -> T,
+    ): RunningJob<T> {
         val status = MutableStateFlow<JobStatus<T>>(JobStatus.Running(progress = null))
         val job = scope.launch {
             oneAtATime.withLock {
-                val outcome = runCatching {
-                    work { progress -> status.value = JobStatus.Running(progress) }
+                if (keepGoingInBackground) longJobWorking.value = true
+                try {
+                    val outcome = runCatching {
+                        work { progress -> status.value = JobStatus.Running(progress) }
+                    }
+                    status.value = outcome.fold(
+                        onSuccess = { JobStatus.Done(it) },
+                        onFailure = { error -> failedStatus(error) },
+                    )
+                } finally {
+                    // Done, failed or cancelled: one job runs at a time, so no long job works now.
+                    longJobWorking.value = false
                 }
-                status.value = outcome.fold(
-                    onSuccess = { JobStatus.Done(it) },
-                    onFailure = { error -> failedStatus(error) },
-                )
             }
         }
         // Also covers a job cancelled while it was still waiting for its turn.

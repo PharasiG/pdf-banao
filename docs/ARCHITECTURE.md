@@ -130,7 +130,7 @@ Each feature = screens + ViewModels only. No PDF or file logic inside.
 - `create` — Home, Photos to PDF, Scan, Arrange pages, Options sheet, Name dialog, ID card mode, Done.
 - `library` — My PDFs list, rename, delete, details.
 - `viewer` — PDF viewer, password prompt.
-- `tools` — Tools hub + one screen per tool (all reuse the same pick → options → progress → done pattern).
+- `tools` — one screen per tool, all reusing the same pick (`PickPdfsScreen`) → options (`ToolScreen`) → progress (`ToolJobFlow`) → Done pattern (decision 021). The tools hub is Home's Tools grid.
 - `settings` — Settings, About, Licenses.
 
 ### `:app`
@@ -196,7 +196,7 @@ On opening My PDFs, quietly check each URI still exists; remove rows whose file 
 - Jobs report `JobProgress` so screens show "Page 7 of 30".
 - Jobs can be cancelled (Cancel button). On cancel, delete partial output.
 - Write to a temp file first, then move/copy to the final place only when complete → no half-written PDFs.
-- If a job may run long (big merge/compress), show a notification so Android doesn't kill it when the user switches apps (foreground service of type `dataSync` or `shortService` — decide in Milestone 4 and record the choice in `docs/decisions/`).
+- A long job (making a PDF, a tool) is started with `keepGoingInBackground = true`: while it works, `LongJobService` (a foreground service of the `shortService` kind on Android 14+, with a notification) keeps Android from closing the app when the user switches apps. No notification permission is asked for (decision 021, the owner's choice).
 
 ### Memory rules (the #1 cause of crashes in this kind of app)
 1. Process **one page at a time**. Never keep all page bitmaps in memory.

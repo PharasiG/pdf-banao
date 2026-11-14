@@ -126,7 +126,10 @@ internal class MakePdfFlow<S>(
     private fun start(name: String) {
         if (making.isMakingPdf) return
         val from = state.value
-        val job = jobRunner.start { onProgress -> makePdf(from, name, onProgress) }
+        // It can take minutes: the app keeps running if the user switches apps (decision 021).
+        val job = jobRunner.start(keepGoingInBackground = true) { onProgress ->
+            makePdf(from, name, onProgress)
+        }
         pdfJob = job
         update { it.copy(isMakingPdf = true, progress = null, savedPdf = null, error = null) }
         following = scope.launch { follow(job) }

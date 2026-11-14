@@ -43,7 +43,11 @@ class WorkFolderPhotosToPdfTest {
     private val clock = Clock.fixed(Instant.parse("2026-10-16T14:30:00Z"), ZoneOffset.UTC)
 
     private val photosToPdf by lazy {
-        WorkFolderPhotosToPdf(FileStore(cacheDir.root), pdfCreator, pdfFolder, documents, clock)
+        WorkFolderPhotosToPdf(
+            WorkFolderNewPdfSaver(FileStore(cacheDir.root), pdfFolder, documents),
+            pdfCreator,
+            clock,
+        )
     }
 
     private fun workFolders(): List<File> =

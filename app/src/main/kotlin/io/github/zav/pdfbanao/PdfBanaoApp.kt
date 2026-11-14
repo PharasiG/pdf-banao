@@ -9,6 +9,9 @@ import io.github.zav.pdfbanao.core.data.FileStore
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.pdf.PdfRendererService
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 @HiltAndroidApp
 class PdfBanaoApp :
@@ -23,6 +26,9 @@ class PdfBanaoApp :
     @Inject
     lateinit var fileStore: FileStore
 
+    @Inject
+    lateinit var longJobKeeper: LongJobKeeper
+
     override fun onCreate() {
         super.onCreate()
         // Deletes files left behind when Android closed the app in the middle of a job
@@ -32,6 +38,8 @@ class PdfBanaoApp :
             fileStore.deleteAllWorkFolders()
             fileStore.deleteOldScans()
         }
+        // Long jobs keep the app running when the user switches apps (decision 021).
+        longJobKeeper.watch(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
     }
 
     /** The image loader every screen uses: photos as usual, and PDFs' first pages (My PDFs). */

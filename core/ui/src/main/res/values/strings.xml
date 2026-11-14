@@ -321,4 +321,30 @@
     <string name="viewer_go">Go</string>
     <!-- The top bar's title for a PDF whose name another app didn't give -->
     <string name="viewer_no_name">PDF</string>
+
+    <!-- The notification while a long job works and the user is in another app (decision 021) -->
+    <!-- Its name in the phone's notification settings -->
+    <string name="notification_channel_working">Work in progress</string>
+    <string name="notification_working_title">Working on your PDF</string>
+    <string name="notification_working_text">It keeps going while you use other apps.</string>
+
+    <!-- Tools: picking the PDF(s) to work on, the first step of every tool (PRD §5) -->
+    <!-- Heading for a tool that works on one PDF -->
+    <string name="pick_one">Pick a PDF</string>
+    <!-- Heading for Join PDFs -->
+    <string name="pick_many">Pick the PDFs</string>
+    <!-- Under it. %1$d = the fewest PDFs to pick (2). -->
+    <plurals name="pick_many_hint">
+        <item quantity="one">Tap at least %1$d PDF, then tap Next.</item>
+        <item quantity="other">Tap at least %1$d PDFs, then tap Next.</item>
+    </plurals>
+    <!-- Big button: pick a PDF that isn't in My PDFs, anywhere on the phone -->
+    <string name="pick_from_phone">Pick from your phone</string>
+    <!-- Heading over the PDFs in My PDFs -->
+    <string name="pick_your_pdfs">Your PDFs</string>
+    <string name="pick_no_pdfs">No PDFs in the app yet. Tap “Pick from your phone” to find one.</string>
+    <!-- A locked PDF was tapped in a tool that can't use it. %1$s = its name. -->
+    <string name="pick_locked">“%1$s” is locked. First remove its password with “Remove password”.</string>
+    <!-- Button: go on to the next step -->
+    <string name="next">Next</string>
 </resources>

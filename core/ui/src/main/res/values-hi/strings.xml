@@ -408,4 +408,32 @@
     <string name="viewer_go">जाएँ</string>
     <!-- TODO review -->
     <string name="viewer_no_name">PDF</string>
+
+    <!-- TODO review -->
+    <string name="notification_channel_working">चल रहा काम</string>
+    <!-- TODO review -->
+    <string name="notification_working_title">आपकी PDF पर काम चल रहा है</string>
+    <!-- TODO review -->
+    <string name="notification_working_text">दूसरे ऐप इस्तेमाल करते समय भी यह चलता रहेगा।</string>
+
+    <!-- Tools: picking the PDF(s) to work on -->
+    <!-- TODO review -->
+    <string name="pick_one">एक PDF चुनें</string>
+    <!-- TODO review -->
+    <string name="pick_many">PDF चुनें</string>
+    <!-- TODO review -->
+    <plurals name="pick_many_hint">
+        <item quantity="one">कम से कम %1$d PDF पर टैप करें, फिर आगे पर टैप करें।</item>
+        <item quantity="other">कम से कम %1$d PDF पर टैप करें, फिर आगे पर टैप करें।</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="pick_from_phone">फ़ोन से चुनें</string>
+    <!-- TODO review -->
+    <string name="pick_your_pdfs">आपकी PDF</string>
+    <!-- TODO review -->
+    <string name="pick_no_pdfs">ऐप में अभी कोई PDF नहीं है। ढूँढने के लिए “फ़ोन से चुनें” पर टैप करें।</string>
+    <!-- TODO review -->
+    <string name="pick_locked">“%1$s” लॉक है। पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ।</string>
+    <!-- TODO review -->
+    <string name="next">आगे</string>
 </resources>

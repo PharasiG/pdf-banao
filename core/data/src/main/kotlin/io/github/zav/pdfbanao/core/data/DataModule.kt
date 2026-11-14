@@ -39,6 +39,9 @@ internal interface DataBindings {
     fun idCardToPdf(idCardToPdf: WorkFolderPhotosToPdf): IdCardToPdf
 
     @Binds
+    fun newPdfSaver(saver: WorkFolderNewPdfSaver): NewPdfSaver
+
+    @Binds
     fun documentRepository(repository: RoomDocumentRepository): DocumentRepository
 
     @Binds

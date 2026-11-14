@@ -22,6 +22,62 @@ class JobRunnerTest {
         loggedErrors += it
     })
 
+    // Long jobs keep the app running (decision 021)
+
+    @Test
+    fun aLongJobSaysSoWhileItWorks() = runTest {
+        val runner = jobRunner()
+        val gate = CompletableDeferred<Unit>()
+
+        runner.start(keepGoingInBackground = true) { gate.await() }
+        runCurrent()
+        assertTrue(runner.isLongJobWorking.value)
+        gate.complete(Unit)
+        runCurrent()
+
+        assertFalse(runner.isLongJobWorking.value)
+    }
+
+    @Test
+    fun aQuickJobIsNotALongJob() = runTest {
+        val runner = jobRunner()
+
+        runner.start { awaitCancellation() }
+        runCurrent()
+
+        assertFalse(runner.isLongJobWorking.value)
+    }
+
+    @Test
+    fun aLongJobWaitingForItsTurnIsNotWorkingYet() = runTest {
+        val runner = jobRunner()
+        val first = CompletableDeferred<Unit>()
+
+        runner.start { first.await() }
+        runner.start(keepGoingInBackground = true) { awaitCancellation() }
+        runCurrent()
+        assertFalse(runner.isLongJobWorking.value)
+        first.complete(Unit)
+        runCurrent()
+
+        assertTrue(runner.isLongJobWorking.value)
+    }
+
+    @Test
+    fun aCancelledOrFailedLongJobIsNoLongerWorking() = runTest {
+        val runner = jobRunner()
+
+        val cancelled = runner.start(keepGoingInBackground = true) { awaitCancellation() }
+        runCurrent()
+        cancelled.cancel()
+        runCurrent()
+        assertFalse(runner.isLongJobWorking.value)
+
+        runner.start(keepGoingInBackground = true) { throw FileNotFoundException("Gone") }
+        runCurrent()
+        assertFalse(runner.isLongJobWorking.value)
+    }
+
     @Test
     fun startsAsRunningWithoutProgress() = runTest {
         val job = jobRunner().start { awaitCancellation() }

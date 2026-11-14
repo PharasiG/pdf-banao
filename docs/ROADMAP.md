@@ -74,7 +74,7 @@ possible, so a 55–60-year-old who isn't tech-savvy can use it conveniently.*
 - [x] **3.4 Open from outside.** "Open with PDF Banao" (`ACTION_VIEW application/pdf`), share-in for PDFs with quick tools menu, "Open a PDF" button in My PDFs (SAF + persistable permission).
 
 ### Milestone 4 — Tools
-- [ ] **4.1 Tools hub + shared tool pattern.** Tools grid; reusable pick → options → progress → done flow. Decide foreground-service approach for long jobs; record in `docs/decisions/`.
+- [x] **4.1 Tools hub + shared tool pattern.** Tools grid; reusable pick → options → progress → done flow. Decide foreground-service approach for long jobs; record in `docs/decisions/`.
 - [ ] **4.2 Join PDFs.** Pick many, reorder, join. Allow adding photos.
 - [ ] **4.3 Split / Take out pages.** Select pages; selected → new PDF; each page separate; every N pages.
 - [ ] **4.4 Arrange pages of a PDF.** Reorder, rotate, delete, add photo pages; save as new.

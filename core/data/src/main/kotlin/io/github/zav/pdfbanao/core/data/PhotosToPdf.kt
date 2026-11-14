@@ -12,9 +12,6 @@ import java.io.File
 import java.time.Clock
 import java.time.LocalDateTime
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 
 /** Makes a PDF file from the user's photos ("Photos to PDF", PRD F1). */
 interface PhotosToPdf {
@@ -60,14 +57,12 @@ interface IdCardToPdf {
 }
 
 /**
- * [PhotosToPdf] and [IdCardToPdf] that make the PDF in a new work folder from [FileStore], then
- * copy it into the [PdfFolder]. The work folder is deleted at the end, whatever happens.
+ * [PhotosToPdf] and [IdCardToPdf] that make the PDF in a work folder and save it with
+ * [NewPdfSaver]. The work folder is deleted at the end, whatever happens.
  */
 internal class WorkFolderPhotosToPdf @Inject constructor(
-    private val fileStore: FileStore,
+    private val saver: NewPdfSaver,
     private val pdfCreator: PdfCreator,
-    private val pdfFolder: PdfFolder,
-    private val documents: DocumentRepository,
     private val clock: Clock,
 ) : PhotosToPdf,
     IdCardToPdf {
@@ -107,18 +102,9 @@ internal class WorkFolderPhotosToPdf @Inject constructor(
         defaultName: (LocalDateTime) -> String,
         pageCount: Int,
         make: suspend (workFolder: File) -> File,
-    ): PdfDocumentInfo = withContext(Dispatchers.IO) {
+    ): PdfDocumentInfo {
         val fileName = PdfNames.clean(name).ifEmpty { defaultName(LocalDateTime.now(clock)) }
-        val folder = fileStore.newWorkFolder()
-        try {
-            val saved = pdfFolder.save(make(folder), fileName)
-            // The PDF is in the folder now, so it goes into My PDFs even if Cancel comes now.
-            withContext(NonCancellable) { documents.addCreated(saved, pageCount = pageCount) }
-        } finally {
-            // Saved, failed or cancelled: the work folder is no longer needed (ARCHITECTURE §6).
-            // NonCancellable: after Cancel, this clean-up must still run.
-            withContext(NonCancellable) { fileStore.deleteWorkFolder(folder) }
-        }
+        return saver.makeAndSave(fileName) { folder -> MadePdf(make(folder), pageCount) }
     }
 
     private suspend fun makeOne(
