@@ -1,4 +1,4 @@
-package io.github.zav.pdfbanao.feature.create.arrange
+package io.github.zav.pdfbanao.core.ui.component
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -31,22 +31,25 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import kotlinx.coroutines.flow.first
 
 /**
- * Asks for the PDF's name before it is made (PRD F5).
+ * Asks for a PDF's name (PRD F5): before it is made ("Name your PDF", "Make PDF"), and for "Change
+ * name" in My PDFs (PRD F9).
  *
  * The box starts with [suggestedName], all selected, and the keyboard opens, so the user can type a
- * new name straight away or just tap "Make PDF". ".pdf" is shown after the name; the app adds it.
- * Characters files can't have are removed later, silently ([ArrangePagesViewModel]).
+ * new name straight away or just tap [confirmLabel]. ".pdf" is shown after the name; the app adds
+ * it. Characters files can't have are removed later, silently (`PdfNames.clean`).
  *
- * @param onConfirm called with the text in the box when the user taps "Make PDF" (or the
+ * @param onConfirm called with the text in the box when the user taps [confirmLabel] (or the
  *   keyboard's Done key).
  * @param onDismiss called for Cancel, Back, or a tap outside the dialog.
  */
 @Composable
-internal fun NameDialog(
+fun PdfNameDialog(
     suggestedName: String,
     onConfirm: (name: String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.name_dialog_title),
+    confirmLabel: String = stringResource(R.string.make_pdf),
 ) {
     // Survives turning the phone. All of the text is selected, so typing replaces it.
     val name = rememberTextFieldState(
@@ -66,7 +69,7 @@ internal fun NameDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Button(onClick = confirm) {
-                Text(stringResource(R.string.make_pdf))
+                Text(confirmLabel)
             }
         },
         modifier = modifier,
@@ -75,7 +78,7 @@ internal fun NameDialog(
                 Text(stringResource(R.string.cancel))
             }
         },
-        title = { Text(stringResource(R.string.name_dialog_title)) },
+        title = { Text(title) },
         text = {
             OutlinedTextField(
                 state = name,
@@ -116,10 +119,10 @@ private object NoLineBreaks : InputTransformation {
 
 @PreviewLightDarkHindiBigFont
 @Composable
-private fun NameDialogPreview() {
+private fun PdfNameDialogPreview() {
     PdfBanaoTheme {
         Surface {
-            NameDialog(
+            PdfNameDialog(
                 suggestedName = "PDF_Banao_16-Oct-2026_14-30",
                 onConfirm = {},
                 onDismiss = {},

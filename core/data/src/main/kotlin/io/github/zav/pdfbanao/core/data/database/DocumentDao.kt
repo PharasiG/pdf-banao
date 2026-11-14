@@ -34,6 +34,18 @@ internal interface DocumentDao {
         sizeBytes: Long,
     )
 
+    /** After a rename: the address changes on Android 8 and 9. */
+    @Query(
+        "UPDATE documents SET uri = :uri, displayName = :name, sizeBytes = :sizeBytes " +
+            "WHERE id = :id",
+    )
+    suspend fun updateFile(
+        id: Long,
+        uri: String,
+        name: String,
+        sizeBytes: Long,
+    )
+
     @Query("DELETE FROM documents WHERE id = :id")
     suspend fun delete(id: Long)
 }

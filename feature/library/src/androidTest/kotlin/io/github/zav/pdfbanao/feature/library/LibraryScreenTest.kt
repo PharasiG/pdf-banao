@@ -1,13 +1,22 @@
 package io.github.zav.pdfbanao.feature.library
 
 import android.content.Context
+import android.text.format.Formatter
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
@@ -21,8 +30,9 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LibraryScreenTest {
+    // An Activity rule (not just a Compose rule), so the tests can press the phone's Back button.
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
     private val events = mutableListOf<LibraryEvent>()
 
@@ -32,10 +42,16 @@ class LibraryScreenTest {
     private fun text(id: Int) = context.getString(id)
 
     // Not real PDFs, so the pictures show the PDF icon. The tests check everything else.
-    private val bills = PdfDocumentInfo(
-        id = 1,
-        uri = "content://test/1",
-        name = "Bills.pdf",
+    private val bills = pdf(1, "Bills.pdf")
+    private val aadhaar = pdf(2, "Aadhaar.pdf")
+
+    private fun pdf(
+        id: Long,
+        name: String,
+    ) = PdfDocumentInfo(
+        id = id,
+        uri = "content://test/$id",
+        name = name,
         sizeBytes = 245_000,
         pageCount = 3,
         createdAt = Instant.parse("2026-11-12T10:30:00Z"),
@@ -50,26 +66,31 @@ class LibraryScreenTest {
         }
     }
 
-    private fun listOf(vararg documents: PdfDocumentInfo) = LibraryUiState(
+    private fun stateWith(vararg documents: PdfDocumentInfo) = LibraryUiState(
         documents = documents.toList(),
         totalCount = documents.size,
         isLoading = false,
     )
 
+    private fun dialogButton(label: String) =
+        composeTestRule.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isDialog()))
+
+    // The list
+
     @Test
     fun eachPdfShowsItsNamePagesAndSizeAndATapOpensIt() {
-        showScreen(listOf(bills))
+        showScreen(stateWith(bills))
 
         val details = context.resources.getQuantityString(
             R.plurals.done_pages_and_size,
             3,
             3,
-            android.text.format.Formatter.formatShortFileSize(context, 245_000),
+            Formatter.formatShortFileSize(context, 245_000),
         )
         composeTestRule.onNodeWithText(details).assertIsDisplayed()
         composeTestRule.onNodeWithText("Bills.pdf").performClick()
 
-        assertEquals(kotlin.collections.listOf(LibraryEvent.DocumentClick(bills)), events)
+        assertEquals(listOf(LibraryEvent.OpenClick(bills)), events)
     }
 
     @Test
@@ -81,11 +102,11 @@ class LibraryScreenTest {
 
     @Test
     fun typingInTheSearchBoxSendsTheWords() {
-        showScreen(listOf(bills))
+        showScreen(stateWith(bills))
 
         composeTestRule.onNode(hasSetTextAction()).performTextInput("bill")
 
-        assertEquals(kotlin.collections.listOf(LibraryEvent.QueryChange("bill")), events)
+        assertEquals(listOf(LibraryEvent.QueryChange("bill")), events)
     }
 
     @Test
@@ -98,25 +119,144 @@ class LibraryScreenTest {
             text(R.string.library_clear_search),
         ).performClick()
 
-        assertEquals(kotlin.collections.listOf(LibraryEvent.QueryChange("")), events)
+        assertEquals(listOf(LibraryEvent.QueryChange("")), events)
     }
 
     @Test
     fun theOrderButtonOffersTheThreeOrders() {
-        showScreen(listOf(bills))
+        showScreen(stateWith(bills))
 
         composeTestRule.onNodeWithText(text(R.string.library_sort_newest)).performClick()
         composeTestRule.onNodeWithText(text(R.string.library_sort_biggest)).performClick()
 
-        assertEquals(kotlin.collections.listOf(LibraryEvent.SortChange(PdfSort.Biggest)), events)
+        assertEquals(listOf(LibraryEvent.SortChange(PdfSort.Biggest)), events)
     }
 
     @Test
     fun theBackArrowGoesBack() {
-        showScreen(listOf(bills))
+        showScreen(stateWith(bills))
 
         composeTestRule.onNodeWithContentDescription(text(R.string.back)).performClick()
 
-        assertEquals(kotlin.collections.listOf(LibraryEvent.BackClick), events)
+        assertEquals(listOf(LibraryEvent.BackClick), events)
+    }
+
+    // Each PDF's menu (task 3.2)
+
+    @Test
+    fun theMenuHasEveryActionForThatPdf() {
+        showScreen(stateWith(bills, aadhaar))
+        val more = context.getString(R.string.library_more_for, "Bills.pdf")
+        val actions = listOf(
+            R.string.open to LibraryEvent.OpenClick(bills),
+            R.string.share to LibraryEvent.ShareClick(bills),
+            R.string.change_name to LibraryEvent.ChangeNameClick(bills),
+            R.string.save_as to LibraryEvent.SaveAsClick(bills),
+            R.string.details to LibraryEvent.DetailsClick(bills),
+            R.string.delete to LibraryEvent.DeleteClick(bills),
+        )
+
+        actions.forEach { (label, _) ->
+            composeTestRule.onNodeWithContentDescription(more).performClick()
+            composeTestRule.onNodeWithText(text(label)).performClick()
+        }
+
+        assertEquals(actions.map { it.second }, events)
+    }
+
+    @Test
+    fun changeNameStartsWithTheNameWithoutPdf() {
+        showScreen(stateWith(bills).copy(renaming = bills))
+
+        composeTestRule.onNodeWithText("Bills").assertIsDisplayed()
+        dialogButton(text(R.string.save)).performClick()
+
+        assertEquals(listOf(LibraryEvent.ChangeNameConfirm("Bills")), events)
+    }
+
+    @Test
+    fun deletingOnePdfNamesIt() {
+        showScreen(stateWith(bills).copy(deleting = listOf(bills)))
+
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.delete_pdf_named_message, "Bills.pdf"),
+        )
+            .assertIsDisplayed()
+        dialogButton(text(R.string.delete)).performClick()
+
+        assertEquals(listOf(LibraryEvent.DeleteConfirm), events)
+    }
+
+    @Test
+    fun deletingSeveralPdfsCountsThem() {
+        showScreen(stateWith(bills, aadhaar).copy(deleting = listOf(bills, aadhaar)))
+
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.delete_pdfs_title, 2, 2),
+        )
+            .assertIsDisplayed()
+        dialogButton(text(R.string.cancel)).performClick()
+
+        assertEquals(listOf(LibraryEvent.DeleteDismiss), events)
+    }
+
+    @Test
+    fun detailsShowWhereThePdfIs() {
+        showScreen(stateWith(bills).copy(details = bills))
+
+        composeTestRule.onNodeWithText(text(R.string.done_saved_in)).assertIsDisplayed()
+        dialogButton(text(R.string.close)).performClick()
+
+        assertEquals(listOf(LibraryEvent.DetailsDismiss), events)
+    }
+
+    // Choosing several PDFs
+
+    @Test
+    fun aLongPressChoosesThePdf() {
+        showScreen(stateWith(bills))
+
+        composeTestRule.onNodeWithText("Bills.pdf").performTouchInput { longClick() }
+
+        assertEquals(listOf(LibraryEvent.LongClick(bills)), events)
+    }
+
+    @Test
+    fun whileChoosingATapChoosesAndTheBottomBarSharesOrDeletes() {
+        showScreen(stateWith(bills, aadhaar).copy(selectedIds = setOf(bills.id)))
+
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.library_selected, 1, 1),
+        )
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText("Bills.pdf").assertIsSelected()
+        composeTestRule.onNodeWithText("Aadhaar.pdf").performClick()
+        composeTestRule.onNodeWithText(text(R.string.share)).performClick()
+        composeTestRule.onNodeWithText(text(R.string.delete)).performClick()
+        composeTestRule.onNodeWithContentDescription(
+            text(R.string.library_stop_selecting),
+        ).performClick()
+
+        assertEquals(
+            listOf(
+                LibraryEvent.SelectionToggle(aadhaar),
+                LibraryEvent.SelectionShareClick,
+                LibraryEvent.SelectionDeleteClick,
+                LibraryEvent.SelectionClear,
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun whileChoosingThePhonesBackButtonStopsChoosing() {
+        showScreen(stateWith(bills).copy(selectedIds = setOf(bills.id)))
+        composeTestRule.waitForIdle()
+
+        composeTestRule.runOnUiThread {
+            composeTestRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+
+        assertEquals(listOf(LibraryEvent.SelectionClear), events)
     }
 }

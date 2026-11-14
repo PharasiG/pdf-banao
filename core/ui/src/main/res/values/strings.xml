@@ -233,4 +233,41 @@
     <string name="library_no_results">No PDF has “%1$s” in its name.</string>
     <!-- Shown when the user taps a PDF and no app on the phone can open PDFs -->
     <string name="library_no_app_to_open">No app on this phone can open PDFs.</string>
+
+    <!-- My PDFs: what can be done with a PDF (PRD F9, task 3.2) -->
+    <!-- For TalkBack: the ⋮ button on a PDF's row. %1$s = the PDF's name. -->
+    <string name="library_more_for">More for %1$s</string>
+    <!-- Menu item and dialog title (PRD §7: "Change name", not "Rename") -->
+    <string name="change_name">Change name</string>
+    <!-- Menu item: the PDF's details -->
+    <string name="details">Details</string>
+    <!-- Button that saves the new name -->
+    <string name="save">Save</string>
+    <!-- Button that closes the details -->
+    <string name="close">Close</string>
+    <!-- In the details: when the PDF was made. %1$s = the date, like "12 Nov 2026". -->
+    <string name="library_made_on">Made on %1$s</string>
+    <!-- Asked before deleting one PDF. %1$s = its name. -->
+    <string name="delete_pdf_named_message">“%1$s” will be deleted from your phone. You can’t get it back.</string>
+    <!-- Asked before deleting several PDFs. %1$d = how many. -->
+    <plurals name="delete_pdfs_title">
+        <item quantity="one">Delete %1$d PDF?</item>
+        <item quantity="other">Delete %1$d PDFs?</item>
+    </plurals>
+    <!-- Asked before deleting several PDFs (always 2 or more) -->
+    <string name="delete_pdfs_message">They will be deleted from your phone. You can’t get them back.</string>
+    <!-- Note after deleting. %1$d = how many. -->
+    <plurals name="library_deleted">
+        <item quantity="one">%1$d PDF deleted</item>
+        <item quantity="other">%1$d PDFs deleted</item>
+    </plurals>
+    <!-- Title while choosing several PDFs. %1$d = how many are chosen. -->
+    <plurals name="library_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <!-- For TalkBack: the ✕ that stops choosing several PDFs -->
+    <string name="library_stop_selecting">Stop selecting</string>
+    <!-- Title of Android's share menu for several PDFs -->
+    <string name="share_pdfs_title">Share PDFs</string>
 </resources>

@@ -7,7 +7,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -58,6 +60,39 @@ internal class MediaStorePdfFolder(
             sizeBytes = file.length(),
         )
     }
+
+    override suspend fun rename(
+        uri: String,
+        name: String,
+    ): SavedPdf = withContext(Dispatchers.IO) {
+        require(name.isNotEmpty()) { "The name must not be empty" }
+        val address = uri.toUri()
+        val oldName = fileNameOf(address) ?: throw FileNotFoundException("The PDF is gone")
+        // The PDF's own name doesn't count as taken: "Bills" can become "bills".
+        val taken = takenFileNames() - oldName
+        val fileName = PdfNames.unique(name, taken) + PdfNames.EXTENSION
+        if (fileName != oldName) {
+            val renamed = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            }
+            if (resolver.update(address, renamed, null, null) != 1) {
+                throw IOException("Could not change the name")
+            }
+        }
+        SavedPdf(uri = uri, fileName = fileNameOf(address) ?: fileName, sizeBytes = sizeOf(address))
+    }
+
+    override suspend fun delete(uri: String) {
+        withContext(Dispatchers.IO) { resolver.delete(uri.toUri(), null, null) }
+    }
+
+    private fun sizeOf(uri: Uri): Long = resolver.query(
+        uri,
+        arrayOf(MediaStore.MediaColumns.SIZE),
+        null,
+        null,
+        null,
+    )?.use { cursor -> if (cursor.moveToFirst()) cursor.getLong(0) else 0L } ?: 0L
 
     private fun pendingFile(fileName: String) = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)

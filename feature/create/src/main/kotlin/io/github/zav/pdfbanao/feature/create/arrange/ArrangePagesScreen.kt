@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.PdfNameDialog
 import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.text.formatFileSize
@@ -191,7 +192,7 @@ fun ArrangePagesScreen(
         PagesScreen(state = state, onEvent = onEvent, modifier = modifier)
     }
     state.suggestedName?.let { suggestedName ->
-        NameDialog(
+        PdfNameDialog(
             suggestedName = suggestedName,
             onConfirm = { onEvent(ArrangePagesEvent.NameConfirm(it)) },
             onDismiss = { onEvent(ArrangePagesEvent.NameDismiss) },

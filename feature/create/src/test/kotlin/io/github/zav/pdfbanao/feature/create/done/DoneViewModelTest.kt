@@ -175,6 +175,13 @@ class DoneViewModelTest {
 
         override suspend fun refresh() = Unit
 
+        override suspend fun rename(
+            id: Long,
+            name: String,
+        ): PdfDocumentInfo? = null
+
+        override suspend fun delete(ids: Collection<Long>) = Unit
+
         override suspend fun get(id: Long): PdfDocumentInfo? = SAVED.takeIf { it.id == id }
 
         override suspend fun addCreated(

@@ -53,6 +53,40 @@ class LegacyPdfFolderTest {
     }
 
     @Test
+    fun renameMovesTheFileAndGivesItsNewAddress() = runTest {
+        val pdf = folder.save(pdfFile("%PDF-renamed"), name)
+
+        val renamed = folder.rename(pdf.uri, "$name new")
+
+        assertEquals("$name new.pdf", renamed.fileName)
+        assertEquals(listOf("$name new.pdf"), filesNamedLike(name))
+        val content = context.contentResolver.openInputStream(renamed.uri.toUri())!!.use {
+            it.readBytes()
+        }
+        assertEquals("%PDF-renamed", content.decodeToString())
+    }
+
+    @Test
+    fun renameToATakenNameGetsTheNextNumber() = runTest {
+        folder.save(pdfFile(), name)
+        val other = folder.save(pdfFile(), "$name other")
+
+        val renamed = folder.rename(other.uri, name)
+
+        assertEquals("$name (1).pdf", renamed.fileName)
+    }
+
+    @Test
+    fun deleteRemovesTheFileAndDeletingAgainIsFine() = runTest {
+        val pdf = folder.save(pdfFile(), name)
+
+        folder.delete(pdf.uri)
+        folder.delete(pdf.uri)
+
+        assertEquals(emptyList<String>(), filesNamedLike(name))
+    }
+
+    @Test
     fun savesTheWholePdfAndGivesAnAddressOtherAppsCanOpen() = runTest {
         val result = folder.save(pdfFile("%PDF-whole file"), name)
 

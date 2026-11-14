@@ -315,4 +315,41 @@
     <string name="library_no_results">किसी PDF के नाम में “%1$s” नहीं है।</string>
     <!-- TODO review -->
     <string name="library_no_app_to_open">इस फ़ोन पर PDF खोलने वाला कोई ऐप नहीं है।</string>
+
+    <!-- My PDFs: what can be done with a PDF (PRD F9, task 3.2) -->
+    <!-- TODO review -->
+    <string name="library_more_for">%1$s के लिए और विकल्प</string>
+    <!-- TODO review (from PRD §7) -->
+    <string name="change_name">नाम बदलें</string>
+    <!-- TODO review -->
+    <string name="details">जानकारी</string>
+    <!-- TODO review -->
+    <string name="save">सेव करें</string>
+    <!-- TODO review -->
+    <string name="close">बंद करें</string>
+    <!-- TODO review -->
+    <string name="library_made_on">%1$s को बनाई गई</string>
+    <!-- TODO review -->
+    <string name="delete_pdf_named_message">“%1$s” आपके फ़ोन से हट जाएगी। इसे वापस नहीं ला सकते।</string>
+    <!-- TODO review -->
+    <plurals name="delete_pdfs_title">
+        <item quantity="one">%1$d PDF हटाएँ?</item>
+        <item quantity="other">%1$d PDF हटाएँ?</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="delete_pdfs_message">ये आपके फ़ोन से हट जाएँगी। इन्हें वापस नहीं ला सकते।</string>
+    <!-- TODO review -->
+    <plurals name="library_deleted">
+        <item quantity="one">%1$d PDF हटाई गई</item>
+        <item quantity="other">%1$d PDF हटाई गईं</item>
+    </plurals>
+    <!-- TODO review -->
+    <plurals name="library_selected">
+        <item quantity="one">%1$d चुनी गई</item>
+        <item quantity="other">%1$d चुनी गईं</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="library_stop_selecting">चुनना बंद करें</string>
+    <!-- TODO review -->
+    <string name="share_pdfs_title">PDF शेयर करें</string>
 </resources>

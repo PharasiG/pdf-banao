@@ -1,7 +1,8 @@
 package io.github.zav.pdfbanao.core.ui.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +18,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,19 +41,31 @@ import java.time.Instant
 /**
  * One PDF in a list (My PDFs, and Recent PDFs on Home; PRD F9): a small picture of its first page,
  * its name, pages and size, and the date it was made. The whole row is one button.
+ *
+ * @param onLongClick for a long press (My PDFs: choose several PDFs). Null: no long press.
+ * @param isSelected shows the row as chosen (a coloured background, and "selected" for TalkBack).
+ * @param trailingContent shown at the row's end, like My PDFs' ⋮ button or a tick box.
  */
 @Composable
 fun PdfDocumentRow(
     document: PdfDocumentInfo,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    isSelected: Boolean = false,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    val background =
+        if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 88.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .background(background)
+            .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
+            .semantics { if (isSelected) selected = true }
+            .padding(start = 16.dp, end = if (trailingContent == null) 16.dp else 4.dp)
+            .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -79,6 +95,7 @@ fun PdfDocumentRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        trailingContent?.invoke()
     }
 }
 

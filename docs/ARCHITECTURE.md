@@ -121,7 +121,7 @@ Where files and records live.
 
 ### `:core:ui`
 - Theme (colors, typography, shapes), light + dark.
-- Shared components: `BigActionCard`, `ToolTile`, `PageThumbnailGrid`, `ProgressScreen`, `ConfirmDialog`, `PasswordField`, `FileSizeText`.
+- Shared components: `BigActionCard`, `ToolTile`, `PageThumbnailGrid`, `ProgressScreen`, `ConfirmDialog`, `PdfNameDialog`, `PdfDocumentRow`, `PasswordField`, `FileSizeText`.
   (The Done screen is a whole screen in `:feature:create`, opened for any saved PDF by its id; decision 008.)
 - **All strings live here:** `core/ui/src/main/res/values/strings.xml` (English) and `values-hi/strings.xml` (Hindi). One place = easy for translators.
 

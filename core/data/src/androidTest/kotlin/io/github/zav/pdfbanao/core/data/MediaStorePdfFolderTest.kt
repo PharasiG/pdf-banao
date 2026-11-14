@@ -90,6 +90,39 @@ class MediaStorePdfFolderTest {
         assertEquals(emptyList<String>(), filesNamedLike(name))
     }
 
+    @Test
+    fun renameGivesTheNewNameAtTheSameAddress() = runTest {
+        val pdf = folder.save(pdfFile("%PDF-renamed"), name).also { saved += it.uri }
+
+        val renamed = folder.rename(pdf.uri, "$name new")
+
+        assertEquals(pdf.uri, renamed.uri)
+        assertEquals("$name new.pdf", renamed.fileName)
+        assertEquals("%PDF-renamed".length.toLong(), renamed.sizeBytes)
+        assertEquals("$name new.pdf", rowOf(pdf.uri.toUri()).name)
+    }
+
+    @Test
+    fun renameToATakenNameGetsTheNextNumber() = runTest {
+        folder.save(pdfFile(), name).also { saved += it.uri }
+        val other = folder.save(pdfFile(), "$name other").also { saved += it.uri }
+
+        val renamed = folder.rename(other.uri, name)
+
+        assertEquals("$name (1).pdf", renamed.fileName)
+    }
+
+    @Test
+    fun deleteRemovesTheFileAndDeletingAgainIsFine() = runTest {
+        val pdf = folder.save(pdfFile(), name)
+
+        folder.delete(pdf.uri)
+        folder.delete(pdf.uri)
+
+        val left = resolver.query(pdf.uri.toUri(), null, null, null, null)?.use { it.count } ?: 0
+        assertEquals(0, left)
+    }
+
     private data class Row(
         val name: String,
         val relativePath: String,

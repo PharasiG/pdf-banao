@@ -356,6 +356,13 @@ class WorkFolderPhotosToPdfTest {
             return saved("$name.pdf")
         }
 
+        override suspend fun rename(
+            uri: String,
+            name: String,
+        ): SavedPdf = error("Not used by these tests")
+
+        override suspend fun delete(uri: String) = error("Not used by these tests")
+
         companion object {
             fun saved(fileName: String) = SavedPdf(
                 uri = "content://media/external_primary/file/7",
@@ -371,6 +378,13 @@ class WorkFolderPhotosToPdfTest {
         override fun observeAll(): Flow<List<PdfDocumentInfo>> = emptyFlow()
 
         override suspend fun refresh() = Unit
+
+        override suspend fun rename(
+            id: Long,
+            name: String,
+        ): PdfDocumentInfo? = null
+
+        override suspend fun delete(ids: Collection<Long>) = Unit
 
         override suspend fun get(id: Long): PdfDocumentInfo? = null
 

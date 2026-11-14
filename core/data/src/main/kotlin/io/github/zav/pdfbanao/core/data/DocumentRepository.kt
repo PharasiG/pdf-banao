@@ -4,6 +4,7 @@ import io.github.zav.pdfbanao.core.data.database.DocumentDao
 import io.github.zav.pdfbanao.core.data.database.DocumentEntity
 import io.github.zav.pdfbanao.core.data.database.DocumentSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import java.io.FileNotFoundException
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
@@ -12,10 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-/**
- * The My PDFs list (PRD F9): which PDFs the app knows about, kept in the app's database.
- * Task 3.2 adds rename and delete.
- */
+/** The My PDFs list (PRD F9): which PDFs the app knows about, kept in the app's database. */
 interface DocumentRepository {
     /** Every PDF in the list, newest first. A new list comes each time it changes. */
     fun observeAll(): Flow<List<PdfDocumentInfo>>
@@ -35,11 +33,31 @@ interface DocumentRepository {
      * (for example in the Files app) are taken over. Call it when My PDFs or Home opens.
      */
     suspend fun refresh()
+
+    /**
+     * "Change name" (PRD F9): gives the PDF with this [id] the name the user typed, cleaned with
+     * [PdfNames.clean]; ".pdf" is added. If another PDF has that name, it gets the next free one,
+     * "Bills (1).pdf". Run it with [JobRunner], which turns errors into simple messages.
+     *
+     * @return the PDF as it is now, or null if it is not in the list.
+     * @throws IllegalArgumentException if nothing is left of the name after cleaning.
+     */
+    suspend fun rename(
+        id: Long,
+        name: String,
+    ): PdfDocumentInfo?
+
+    /**
+     * Deletes these PDFs from the phone and from the list (PRD F9; the screen asks first). A file
+     * already gone outside the app just leaves the list. Run it with [JobRunner].
+     */
+    suspend fun delete(ids: Collection<Long>)
 }
 
 internal class RoomDocumentRepository @Inject constructor(
     private val dao: DocumentDao,
     private val files: PdfFiles,
+    private val folder: PdfFolder,
     private val clock: Clock,
 ) : DocumentRepository {
     override fun observeAll(): Flow<List<PdfDocumentInfo>> =
@@ -61,6 +79,30 @@ internal class RoomDocumentRepository @Inject constructor(
         )
         val id = dao.insert(row)
         return row.copy(id = id).toInfo()
+    }
+
+    override suspend fun rename(
+        id: Long,
+        name: String,
+    ): PdfDocumentInfo? {
+        val row = dao.get(id) ?: return null
+        val cleaned = PdfNames.clean(name)
+        require(cleaned.isNotEmpty()) { "Nothing is left of the name" }
+        val renamed = folder.rename(row.uri, cleaned)
+        dao.updateFile(id, renamed.uri, renamed.fileName, renamed.sizeBytes)
+        return dao.get(id)?.toInfo()
+    }
+
+    override suspend fun delete(ids: Collection<Long>) {
+        ids.forEach { id ->
+            val row = dao.get(id) ?: return@forEach
+            try {
+                folder.delete(row.uri)
+            } catch (_: FileNotFoundException) {
+                // Already gone outside the app: only the list still has it.
+            }
+            dao.delete(id)
+        }
     }
 
     override suspend fun refresh() = withContext(Dispatchers.IO) {

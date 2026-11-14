@@ -20,6 +20,21 @@ interface PdfFolder {
         file: File,
         name: String,
     ): SavedPdf
+
+    /**
+     * Gives the PDF at [uri], one this folder saved, the name "[name].pdf". If another PDF has that
+     * name, it gets the next free one, like [save] does.
+     *
+     * @param name a [PdfNames.clean]ed name, without ".pdf". Must not be empty.
+     * @return the PDF as it is now. Its address can change (on Android 8 and 9).
+     */
+    suspend fun rename(
+        uri: String,
+        name: String,
+    ): SavedPdf
+
+    /** Deletes the PDF at [uri], one this folder saved, from the phone. Fine if it is already gone. */
+    suspend fun delete(uri: String)
 }
 
 /** A PDF saved in the [PdfFolder]. */

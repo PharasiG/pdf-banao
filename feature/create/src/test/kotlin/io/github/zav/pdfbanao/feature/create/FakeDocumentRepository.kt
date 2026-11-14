@@ -27,6 +27,13 @@ class FakeDocumentRepository : DocumentRepository {
         refreshCount++
     }
 
+    override suspend fun rename(
+        id: Long,
+        name: String,
+    ): PdfDocumentInfo? = error("Not used by these tests")
+
+    override suspend fun delete(ids: Collection<Long>) = error("Not used by these tests")
+
     companion object {
         fun pdf(id: Long) = PdfDocumentInfo(
             id = id,

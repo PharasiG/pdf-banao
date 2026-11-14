@@ -20,6 +20,27 @@ fun sharePdfIntent(
 ): Intent = Intent.createChooser(sendPdf(pdfUri), title)
 
 /**
+ * Opens Android's share menu for several PDFs at once (My PDFs, "select several"), with [title] at
+ * the top. Each is sent as a file.
+ */
+fun sharePdfsIntent(
+    pdfUris: List<String>,
+    title: String,
+): Intent {
+    require(pdfUris.isNotEmpty()) { "Nothing to share" }
+    val uris = pdfUris.map { it.toUri() }
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE)
+        .setType(PDF_MIME_TYPE)
+        .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    // The ClipData carries the read permission for every PDF to the app that gets them.
+    send.clipData = ClipData.newRawUri(null, uris.first()).apply {
+        uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+    }
+    return Intent.createChooser(send, title)
+}
+
+/**
  * Sends the PDF straight to one app, like WhatsApp ([WhatsAppApp.packageName]). WhatsApp then asks
  * who to send it to, and sends it as a document (PRD F6).
  */
