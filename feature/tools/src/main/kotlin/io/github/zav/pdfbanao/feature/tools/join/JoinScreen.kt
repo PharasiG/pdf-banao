@@ -30,7 +30,7 @@ import java.time.Instant
  * @param addedPdfIds the PDFs picked after "Add PDFs" (by their ids in My PDFs), until
  *   [onAddedPdfsTake] says they are in the list.
  * @param onAddPdfs opens the "pick your PDF" step, to add PDFs.
- * @param onPdfSave opens the Done screen for the joined PDF.
+ * @param onPdfsSave opens the Done screen for the joined PDF.
  */
 @Composable
 fun JoinRoute(
@@ -39,7 +39,7 @@ fun JoinRoute(
     onAddedPdfsTake: () -> Unit,
     onBack: () -> Unit,
     onAddPdfs: () -> Unit,
-    onPdfSave: (documentId: Long) -> Unit,
+    onPdfsSave: (documentIds: List<Long>) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: JoinViewModel =
         hiltViewModel<JoinViewModel, JoinViewModel.Factory> { it.create(documentIds) },
@@ -64,7 +64,7 @@ fun JoinRoute(
     ToolJobEffects(
         job = job,
         onJobEvent = { viewModel.onEvent(JoinEvent.Job(it)) },
-        onPdfSave = onPdfSave,
+        onPdfsSave = onPdfsSave,
         snackbarHostState = snackbarHostState,
     )
     JoinScreen(

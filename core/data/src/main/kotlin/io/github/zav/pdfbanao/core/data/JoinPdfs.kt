@@ -109,5 +109,6 @@ internal fun joinParts(
     return parts
 }
 
-private fun String.withoutPdfEnding(): String =
+/** The name without its ".pdf" ending, in any capitals. */
+internal fun String.withoutPdfEnding(): String =
     if (endsWith(".pdf", ignoreCase = true)) dropLast(".pdf".length) else this

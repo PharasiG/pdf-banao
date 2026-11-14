@@ -9,6 +9,8 @@ import androidx.navigation.toRoute
 import io.github.zav.pdfbanao.feature.tools.PdfTool
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
+import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
+import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesRoute
 import kotlinx.serialization.Serializable
 
 /**
@@ -29,6 +31,18 @@ data class JoinDestination(
     val documentIds: List<Long>,
 )
 
+/** Navigation address of Take out pages (PRD F13), with the PDF's id in My PDFs. */
+@Serializable
+data class TakeOutPagesDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of the "PDFs saved" screen, after a tool made several PDFs (decision 023). */
+@Serializable
+data class SavedPdfsDestination(
+    val documentIds: List<Long>,
+)
+
 /** Where Join's "Add PDFs" leaves the picked PDFs' ids, in Join's own saved state. */
 private const val ADDED_PDF_IDS = "added_pdf_ids"
 
@@ -42,11 +56,25 @@ fun NavController.navigateToTool(tool: PdfTool) {
  * tool (decision 021).
  *
  * @param onPdfSave opens the Done screen for a tool's new PDF (by its id in My PDFs).
+ * @param onPdfOpen opens a PDF (address, name) in the viewer.
+ * @param onHome goes back to Home.
  */
 fun NavGraphBuilder.toolScreens(
     navController: NavController,
     onPdfSave: (documentId: Long) -> Unit,
+    onPdfOpen: (uri: String, name: String) -> Unit,
+    onHome: () -> Unit,
 ) {
+    // One new PDF: the Done screen. Several: the "PDFs saved" screen, with Home below it.
+    val showSaved = { ids: List<Long> ->
+        if (ids.size == 1) {
+            onPdfSave(ids.single())
+        } else {
+            navController.navigate(SavedPdfsDestination(ids)) {
+                popUpTo<PickPdfsDestination> { inclusive = true }
+            }
+        }
+    }
     composable<PickPdfsDestination> { backStackEntry ->
         val destination = backStackEntry.toRoute<PickPdfsDestination>()
         PickPdfsRoute(
@@ -68,7 +96,21 @@ fun NavGraphBuilder.toolScreens(
             onAddPdfs = {
                 navController.navigate(PickPdfsDestination(PdfTool.Join, isAdding = true))
             },
-            onPdfSave = onPdfSave,
+            onPdfsSave = showSaved,
+        )
+    }
+    composable<TakeOutPagesDestination> { backStackEntry ->
+        TakeOutPagesRoute(
+            documentId = backStackEntry.toRoute<TakeOutPagesDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
+    composable<SavedPdfsDestination> { backStackEntry ->
+        SavedPdfsRoute(
+            documentIds = backStackEntry.toRoute<SavedPdfsDestination>().documentIds,
+            onPdfOpen = onPdfOpen,
+            onDone = onHome,
         )
     }
 }
@@ -89,9 +131,11 @@ private fun NavController.goOnWith(
     when (picking.tool) {
         PdfTool.Join -> navigate(JoinDestination(documentIds))
 
-        // Built in tasks 4.3 to 4.7; Home doesn't open them yet.
-        PdfTool.MakeSmaller, PdfTool.TakeOutPages, PdfTool.ArrangePages, PdfTool.PdfToPhotos,
-        PdfTool.Lock, PdfTool.Unlock,
+        PdfTool.TakeOutPages -> navigate(TakeOutPagesDestination(documentIds.single()))
+
+        // Built in tasks 4.4 to 4.7; Home doesn't open them yet.
+        PdfTool.MakeSmaller, PdfTool.ArrangePages, PdfTool.PdfToPhotos, PdfTool.Lock,
+        PdfTool.Unlock,
         -> Unit
     }
 }

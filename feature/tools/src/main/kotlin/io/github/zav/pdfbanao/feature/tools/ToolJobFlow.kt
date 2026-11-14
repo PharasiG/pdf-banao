@@ -17,14 +17,17 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** What a tool's screen shows about its work: the progress screen, notes, and the saved PDF. */
+/** What a tool's screen shows about its work: the progress screen, notes, and the saved PDFs. */
 data class ToolJobState(
     /** True while the tool works: the screen shows the progress screen with Cancel. */
     val isWorking: Boolean = false,
     /** "Page 7 of 30", once the work has counted its pages. */
     val progress: JobProgress? = null,
-    /** The new PDF, once it is saved: the screen opens the Done screen, then [ToolJobEvent.SavedPdfOpened]. */
-    val savedPdf: PdfDocumentInfo? = null,
+    /**
+     * The new PDFs (usually one), once they are saved: the screen opens the Done screen, then
+     * [ToolJobEvent.SavedPdfsOpened].
+     */
+    val savedPdfs: List<PdfDocumentInfo>? = null,
     /** Android 8 and 9: the storage permission to ask for before the work starts. */
     val permissionToAsk: String? = null,
     /** True after the storage permission was refused: a note says why it is needed. */
@@ -45,8 +48,8 @@ sealed interface ToolJobEvent {
         val isGranted: Boolean,
     ) : ToolJobEvent
 
-    /** The screen has opened the Done screen for [ToolJobState.savedPdf]. */
-    data object SavedPdfOpened : ToolJobEvent
+    /** The screen has opened the Done screen for [ToolJobState.savedPdfs]. */
+    data object SavedPdfsOpened : ToolJobEvent
 
     /** The note about the refused permission has gone away. */
     data object PermissionNoteShown : ToolJobEvent
@@ -71,22 +74,23 @@ class ToolJobFlow(
     private val _state = MutableStateFlow(ToolJobState())
     val state: StateFlow<ToolJobState> = _state.asStateFlow()
 
-    private var job: RunningJob<PdfDocumentInfo>? = null
+    private var job: RunningJob<List<PdfDocumentInfo>>? = null
     private var following: Job? = null
 
     /** The work waiting while Android asks for the storage permission. */
-    private var waitingWork: (
-        suspend (
-            onProgress: (JobProgress) -> Unit,
-        ) -> PdfDocumentInfo
-    )? = null
+    private var waitingWork: ToolWork? = null
 
     /**
      * The big start button: runs [work], which makes and saves the new PDF
-     * ([io.github.zav.pdfbanao.core.data.NewPdfSaver]),
-     * reporting each page. Nothing happens while a tool already works.
+     * ([io.github.zav.pdfbanao.core.data.NewPdfSaver]), reporting each page. Nothing happens while
+     * a tool already works.
      */
     fun start(work: suspend (onProgress: (JobProgress) -> Unit) -> PdfDocumentInfo) {
+        startSeveral { onProgress -> listOf(work(onProgress)) }
+    }
+
+    /** Like [start], for work that saves several new PDFs ("Take out pages", each page). */
+    fun startSeveral(work: ToolWork) {
         if (_state.value.isWorking) return
         val permission = storagePermission.missingPermission()
         if (permission == null) {
@@ -105,7 +109,7 @@ class ToolJobFlow(
 
             is ToolJobEvent.PermissionResult -> permissionAnswered(event.isGranted)
 
-            ToolJobEvent.SavedPdfOpened -> _state.update { it.copy(savedPdf = null) }
+            ToolJobEvent.SavedPdfsOpened -> _state.update { it.copy(savedPdfs = null) }
 
             ToolJobEvent.PermissionNoteShown ->
                 _state.update { it.copy(showPermissionNeeded = false) }
@@ -141,15 +145,15 @@ class ToolJobFlow(
         _state.update { it.copy(isWorking = false, progress = null) }
     }
 
-    private fun run(work: suspend (onProgress: (JobProgress) -> Unit) -> PdfDocumentInfo) {
+    private fun run(work: ToolWork) {
         val started = jobRunner.start(keepGoingInBackground = true, work = work)
         job = started
-        _state.update { it.copy(isWorking = true, progress = null, savedPdf = null, error = null) }
+        _state.update { it.copy(isWorking = true, progress = null, savedPdfs = null, error = null) }
         following = scope.launch { follow(started) }
     }
 
     /** Shows the work's progress until it ends, then its result. */
-    private suspend fun follow(started: RunningJob<PdfDocumentInfo>) {
+    private suspend fun follow(started: RunningJob<List<PdfDocumentInfo>>) {
         val end = started.status
             .onEach { status ->
                 if (status is JobStatus.Running) {
@@ -163,10 +167,13 @@ class ToolJobFlow(
         _state.update {
             val stopped = it.copy(isWorking = false, progress = null)
             when (end) {
-                is JobStatus.Done -> stopped.copy(savedPdf = end.result)
+                is JobStatus.Done -> stopped.copy(savedPdfs = end.result)
                 is JobStatus.Failed -> stopped.copy(error = end.error)
                 else -> stopped
             }
         }
     }
 }
+
+/** A tool's work: makes and saves its new PDFs, reporting each page. */
+typealias ToolWork = suspend (onProgress: (JobProgress) -> Unit) -> List<PdfDocumentInfo>

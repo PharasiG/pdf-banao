@@ -20,4 +20,7 @@ internal interface PdfModule {
 
     @Binds
     fun pdfJoiner(joiner: PdfBoxJoiner): PdfJoiner
+
+    @Binds
+    fun pdfSplitter(splitter: PdfBoxSplitter): PdfSplitter
 }

@@ -155,6 +155,11 @@ class WorkFolderJoinPdfsTest {
             made = result
             return pdf(9, "$name.pdf", result.pageCount)
         }
+
+        override suspend fun makeAndSaveSeveral(
+            names: List<String>,
+            make: suspend (workFolder: File) -> List<MadePdf>,
+        ): List<PdfDocumentInfo> = error("Not used by these tests")
     }
 
     private class FakeSettings(

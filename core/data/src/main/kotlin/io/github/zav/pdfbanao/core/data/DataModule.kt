@@ -28,6 +28,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
+/** Tells Hilt which classes do the tools' work (Milestone 4). */
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface ToolBindings {
+    @Binds
+    fun newPdfSaver(saver: WorkFolderNewPdfSaver): NewPdfSaver
+
+    @Binds
+    fun joinPdfs(joinPdfs: WorkFolderJoinPdfs): JoinPdfs
+
+    @Binds
+    fun takeOutPages(takeOutPages: WorkFolderTakeOutPages): TakeOutPages
+}
+
 /** Tells Hilt which classes do the file work. */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -37,12 +51,6 @@ internal interface DataBindings {
 
     @Binds
     fun idCardToPdf(idCardToPdf: WorkFolderPhotosToPdf): IdCardToPdf
-
-    @Binds
-    fun newPdfSaver(saver: WorkFolderNewPdfSaver): NewPdfSaver
-
-    @Binds
-    fun joinPdfs(joinPdfs: WorkFolderJoinPdfs): JoinPdfs
 
     @Binds
     fun documentRepository(repository: RoomDocumentRepository): DocumentRepository

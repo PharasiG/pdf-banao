@@ -368,4 +368,47 @@
     <!-- Menu items: change the order -->
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+
+    <!-- Take out pages (PRD F13). The title is "tool_take_out_pages". -->
+    <string name="take_out_hint_chosen">Tap the pages you want in the new PDF.</string>
+    <!-- When each page becomes its own PDF. %1$d = how many pages. -->
+    <plurals name="take_out_hint_each">
+        <item quantity="one">The page becomes its own PDF.</item>
+        <item quantity="other">Each of the %1$d pages becomes its own PDF.</item>
+    </plurals>
+    <!-- When every few pages become one PDF. %1$d = pages in each. -->
+    <plurals name="take_out_hint_every">
+        <item quantity="one">Every page becomes its own PDF.</item>
+        <item quantity="other">Every %1$d pages become one new PDF.</item>
+    </plurals>
+    <!-- The big button before any page is tapped (it doesn't work yet) -->
+    <string name="take_out_save_none">Save pages as a new PDF</string>
+    <!-- The big button. %1$d = how many pages are tapped. -->
+    <plurals name="take_out_save_pages">
+        <item quantity="one">Save %1$d page as a new PDF</item>
+        <item quantity="other">Save %1$d pages as a new PDF</item>
+    </plurals>
+    <!-- The big button for the other ways. %1$d = how many PDFs it makes. -->
+    <plurals name="take_out_make_pdfs">
+        <item quantity="one">Make %1$d PDF</item>
+        <item quantity="other">Make %1$d PDFs</item>
+    </plurals>
+    <!-- Progress screen title -->
+    <string name="take_out_working">Taking out pages…</string>
+    <!-- Options: the title and the three ways -->
+    <string name="take_out_ways_title">How to take out pages</string>
+    <string name="take_out_way_chosen">The pages I tap, as one new PDF</string>
+    <string name="take_out_way_each">Each page as its own PDF</string>
+    <string name="take_out_way_every">One PDF for every few pages</string>
+    <string name="take_out_pages_each">Pages in each PDF</string>
+    <!-- For TalkBack: the − and + buttons -->
+    <string name="take_out_fewer_pages">Fewer pages in each PDF</string>
+    <string name="take_out_more_pages">More pages in each PDF</string>
+
+    <!-- After a tool made several PDFs. %1$d = how many. -->
+    <plurals name="saved_pdfs_title">
+        <item quantity="one">Your %1$d PDF is saved</item>
+        <item quantity="other">Your %1$d PDFs are saved</item>
+    </plurals>
+    <string name="share_all">Share all</string>
 </resources>

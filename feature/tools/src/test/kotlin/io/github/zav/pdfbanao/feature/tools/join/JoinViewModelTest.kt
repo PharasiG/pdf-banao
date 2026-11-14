@@ -162,9 +162,9 @@ class JoinViewModelTest {
             ),
             joinPdfs.items,
         )
-        assertEquals(joinPdfs.joined, viewModel.job.value.savedPdf)
-        viewModel.onEvent(JoinEvent.Job(ToolJobEvent.SavedPdfOpened))
-        assertNull(viewModel.job.value.savedPdf)
+        assertEquals(listOf(joinPdfs.joined), viewModel.job.value.savedPdfs)
+        viewModel.onEvent(JoinEvent.Job(ToolJobEvent.SavedPdfsOpened))
+        assertNull(viewModel.job.value.savedPdfs)
     }
 
     private fun pdf(

@@ -68,7 +68,12 @@ fun PdfBanaoNavHost(
             onPdfOpen = navController::navigateToViewer,
         )
         viewerScreen(onBack = navController::popBackStack)
-        toolScreens(navController = navController, onPdfSave = navController::navigateToDone)
+        toolScreens(
+            navController = navController,
+            onPdfSave = navController::navigateToDone,
+            onPdfOpen = navController::navigateToViewer,
+            onHome = { navController.popBackStack<HomeDestination>(inclusive = false) },
+        )
         doneScreen(
             onMakeAnother = { navController.popBackStack<HomeDestination>(inclusive = false) },
             onPdfOpen = navController::navigateToViewer,

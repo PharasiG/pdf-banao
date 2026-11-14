@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +60,7 @@ import io.github.zav.pdfbanao.core.ui.text.message
  * @param startLabel the big button's words: what the tool does.
  * @param canStart false while the button can't be used yet (it shows, greyed).
  * @param workingTitle the progress screen's title, like "Joining your PDFs…".
+ * @param actions shown at the right of the top bar, like an "Options" button.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,6 +75,7 @@ fun ToolScreen(
     onJobEvent: (ToolJobEvent) -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     if (job.isWorking) {
@@ -100,6 +103,7 @@ fun ToolScreen(
                         )
                     }
                 },
+                actions = actions,
             )
         },
         bottomBar = { StartButton(label = startLabel, enabled = canStart, onClick = onStart) },
@@ -150,18 +154,18 @@ private fun StartButton(
  * What a tool's Route does about its work: asks for the storage permission (Android 8 and 9),
  * opens the Done screen for the saved PDF, and shows the problem and permission notes.
  *
- * @param onPdfSave opens the Done screen for the new PDF (by its id in My PDFs).
+ * @param onPdfsSave opens the Done screen for the new PDFs (by their ids in My PDFs; usually one).
  */
 @Composable
 fun ToolJobEffects(
     job: ToolJobState,
     onJobEvent: (ToolJobEvent) -> Unit,
-    onPdfSave: (documentId: Long) -> Unit,
+    onPdfsSave: (documentIds: List<Long>) -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
     val context = LocalContext.current
     val currentOnJobEvent by rememberUpdatedState(onJobEvent)
-    val currentOnPdfSave by rememberUpdatedState(onPdfSave)
+    val currentOnPdfsSave by rememberUpdatedState(onPdfsSave)
     val permissionRequest = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { isGranted -> currentOnJobEvent(ToolJobEvent.PermissionResult(isGranted)) }
@@ -171,10 +175,10 @@ fun ToolJobEffects(
             currentOnJobEvent(ToolJobEvent.PermissionAsked)
         }
     }
-    LaunchedEffect(job.savedPdf) {
-        job.savedPdf?.let { saved: PdfDocumentInfo ->
-            currentOnPdfSave(saved.id)
-            currentOnJobEvent(ToolJobEvent.SavedPdfOpened)
+    LaunchedEffect(job.savedPdfs) {
+        job.savedPdfs?.let { saved: List<PdfDocumentInfo> ->
+            currentOnPdfsSave(saved.map { it.id })
+            currentOnJobEvent(ToolJobEvent.SavedPdfsOpened)
         }
     }
     val permissionText = stringResource(R.string.storage_permission_needed)

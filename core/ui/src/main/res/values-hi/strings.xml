@@ -461,4 +461,54 @@
     <string name="move_up">ऊपर ले जाएँ</string>
     <!-- TODO review -->
     <string name="move_down">नीचे ले जाएँ</string>
+
+    <!-- Take out pages -->
+    <!-- TODO review -->
+    <string name="take_out_hint_chosen">नई PDF में जो पेज चाहिए, उन पर टैप करें।</string>
+    <!-- TODO review -->
+    <plurals name="take_out_hint_each">
+        <item quantity="one">%1$d पेज अपनी अलग PDF बनेगा।</item>
+        <item quantity="other">सभी %1$d पेज अपनी-अपनी अलग PDF बनेंगे।</item>
+    </plurals>
+    <!-- TODO review -->
+    <plurals name="take_out_hint_every">
+        <item quantity="one">हर %1$d पेज से एक नई PDF बनेगी।</item>
+        <item quantity="other">हर %1$d पेज से एक नई PDF बनेगी।</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="take_out_save_none">पेज नई PDF में सेव करें</string>
+    <!-- TODO review -->
+    <plurals name="take_out_save_pages">
+        <item quantity="one">%1$d पेज नई PDF में सेव करें</item>
+        <item quantity="other">%1$d पेज नई PDF में सेव करें</item>
+    </plurals>
+    <!-- TODO review -->
+    <plurals name="take_out_make_pdfs">
+        <item quantity="one">%1$d PDF बनाएँ</item>
+        <item quantity="other">%1$d PDF बनाएँ</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="take_out_working">पेज अलग किए जा रहे हैं…</string>
+    <!-- TODO review -->
+    <string name="take_out_ways_title">पेज कैसे अलग करें</string>
+    <!-- TODO review -->
+    <string name="take_out_way_chosen">जिन पेज पर मैं टैप करूँ, उनकी एक नई PDF</string>
+    <!-- TODO review -->
+    <string name="take_out_way_each">हर पेज की अलग PDF</string>
+    <!-- TODO review -->
+    <string name="take_out_way_every">कुछ-कुछ पेज की एक PDF</string>
+    <!-- TODO review -->
+    <string name="take_out_pages_each">हर PDF में पेज</string>
+    <!-- TODO review -->
+    <string name="take_out_fewer_pages">हर PDF में कम पेज</string>
+    <!-- TODO review -->
+    <string name="take_out_more_pages">हर PDF में ज़्यादा पेज</string>
+
+    <!-- TODO review -->
+    <plurals name="saved_pdfs_title">
+        <item quantity="one">आपकी %1$d PDF सेव हो गई</item>
+        <item quantity="other">आपकी %1$d PDF सेव हो गईं</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="share_all">सब शेयर करें</string>
 </resources>

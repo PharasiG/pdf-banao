@@ -56,9 +56,9 @@ class ToolJobFlowTest {
         runCurrent()
 
         assertFalse(flow.state.value.isWorking)
-        assertEquals(joined, flow.state.value.savedPdf)
-        flow.onEvent(ToolJobEvent.SavedPdfOpened)
-        assertNull(flow.state.value.savedPdf)
+        assertEquals(listOf(joined), flow.state.value.savedPdfs)
+        flow.onEvent(ToolJobEvent.SavedPdfsOpened)
+        assertNull(flow.state.value.savedPdfs)
     }
 
     @Test
@@ -89,7 +89,7 @@ class ToolJobFlowTest {
 
         assertTrue(wasCancelled)
         assertFalse(flow.state.value.isWorking)
-        assertNull(flow.state.value.savedPdf)
+        assertNull(flow.state.value.savedPdfs)
     }
 
     @Test
@@ -143,7 +143,7 @@ class ToolJobFlowTest {
         runCurrent()
 
         assertTrue(started)
-        assertEquals(joined, flow.state.value.savedPdf)
+        assertEquals(listOf(joined), flow.state.value.savedPdfs)
     }
 
     @Test

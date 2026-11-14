@@ -13,7 +13,7 @@ import io.github.zav.pdfbanao.core.model.PdfThumbnail
 import io.github.zav.pdfbanao.core.pdf.PdfRendererService
 
 /**
- * Lets the image loader (Coil) show a [PdfThumbnail]: the PDF's first page, drawn by
+ * Lets the image loader (Coil) show a [PdfThumbnail]: a page of a PDF (usually its first), drawn by
  * [PdfRendererService] only as wide as it is shown (docs/ARCHITECTURE.md §6: about 300 pixels).
  * Coil keeps the pictures in memory, so scrolling back doesn't draw them again.
  */
@@ -24,7 +24,11 @@ internal class PdfThumbnailFetcher(
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
         val widthPx = options.size.width.pxOrElse { DEFAULT_WIDTH_PX }.coerceIn(1, MAX_WIDTH_PX)
-        val page = renderer.renderPage(thumbnail.pdfUri, index = 0, widthPx = widthPx)
+        val page = renderer.renderPage(
+            thumbnail.pdfUri,
+            index = thumbnail.pageIndex,
+            widthPx = widthPx,
+        )
         return ImageFetchResult(
             image = page.asImage(),
             isSampled = true,
@@ -55,5 +59,5 @@ internal class PdfThumbnailKeyer : Keyer<PdfThumbnail> {
     override fun key(
         data: PdfThumbnail,
         options: Options,
-    ): String = "pdf-thumbnail:${data.pdfUri}:${data.sizeBytes}"
+    ): String = "pdf-thumbnail:${data.pdfUri}:${data.sizeBytes}:${data.pageIndex}"
 }

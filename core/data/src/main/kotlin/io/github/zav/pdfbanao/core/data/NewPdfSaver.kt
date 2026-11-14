@@ -28,6 +28,19 @@ interface NewPdfSaver {
         name: String,
         make: suspend (workFolder: File) -> MadePdf,
     ): PdfDocumentInfo
+
+    /**
+     * Like [makeAndSave], for work that makes several PDFs at once ("Take out pages" with "each
+     * page its own PDF"): [make] writes one PDF per name in [names], in the same order, and each
+     * is saved as "name.pdf" and added to My PDFs. If [make] fails or is cancelled, nothing is
+     * saved; once saving has started, the PDFs saved so far stay.
+     *
+     * @return the saved PDFs, in the order of [names].
+     */
+    suspend fun makeAndSaveSeveral(
+        names: List<String>,
+        make: suspend (workFolder: File) -> List<MadePdf>,
+    ): List<PdfDocumentInfo>
 }
 
 /** A PDF [NewPdfSaver.makeAndSave]'s `make` has written: the [file] and its [pageCount]. */
@@ -45,14 +58,24 @@ internal class WorkFolderNewPdfSaver @Inject constructor(
     override suspend fun makeAndSave(
         name: String,
         make: suspend (workFolder: File) -> MadePdf,
-    ): PdfDocumentInfo = withContext(Dispatchers.IO) {
-        require(name.isNotEmpty()) { "The name must not be empty" }
+    ): PdfDocumentInfo = makeAndSaveSeveral(listOf(name)) { listOf(make(it)) }.single()
+
+    override suspend fun makeAndSaveSeveral(
+        names: List<String>,
+        make: suspend (workFolder: File) -> List<MadePdf>,
+    ): List<PdfDocumentInfo> = withContext(Dispatchers.IO) {
+        require(names.isNotEmpty() && names.none { it.isEmpty() }) { "Every PDF needs a name" }
         val folder = fileStore.newWorkFolder()
         try {
             val made = make(folder)
-            val saved = pdfFolder.save(made.file, name)
-            // The PDF is in the folder now, so it goes into My PDFs even if Cancel comes now.
-            withContext(NonCancellable) { documents.addCreated(saved, pageCount = made.pageCount) }
+            check(made.size == names.size) { "Made ${made.size} PDFs for ${names.size} names" }
+            names.zip(made).map { (name, pdf) ->
+                val saved = pdfFolder.save(pdf.file, name)
+                // The PDF is in the folder now, so it goes into My PDFs even if Cancel comes now.
+                withContext(NonCancellable) {
+                    documents.addCreated(saved, pageCount = pdf.pageCount)
+                }
+            }
         } finally {
             // Saved, failed or cancelled: the work folder is no longer needed (ARCHITECTURE §6).
             // NonCancellable: after Cancel, this clean-up must still run.
