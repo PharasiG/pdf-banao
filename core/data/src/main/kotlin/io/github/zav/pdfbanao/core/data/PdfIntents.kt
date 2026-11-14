@@ -1,8 +1,6 @@
 package io.github.zav.pdfbanao.core.data
 
-import android.content.ActivityNotFoundException
 import android.content.ClipData
-import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
 
@@ -53,17 +51,6 @@ fun sharePdfWithAppIntent(
 fun openPdfIntent(pdfUri: String): Intent = Intent(Intent.ACTION_VIEW)
     .setDataAndType(pdfUri.toUri(), PDF_MIME_TYPE)
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-
-/**
- * Opens the PDF in another app on the phone, with [openPdfIntent]. False if the phone has no app
- * that can open PDFs. (Until the app's own viewer comes, task 3.3.)
- */
-fun Context.openPdfInAnotherApp(pdfUri: String): Boolean = try {
-    startActivity(openPdfIntent(pdfUri))
-    true
-} catch (_: ActivityNotFoundException) {
-    false
-}
 
 private fun sendPdf(pdfUri: String): Intent {
     val uri = pdfUri.toUri()

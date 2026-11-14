@@ -159,15 +159,6 @@ class DoneScreenTest {
     }
 
     @Test
-    fun noAppToOpenNoteSaysWhatToDo() {
-        composeTestRule.mainClock.autoAdvance = false
-        showScreen(DoneUiState(document = document, note = DoneNote.NoAppToOpen))
-
-        composeTestRule.mainClock.advanceTimeBy(1_000)
-        composeTestRule.onNodeWithText(text(R.string.no_app_to_open)).assertIsDisplayed()
-    }
-
-    @Test
     fun problemMessageThenSaysItWasShown() {
         composeTestRule.mainClock.autoAdvance = false
         showScreen(DoneUiState(document = document, error = AppError.StorageFull))

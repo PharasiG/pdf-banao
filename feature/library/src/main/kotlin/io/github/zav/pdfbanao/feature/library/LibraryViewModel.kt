@@ -34,9 +34,6 @@ enum class PdfSort {
 
 /** The short notes My PDFs can show at the bottom. */
 sealed interface LibraryNote {
-    /** Tapping a PDF found no app that can show PDFs. */
-    data object NoAppToOpen : LibraryNote
-
     /** "Save as" has finished. */
     data object CopySaved : LibraryNote
 
@@ -90,7 +87,10 @@ sealed interface LibraryEvent {
         val sort: PdfSort,
     ) : LibraryEvent
 
-    /** A tap on a PDF, or Open in its menu. [LibraryRoute] opens it; the ViewModel isn't told. */
+    /**
+     * A tap on a PDF, or Open in its menu. [LibraryRoute] opens it in the viewer; the ViewModel
+     * isn't told.
+     */
     data class OpenClick(
         val document: PdfDocumentInfo,
     ) : LibraryEvent
@@ -159,9 +159,6 @@ sealed interface LibraryEvent {
     /** Cancel (or Back) in the question. */
     data object DeleteDismiss : LibraryEvent
 
-    /** No app on the phone could open the PDF. */
-    data object NoAppToOpen : LibraryEvent
-
     /** The note has gone away. */
     data object NoteShown : LibraryEvent
 
@@ -178,8 +175,8 @@ sealed interface LibraryEvent {
 /**
  * The My PDFs list (PRD F9): every PDF the app knows, with search and sort (task 3.1), and what
  * can be done with them (task 3.2): change name, save as, details and delete for one PDF, and
- * share or delete for several chosen with a long press. Opening and sharing go to other apps
- * ([LibraryRoute]). Each time the screen shows, PDFs deleted outside the app leave the list
+ * share or delete for several chosen with a long press. Opening goes to the viewer and sharing to
+ * other apps ([LibraryRoute]). Each time the screen shows, PDFs deleted outside the app leave the list
  * quietly ([DocumentRepository.refresh]). File work runs with [JobRunner].
  */
 @HiltViewModel
@@ -232,8 +229,6 @@ class LibraryViewModel @Inject constructor(
             is LibraryEvent.SaveAsPick, is LibraryEvent.DetailsClick, LibraryEvent.DetailsDismiss,
             is LibraryEvent.DeleteClick, LibraryEvent.DeleteConfirm, LibraryEvent.DeleteDismiss,
             -> onFileEvent(event)
-
-            LibraryEvent.NoAppToOpen -> choices.update { it.copy(note = LibraryNote.NoAppToOpen) }
 
             LibraryEvent.NoteShown -> choices.update { it.copy(note = null) }
 

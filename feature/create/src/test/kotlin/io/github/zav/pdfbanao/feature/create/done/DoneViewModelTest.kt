@@ -143,15 +143,6 @@ class DoneViewModelTest {
     }
 
     @Test
-    fun saysWhenNoAppCanOpenThePdf() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.onEvent(DoneEvent.NoAppToOpen)
-
-        assertEquals(DoneNote.NoAppToOpen, viewModel.state.value.note)
-    }
-
-    @Test
     fun buttonsThatOpenOtherAppsChangeNothingHere() = runTest {
         val viewModel = viewModel()
         runCurrent()

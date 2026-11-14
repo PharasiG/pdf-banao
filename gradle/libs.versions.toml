@@ -26,6 +26,7 @@ kotlinxSerialization = "1.11.0"
 krop = "0.2.0"
 ksp = "2.3.12"
 ktlint = "1.8.0"
+zoomable = "2.16.0"
 mlkitDocumentScanner = "16.0.0"
 pdfboxAndroid = "2.0.27.0"
 reorderable = "3.1.0"
@@ -56,6 +57,8 @@ androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
 # Loads photos as small pictures. Only the core part: no coil-network-*, so no internet.
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+# Pinch and double-tap zoom for the PDF viewer's pages (decision 019). Apache 2.0.
+zoomable = { group = "net.engawapg.lib", name = "zoomable", version.ref = "zoomable" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

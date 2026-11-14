@@ -124,19 +124,6 @@ class LibraryViewModelTest {
         assertEquals(1, repository.refreshCount)
     }
 
-    @Test
-    fun withoutAnAppToOpenPdfsItSaysSo() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.onEvent(LibraryEvent.NoAppToOpen)
-        runCurrent()
-        assertEquals(LibraryNote.NoAppToOpen, viewModel.state.value.note)
-
-        viewModel.onEvent(LibraryEvent.NoteShown)
-        runCurrent()
-        assertNull(viewModel.state.value.note)
-    }
-
     // Change name (task 3.2)
 
     @Test

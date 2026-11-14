@@ -41,9 +41,6 @@ data class DoneUiState(
 enum class DoneNote {
     /** "Save as" has finished. */
     CopySaved,
-
-    /** "Open" found no app that can show PDFs. */
-    NoAppToOpen,
 }
 
 /** Everything the user can do on the Done screen. */
@@ -56,7 +53,7 @@ sealed interface DoneEvent {
     /** "Share". [DoneRoute] opens Android's share menu. */
     data object ShareClick : DoneEvent
 
-    /** "Open". [DoneRoute] opens the PDF in a PDF viewer. */
+    /** "Open": [DoneRoute] opens the PDF in the app's viewer. */
     data object OpenClick : DoneEvent
 
     /** "Save as". [DoneRoute] opens Android's "save to" screen. */
@@ -72,9 +69,6 @@ sealed interface DoneEvent {
 
     /** "Make another PDF". [DoneRoute] goes back to Home. */
     data object MakeAnotherClick : DoneEvent
-
-    /** [DoneRoute] found no app to open the PDF with. */
-    data object NoAppToOpen : DoneEvent
 
     /** The note was shown and has gone away. */
     data object NoteShown : DoneEvent
@@ -113,8 +107,6 @@ class DoneViewModel @AssistedInject constructor(
     fun onEvent(event: DoneEvent) {
         when (event) {
             is DoneEvent.SaveAsPick -> saveCopy(event.uri)
-
-            DoneEvent.NoAppToOpen -> _state.update { it.copy(note = DoneNote.NoAppToOpen) }
 
             DoneEvent.NoteShown -> _state.update { it.copy(note = null) }
 

@@ -32,5 +32,8 @@ val AppError.messageRes: Int
         AppError.UnreadablePhoto -> R.string.error_unreadable_photo
         AppError.TooLargeForPhone -> R.string.error_too_large_for_phone
         is AppError.TargetSizeNotReached -> R.string.error_target_size_not_reached
+        AppError.PdfLocked -> R.string.error_pdf_locked
+        AppError.WrongPassword -> R.string.error_wrong_password
+        AppError.NotAPdf -> R.string.error_not_a_pdf
         AppError.Unknown -> R.string.error_unknown
     }

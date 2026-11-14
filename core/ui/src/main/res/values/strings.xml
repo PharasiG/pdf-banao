@@ -108,7 +108,6 @@
     <string name="make_another">Make another PDF</string>
     <!-- Short notes at the bottom of the Done screen -->
     <string name="copy_saved">A copy of your PDF was saved.</string>
-    <string name="no_app_to_open">No app on this phone can open PDFs. Tap Share to send it to an app that can.</string>
 
     <!-- PDF options (PRD F4): a button in the Arrange pages screen's top bar opens them -->
     <string name="options">Options</string>
@@ -153,6 +152,9 @@
     <string name="error_too_large_for_phone">Your phone ran out of memory. Please try again with fewer pages.</string>
     <!-- %1$s = the size limit, %2$s = the smallest the PDF can be. Example: 200 kB and 260 kB -->
     <string name="error_target_size_not_reached">Could not reach %1$s. Smallest possible: %2$s. Choose a bigger size limit, Black &amp; white, or fewer pages.</string>
+    <string name="error_pdf_locked">This PDF is locked with a password. Type its password to open it.</string>
+    <string name="error_wrong_password">That password isn’t right. Please check it and try again.</string>
+    <string name="error_not_a_pdf">This file can’t be opened. It may be damaged, or it may not be a PDF.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
 
     <!-- Tool names, used on Home and later on the Tools screen -->
@@ -231,8 +233,6 @@
     <string name="library_empty">No PDFs yet. The PDFs you make will show here.</string>
     <!-- Shown when no name has the searched words. %1$s = what the user typed. -->
     <string name="library_no_results">No PDF has “%1$s” in its name.</string>
-    <!-- Shown when the user taps a PDF and no app on the phone can open PDFs -->
-    <string name="library_no_app_to_open">No app on this phone can open PDFs.</string>
 
     <!-- My PDFs: what can be done with a PDF (PRD F9, task 3.2) -->
     <!-- For TalkBack: the ⋮ button on a PDF's row. %1$s = the PDF's name. -->
@@ -270,4 +270,24 @@
     <string name="library_stop_selecting">Stop selecting</string>
     <!-- Title of Android's share menu for several PDFs -->
     <string name="share_pdfs_title">Share PDFs</string>
+
+    <!-- PDF viewer (PRD F10) -->
+    <!-- Shown while the PDF opens -->
+    <string name="viewer_opening">Opening your PDF…</string>
+    <!-- Title of the question for a locked PDF's password -->
+    <string name="viewer_locked_title">This PDF is locked</string>
+    <string name="viewer_locked_message">Type its password to open it.</string>
+    <!-- The password box (also used later by Lock and Unlock) -->
+    <string name="password">Password</string>
+    <!-- Button in the password box that shows or hides the typed password -->
+    <string name="password_show">Show</string>
+    <string name="password_hide">Hide</string>
+    <!-- The page number button at the bottom opens this; also its title -->
+    <string name="viewer_go_to_page">Go to page</string>
+    <!-- The box in "Go to page" -->
+    <string name="viewer_page_number">Page number</string>
+    <!-- Under the box. %1$d = how many pages the PDF has. -->
+    <string name="viewer_page_range">From 1 to %1$d</string>
+    <!-- Button that goes to the typed page -->
+    <string name="viewer_go">Go</string>
 </resources>

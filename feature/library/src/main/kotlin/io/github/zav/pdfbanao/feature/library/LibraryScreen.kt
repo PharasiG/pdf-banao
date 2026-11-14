@@ -35,7 +35,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.github.zav.pdfbanao.core.data.PDF_MIME_TYPE
-import io.github.zav.pdfbanao.core.data.openPdfInAnotherApp
 import io.github.zav.pdfbanao.core.data.sharePdfIntent
 import io.github.zav.pdfbanao.core.data.sharePdfsIntent
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
@@ -46,12 +45,15 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import java.time.Instant
 
 /**
- * The My PDFs screen with its ViewModel. Opening, sharing and "Save as" hand the PDF to other apps
- * or to Android's "save to" screen; the app's own viewer comes in task 3.3.
+ * The My PDFs screen with its ViewModel. Opening goes to the app's viewer; sharing and "Save as"
+ * hand the PDF to other apps or to Android's "save to" screen.
+ *
+ * @param onPdfOpen opens the PDF at this address, with this name, in the viewer.
  */
 @Composable
 fun LibraryRoute(
     onBack: () -> Unit,
+    onPdfOpen: (uri: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
@@ -76,10 +78,7 @@ fun LibraryRoute(
             when (event) {
                 LibraryEvent.BackClick -> goBack()
 
-                is LibraryEvent.OpenClick ->
-                    if (!context.openPdfInAnotherApp(event.document.uri)) {
-                        viewModel.onEvent(LibraryEvent.NoAppToOpen)
-                    }
+                is LibraryEvent.OpenClick -> onPdfOpen(event.document.uri, event.document.name)
 
                 is LibraryEvent.ShareClick ->
                     context.tryToStart(sharePdfIntent(event.document.uri, shareTitle))
@@ -220,8 +219,6 @@ private fun ShowNotes(
     val currentOnEvent by rememberUpdatedState(onEvent)
     val noteText = when (val note = state.note) {
         null -> null
-
-        LibraryNote.NoAppToOpen -> stringResource(R.string.library_no_app_to_open)
 
         LibraryNote.CopySaved -> stringResource(R.string.copy_saved)
 

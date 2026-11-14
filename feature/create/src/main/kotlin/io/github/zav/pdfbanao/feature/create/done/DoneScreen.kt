@@ -40,7 +40,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.github.zav.pdfbanao.core.data.PDF_MIME_TYPE
 import io.github.zav.pdfbanao.core.data.WhatsAppApp
-import io.github.zav.pdfbanao.core.data.openPdfIntent
 import io.github.zav.pdfbanao.core.data.printPdf
 import io.github.zav.pdfbanao.core.data.sharePdfIntent
 import io.github.zav.pdfbanao.core.data.sharePdfWithAppIntent
@@ -52,16 +51,18 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import java.time.Instant
 
 /**
- * Connects [DoneScreen] to its [DoneViewModel], and hands the PDF to other apps: WhatsApp,
- * Android's share menu, a PDF viewer, the "save to" screen and the print screen.
+ * Connects [DoneScreen] to its [DoneViewModel], and hands the PDF on: to the app's viewer, and to
+ * other apps (WhatsApp, Android's share menu, the "save to" screen and the print screen).
  *
  * @param documentId the saved PDF's id in My PDFs, from the navigation route.
  * @param onMakeAnother goes back to Home.
+ * @param onPdfOpen opens the PDF at this address, with this name, in the app's viewer.
  */
 @Composable
 fun DoneRoute(
     documentId: Long,
     onMakeAnother: () -> Unit,
+    onPdfOpen: (uri: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DoneViewModel =
         hiltViewModel<DoneViewModel, DoneViewModel.Factory> { factory ->
@@ -90,13 +91,10 @@ fun DoneRoute(
 
                 DoneEvent.SaveAsClick -> document?.let { saveTo.launch(it.name) }
 
-                is DoneEvent.WhatsAppClick, DoneEvent.ShareClick, DoneEvent.OpenClick,
-                DoneEvent.PrintClick,
-                -> document?.let {
-                    context.handOver(event, it, shareTitle) {
-                        viewModel.onEvent(DoneEvent.NoAppToOpen)
-                    }
-                }
+                DoneEvent.OpenClick -> document?.let { onPdfOpen(it.uri, it.name) }
+
+                is DoneEvent.WhatsAppClick, DoneEvent.ShareClick, DoneEvent.PrintClick ->
+                    document?.let { context.handOver(event, it, shareTitle) }
 
                 else -> viewModel.onEvent(event)
             }
@@ -110,7 +108,6 @@ private fun Context.handOver(
     event: DoneEvent,
     document: PdfDocumentInfo,
     shareTitle: String,
-    onNoAppToOpen: () -> Unit,
 ) {
     val share = sharePdfIntent(document.uri, shareTitle)
     when (event) {
@@ -122,8 +119,6 @@ private fun Context.handOver(
         }
 
         DoneEvent.ShareClick -> tryToStart(share)
-
-        DoneEvent.OpenClick -> if (!tryToStart(openPdfIntent(document.uri))) onNoAppToOpen()
 
         // The print screen opens on top of this Activity.
         DoneEvent.PrintClick -> printPdf(this, document.uri, document.name, document.pageCount)

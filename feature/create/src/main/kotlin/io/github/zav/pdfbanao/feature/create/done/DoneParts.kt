@@ -184,7 +184,6 @@ internal fun ShowDoneNotes(
 private val DoneNote.messageRes: Int
     get() = when (this) {
         DoneNote.CopySaved -> R.string.copy_saved
-        DoneNote.NoAppToOpen -> R.string.no_app_to_open
     }
 
 private suspend fun SnackbarHostState.showLongNote(text: String) {

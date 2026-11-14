@@ -68,16 +68,6 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun withoutAnAppToOpenPdfsItSaysSo() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.onEvent(HomeEvent.NoAppToOpen)
-        assertTrue(viewModel.state.value.showNoAppToOpen)
-        viewModel.onEvent(HomeEvent.NoAppToOpenShown)
-        assertFalse(viewModel.state.value.showNoAppToOpen)
-    }
-
-    @Test
     fun startsWithDefaultState() = runTest {
         val viewModel = viewModel()
 

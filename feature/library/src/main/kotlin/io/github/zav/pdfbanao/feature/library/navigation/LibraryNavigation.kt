@@ -15,9 +15,16 @@ fun NavController.navigateToLibrary() {
     navigate(LibraryDestination)
 }
 
-/** Adds the My PDFs screen to the app's navigation map. */
-fun NavGraphBuilder.libraryScreen(onBack: () -> Unit) {
+/**
+ * Adds the My PDFs screen to the app's navigation map.
+ *
+ * @param onPdfOpen opens a PDF (address, name) in the viewer.
+ */
+fun NavGraphBuilder.libraryScreen(
+    onBack: () -> Unit,
+    onPdfOpen: (uri: String, name: String) -> Unit,
+) {
     composable<LibraryDestination> {
-        LibraryRoute(onBack = onBack)
+        LibraryRoute(onBack = onBack, onPdfOpen = onPdfOpen)
     }
 }

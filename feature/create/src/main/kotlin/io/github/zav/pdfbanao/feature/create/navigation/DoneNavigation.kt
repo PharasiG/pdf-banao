@@ -33,12 +33,17 @@ fun NavController.navigateToDone(documentId: Long) {
  * Adds the Done screen to the app's navigation map.
  *
  * @param onMakeAnother goes back to Home.
+ * @param onPdfOpen opens a PDF (address, name) in the app's viewer.
  */
-fun NavGraphBuilder.doneScreen(onMakeAnother: () -> Unit) {
+fun NavGraphBuilder.doneScreen(
+    onMakeAnother: () -> Unit,
+    onPdfOpen: (uri: String, name: String) -> Unit,
+) {
     composable<DoneDestination> { backStackEntry ->
         DoneRoute(
             documentId = backStackEntry.toRoute<DoneDestination>().documentId,
             onMakeAnother = onMakeAnother,
+            onPdfOpen = onPdfOpen,
         )
     }
 }

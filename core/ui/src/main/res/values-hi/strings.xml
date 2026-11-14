@@ -150,8 +150,6 @@
     <string name="make_another">एक और PDF बनाएँ</string>
     <!-- TODO review -->
     <string name="copy_saved">आपकी PDF की एक कॉपी सेव हो गई।</string>
-    <!-- TODO review -->
-    <string name="no_app_to_open">इस फ़ोन में PDF खोलने वाला कोई ऐप नहीं है। शेयर करें दबाकर इसे ऐसे ऐप में भेजें जो इसे खोल सके।</string>
 
     <!-- PDF options -->
     <!-- TODO review -->
@@ -223,6 +221,12 @@
     <!-- %1$s = the size limit, %2$s = the smallest the PDF can be -->
     <!-- TODO review -->
     <string name="error_target_size_not_reached">%1$s तक छोटा नहीं हो सका। सबसे छोटा: %2$s। बड़ी सीमा चुनें, काला-सफ़ेद चुनें, या कम पेज लें।</string>
+    <!-- TODO review -->
+    <string name="error_pdf_locked">यह PDF पासवर्ड से लॉक है। खोलने के लिए इसका पासवर्ड लिखें।</string>
+    <!-- TODO review -->
+    <string name="error_wrong_password">यह पासवर्ड सही नहीं है। जाँचकर फिर से कोशिश करें।</string>
+    <!-- TODO review -->
+    <string name="error_not_a_pdf">यह फ़ाइल नहीं खुल सकती। हो सकता है यह खराब हो, या PDF न हो।</string>
     <!-- TODO review (from PRD §7) -->
     <string name="error_unknown">कुछ गड़बड़ हुई। फिर से कोशिश करें।</string>
 
@@ -313,8 +317,6 @@
     <string name="library_empty">अभी कोई PDF नहीं है। आपकी बनाई PDF यहाँ दिखेंगी।</string>
     <!-- TODO review -->
     <string name="library_no_results">किसी PDF के नाम में “%1$s” नहीं है।</string>
-    <!-- TODO review -->
-    <string name="library_no_app_to_open">इस फ़ोन पर PDF खोलने वाला कोई ऐप नहीं है।</string>
 
     <!-- My PDFs: what can be done with a PDF (PRD F9, task 3.2) -->
     <!-- TODO review -->
@@ -352,4 +354,26 @@
     <string name="library_stop_selecting">चुनना बंद करें</string>
     <!-- TODO review -->
     <string name="share_pdfs_title">PDF शेयर करें</string>
+
+    <!-- PDF viewer (PRD F10) -->
+    <!-- TODO review -->
+    <string name="viewer_opening">आपकी PDF खुल रही है…</string>
+    <!-- TODO review -->
+    <string name="viewer_locked_title">यह PDF लॉक है</string>
+    <!-- TODO review -->
+    <string name="viewer_locked_message">खोलने के लिए इसका पासवर्ड लिखें।</string>
+    <!-- TODO review -->
+    <string name="password">पासवर्ड</string>
+    <!-- TODO review -->
+    <string name="password_show">दिखाएँ</string>
+    <!-- TODO review -->
+    <string name="password_hide">छिपाएँ</string>
+    <!-- TODO review -->
+    <string name="viewer_go_to_page">पेज पर जाएँ</string>
+    <!-- TODO review -->
+    <string name="viewer_page_number">पेज नंबर</string>
+    <!-- TODO review -->
+    <string name="viewer_page_range">1 से %1$d तक</string>
+    <!-- TODO review -->
+    <string name="viewer_go">जाएँ</string>
 </resources>

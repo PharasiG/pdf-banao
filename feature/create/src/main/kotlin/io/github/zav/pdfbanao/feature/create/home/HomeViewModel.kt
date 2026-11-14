@@ -45,8 +45,6 @@ data class HomeUiState(
      * [HomeRoute] opens it, then sends [HomeEvent.MyPdfsOpened].
      */
     val openMyPdfs: Boolean = false,
-    /** True after tapping a PDF when no app can open it, until [HomeEvent.NoAppToOpenShown]. */
-    val showNoAppToOpen: Boolean = false,
 )
 
 /** How many PDFs "Recent PDFs" shows. */
@@ -105,16 +103,13 @@ sealed interface HomeEvent {
     /** Home is on screen again: PDFs deleted outside the app leave Recent PDFs. */
     data object Resumed : HomeEvent
 
-    /** The user tapped a PDF in Recent PDFs. [HomeRoute] opens it; the ViewModel isn't told. */
+    /**
+     * The user tapped a PDF in Recent PDFs. [HomeRoute] opens it in the viewer; the ViewModel isn't
+     * told.
+     */
     data class RecentPdfClick(
         val document: PdfDocumentInfo,
     ) : HomeEvent
-
-    /** No app on the phone could open the PDF. */
-    data object NoAppToOpen : HomeEvent
-
-    /** The "no app can open PDFs" note has gone away. */
-    data object NoAppToOpenShown : HomeEvent
 }
 
 @HiltViewModel
@@ -157,10 +152,6 @@ class HomeViewModel @Inject constructor(
             HomeEvent.MyPdfsOpened -> _state.update { it.copy(openMyPdfs = false) }
 
             HomeEvent.Resumed -> viewModelScope.launch { documents.refresh() }
-
-            HomeEvent.NoAppToOpen -> _state.update { it.copy(showNoAppToOpen = true) }
-
-            HomeEvent.NoAppToOpenShown -> _state.update { it.copy(showNoAppToOpen = false) }
 
             // Handled by HomeRoute.
             is HomeEvent.RecentPdfClick -> Unit

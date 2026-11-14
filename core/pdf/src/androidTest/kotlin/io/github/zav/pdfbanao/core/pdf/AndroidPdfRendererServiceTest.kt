@@ -5,6 +5,10 @@ import android.graphics.Color
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
+import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import io.github.zav.pdfbanao.core.image.ImageProcessor
 import io.github.zav.pdfbanao.core.model.Margin
 import io.github.zav.pdfbanao.core.model.PageSource
@@ -15,6 +19,7 @@ import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -83,6 +88,82 @@ class AndroidPdfRendererServiceTest {
         }
     }
 
+    // Opening for the viewer (PRD F10)
+
+    private val locked = File(testFolder, "locked.pdf")
+    private val lockedUri: String get() = Uri.fromFile(locked).toString()
+
+    /** The two-page PDF, locked with AES-256 and the password "test123" (as PRD F15 locks). */
+    private fun makeLockedPdf() {
+        PDDocument.load(pdf).use { document ->
+            val policy = StandardProtectionPolicy("owner-$PASSWORD", PASSWORD, AccessPermission())
+            policy.encryptionKeyLength = 256
+            document.protect(policy)
+            document.save(locked)
+        }
+    }
+
+    /** The app's unlocked copies, in its work folders. */
+    private fun unlockedCopies(): List<File> =
+        File(context.cacheDir, "work").listFiles().orEmpty().filter { it.name.startsWith("view-") }
+
+    @Test
+    fun anOpenPdfKnowsItsPagesAndDrawsThem() = runBlocking {
+        val opened = renderer.open(pdfUri)
+
+        assertEquals(2, opened.pageCount)
+        // A4: 842 ÷ 595.
+        opened.pageShapes.forEach { assertEquals(1.414f, it, 0.01f) }
+        assertNear(Color.BLUE, opened.render(1, widthPx = 100).let { it.getPixel(50, 70) })
+        opened.close()
+    }
+
+    @Test
+    fun aLockedPdfAsksForItsPassword() {
+        makeLockedPdf()
+
+        val error = assertThrows(PdfPasswordException::class.java) {
+            runBlocking { renderer.open(lockedUri) }
+        }
+
+        assertFalse(error.wasWrong)
+    }
+
+    @Test
+    fun aWrongPasswordIsSaidSoAndLeavesNoCopy() {
+        makeLockedPdf()
+        PDFBoxResourceLoader.init(context)
+
+        val error = assertThrows(PdfPasswordException::class.java) {
+            runBlocking { renderer.open(lockedUri, password = "wrong") }
+        }
+
+        assertTrue(error.wasWrong)
+        assertEquals(emptyList<File>(), unlockedCopies())
+    }
+
+    @Test
+    fun theRightPasswordOpensItAndClosingDeletesTheUnlockedCopy() = runBlocking {
+        makeLockedPdf()
+
+        val opened = renderer.open(lockedUri, password = PASSWORD)
+
+        assertEquals(2, opened.pageCount)
+        assertNear(Color.RED, opened.render(0, widthPx = 100).let { it.getPixel(50, 70) })
+        assertEquals(1, unlockedCopies().size)
+        opened.close()
+        assertEquals(emptyList<File>(), unlockedCopies())
+    }
+
+    @Test
+    fun aFileThatIsNotAPdfIsSaidSo() {
+        val text = File(testFolder, "notes.pdf").apply { writeText("Not a PDF at all") }
+
+        assertThrows(UnreadablePdfException::class.java) {
+            runBlocking { renderer.open(Uri.fromFile(text).toString()) }
+        }
+    }
+
     /** JPEG changes colours a little, so allow a small difference. */
     private fun assertNear(
         expected: Int,
@@ -97,5 +178,9 @@ class AndroidPdfRendererServiceTest {
             "Expected about #${Integer.toHexString(expected)}, was #${Integer.toHexString(actual)}",
             difference < 40,
         )
+    }
+
+    private companion object {
+        const val PASSWORD = "test123"
     }
 }

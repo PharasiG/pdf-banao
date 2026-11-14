@@ -17,6 +17,8 @@ import io.github.zav.pdfbanao.feature.library.navigation.libraryScreen
 import io.github.zav.pdfbanao.feature.library.navigation.navigateToLibrary
 import io.github.zav.pdfbanao.feature.settings.navigation.navigateToSettings
 import io.github.zav.pdfbanao.feature.settings.navigation.settingsScreen
+import io.github.zav.pdfbanao.feature.viewer.navigation.navigateToViewer
+import io.github.zav.pdfbanao.feature.viewer.navigation.viewerScreen
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -41,6 +43,7 @@ fun PdfBanaoNavHost(
             onIdCardOpen = navController::navigateToIdCard,
             onSettingsOpen = navController::navigateToSettings,
             onMyPdfsOpen = navController::navigateToLibrary,
+            onPdfOpen = navController::navigateToViewer,
         )
         arrangePagesScreen(
             onBack = navController::popBackStack,
@@ -51,10 +54,15 @@ fun PdfBanaoNavHost(
             onPdfSave = navController::navigateToDone,
         )
         settingsScreen(onBack = navController::popBackStack)
-        libraryScreen(onBack = navController::popBackStack)
-        doneScreen(onMakeAnother = {
-            navController.popBackStack<HomeDestination>(inclusive = false)
-        })
+        libraryScreen(
+            onBack = navController::popBackStack,
+            onPdfOpen = navController::navigateToViewer,
+        )
+        viewerScreen(onBack = navController::popBackStack)
+        doneScreen(
+            onMakeAnother = { navController.popBackStack<HomeDestination>(inclusive = false) },
+            onPdfOpen = navController::navigateToViewer,
+        )
     }
     LaunchedEffect(sharedPhotos) {
         sharedPhotos.collect(navController::navigateToArrangePages)

@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.zav.pdfbanao.core.data.openPdfInAnotherApp
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.BigActionCard
@@ -74,11 +73,11 @@ fun HomeRoute(
     onIdCardOpen: () -> Unit,
     onSettingsOpen: () -> Unit,
     onMyPdfsOpen: () -> Unit,
+    onPdfOpen: (uri: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
     // Each time Home shows again, PDFs deleted outside the app leave Recent PDFs.
     LifecycleResumeEffect(Unit) {
@@ -132,11 +131,8 @@ fun HomeRoute(
     HomeScreen(
         state = state,
         onEvent = { event ->
-            // Until the app's own viewer comes (task 3.3), another app shows the PDF.
             if (event is HomeEvent.RecentPdfClick) {
-                if (!context.openPdfInAnotherApp(event.document.uri)) {
-                    viewModel.onEvent(HomeEvent.NoAppToOpen)
-                }
+                onPdfOpen(event.document.uri, event.document.name)
             } else {
                 viewModel.onEvent(event)
             }
@@ -164,17 +160,6 @@ fun HomeScreen(
             onPickFromGallery = { onEvent(HomeEvent.PickFromGalleryClick) },
             onDismiss = { onEvent(HomeEvent.ScannerUnavailableDismiss) },
         )
-    }
-    val noAppText = stringResource(R.string.library_no_app_to_open)
-    LaunchedEffect(state.showNoAppToOpen) {
-        if (state.showNoAppToOpen) {
-            snackbarHostState.showSnackbar(
-                message = noAppText,
-                withDismissAction = true,
-                duration = SnackbarDuration.Long,
-            )
-            currentOnEvent(HomeEvent.NoAppToOpenShown)
-        }
     }
     LaunchedEffect(state.showComingSoon) {
         if (state.showComingSoon) {

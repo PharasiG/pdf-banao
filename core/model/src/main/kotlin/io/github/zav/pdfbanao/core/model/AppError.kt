@@ -28,6 +28,15 @@ sealed interface AppError {
         val smallestBytes: Long,
     ) : AppError
 
+    /** The PDF is locked with a password, and none was given (PRD F10: ask for it). */
+    data object PdfLocked : AppError
+
+    /** The password typed for a locked PDF is not its password. */
+    data object WrongPassword : AppError
+
+    /** The file is not a PDF this phone can read, or it is damaged. */
+    data object NotAPdf : AppError
+
     /** Anything else. */
     data object Unknown : AppError
 }

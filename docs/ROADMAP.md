@@ -70,7 +70,7 @@ possible, so a 55–60-year-old who isn't tech-savvy can use it conveniently.*
 ### Milestone 3 — My PDFs and viewer
 - [x] **3.1 My PDFs list.** Thumbnails, name, size, pages, date. Search and sort. Remove entries whose files are gone. "Recent PDFs" on Home.
 - [x] **3.2 File actions.** Rename, delete (confirm), share, save as, details. Multi-select: share, delete.
-- [ ] **3.3 Viewer.** `PdfRenderer` viewer: scroll, pinch zoom, page indicator, jump to page. Password prompt for locked PDFs.
+- [x] **3.3 Viewer.** `PdfRenderer` viewer: scroll, pinch zoom, page indicator, jump to page. Password prompt for locked PDFs.
 - [ ] **3.4 Open from outside.** "Open with PDF Banao" (`ACTION_VIEW application/pdf`), share-in for PDFs with quick tools menu, "Open a PDF" button in My PDFs (SAF + persistable permission).
 
 ### Milestone 4 — Tools
