@@ -16,15 +16,15 @@ same way shared photos open on Arrange pages (decision 013). Back goes to that s
   is copied.
 - A PDF opened **from another app** is added only if that app lets PDF Banao keep opening it. Most apps (WhatsApp, the
   Files app) give permission only while the PDF is open, so such a PDF is shown but not kept: it would vanish from the
-  list the next time the app checks the files. Open question #6 in `docs/QUESTIONS.md` asks the owner whether to keep a
-  copy instead.
+  list the next time the app checks the files. The owner chose not to keep a copy instead
+  (question #6 in `docs/QUESTIONS.md`, answered 15 Nov 2026).
 - The same PDF isn't added twice: the same address, or the same name and size (a PDF the app made, picked through the
   Files app, has another address but is the same file).
 - A **locked** PDF is added with "Locked · 90 kB" instead of its pages: they can't be counted without the password, and
   the password is never kept (ARCHITECTURE §8).
 
 ## What can be done with them (kept simple)
-- **Delete only takes them off the list** ("Remove from list"; the safe choice until the owner answers question #5).
+- **Delete only takes them off the list** ("Remove from list"; confirmed by the owner, question #5).
   The app never deletes a file it didn't make. The question says so: "Remove
   from My PDFs? “Statement.pdf” stays on your phone. It is only taken off this list." The button isn't red. When the
   chosen PDFs are a mix, the delete question says what happens to each.
