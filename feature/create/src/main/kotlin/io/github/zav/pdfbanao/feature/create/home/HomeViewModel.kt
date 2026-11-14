@@ -1,18 +1,21 @@
 package io.github.zav.pdfbanao.feature.create.home
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.zav.pdfbanao.core.data.DocumentRepository
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-/**
- * Everything the Home screen shows.
- * Task 3.1 adds the list of recent PDFs.
- */
+/** Everything the Home screen shows. */
 data class HomeUiState(
+    /** The newest PDFs in My PDFs, at most [RECENT_PDF_COUNT] (PRD §5: "Recent PDFs"). */
+    val recentPdfs: List<PdfDocumentInfo> = emptyList(),
     /** True while the "Coming soon" note is on screen. */
     val showComingSoon: Boolean = false,
     /**
@@ -37,7 +40,17 @@ data class HomeUiState(
      * [HomeRoute] opens it, then sends [HomeEvent.SettingsOpened].
      */
     val openSettings: Boolean = false,
+    /**
+     * True when the My PDFs screen should open.
+     * [HomeRoute] opens it, then sends [HomeEvent.MyPdfsOpened].
+     */
+    val openMyPdfs: Boolean = false,
+    /** True after tapping a PDF when no app can open it, until [HomeEvent.NoAppToOpenShown]. */
+    val showNoAppToOpen: Boolean = false,
 )
+
+/** How many PDFs "Recent PDFs" shows. */
+const val RECENT_PDF_COUNT = 3
 
 /** Every button on the Home screen. */
 enum class HomeButton {
@@ -85,12 +98,39 @@ sealed interface HomeEvent {
 
     /** The Settings screen was opened. */
     data object SettingsOpened : HomeEvent
+
+    /** The My PDFs screen was opened. */
+    data object MyPdfsOpened : HomeEvent
+
+    /** Home is on screen again: PDFs deleted outside the app leave Recent PDFs. */
+    data object Resumed : HomeEvent
+
+    /** The user tapped a PDF in Recent PDFs. [HomeRoute] opens it; the ViewModel isn't told. */
+    data class RecentPdfClick(
+        val document: PdfDocumentInfo,
+    ) : HomeEvent
+
+    /** No app on the phone could open the PDF. */
+    data object NoAppToOpen : HomeEvent
+
+    /** The "no app can open PDFs" note has gone away. */
+    data object NoAppToOpenShown : HomeEvent
 }
 
 @HiltViewModel
-class HomeViewModel @Inject constructor() : ViewModel() {
+class HomeViewModel @Inject constructor(
+    private val documents: DocumentRepository,
+) : ViewModel() {
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            documents.observeAll().collect { all ->
+                _state.update { it.copy(recentPdfs = all.take(RECENT_PDF_COUNT)) }
+            }
+        }
+    }
 
     fun onEvent(event: HomeEvent) {
         when (event) {
@@ -113,6 +153,17 @@ class HomeViewModel @Inject constructor() : ViewModel() {
             HomeEvent.IdCardOpened -> _state.update { it.copy(openIdCard = false) }
 
             HomeEvent.SettingsOpened -> _state.update { it.copy(openSettings = false) }
+
+            HomeEvent.MyPdfsOpened -> _state.update { it.copy(openMyPdfs = false) }
+
+            HomeEvent.Resumed -> viewModelScope.launch { documents.refresh() }
+
+            HomeEvent.NoAppToOpen -> _state.update { it.copy(showNoAppToOpen = true) }
+
+            HomeEvent.NoAppToOpenShown -> _state.update { it.copy(showNoAppToOpen = false) }
+
+            // Handled by HomeRoute.
+            is HomeEvent.RecentPdfClick -> Unit
         }
     }
 
@@ -125,6 +176,8 @@ class HomeViewModel @Inject constructor() : ViewModel() {
             HomeButton.IdCard -> _state.update { it.copy(openIdCard = true) }
 
             HomeButton.Settings -> _state.update { it.copy(openSettings = true) }
+
+            HomeButton.MyPdfs -> _state.update { it.copy(openMyPdfs = true) }
 
             // These screens aren't built yet, so their buttons say "Coming soon".
             // As each screen is built (see docs/ROADMAP.md), its button opens that screen instead.

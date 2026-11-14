@@ -1,21 +1,92 @@
 package io.github.zav.pdfbanao.feature.create.home
 
+import io.github.zav.pdfbanao.feature.create.FakeDocumentRepository
+import io.github.zav.pdfbanao.feature.create.FakeDocumentRepository.Companion.pdf
+import io.github.zav.pdfbanao.feature.create.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val documents = FakeDocumentRepository()
+
+    private fun TestScope.viewModel(): HomeViewModel = HomeViewModel(documents).also {
+        runCurrent()
+    }
+
     @Test
-    fun startsWithDefaultState() {
-        val viewModel = HomeViewModel()
+    fun recentPdfsAreTheThreeNewest() = runTest {
+        documents.documents.value = listOf(pdf(5), pdf(4), pdf(3), pdf(2), pdf(1))
+
+        val viewModel = viewModel()
+
+        assertEquals(listOf(pdf(5), pdf(4), pdf(3)), viewModel.state.value.recentPdfs)
+    }
+
+    @Test
+    fun recentPdfsFollowTheList() = runTest {
+        val viewModel = viewModel()
+
+        documents.documents.value = listOf(pdf(1))
+        runCurrent()
+
+        assertEquals(listOf(pdf(1)), viewModel.state.value.recentPdfs)
+    }
+
+    @Test
+    fun eachTimeHomeShowsTheListIsCheckedAgainstThePhone() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.Resumed)
+        runCurrent()
+        viewModel.onEvent(HomeEvent.Resumed)
+        runCurrent()
+
+        assertEquals(2, documents.refreshCount)
+    }
+
+    @Test
+    fun myPdfsOpensItsScreenOnce() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MyPdfs))
+        assertTrue(viewModel.state.value.openMyPdfs)
+        assertFalse(viewModel.state.value.showComingSoon)
+
+        viewModel.onEvent(HomeEvent.MyPdfsOpened)
+        assertFalse(viewModel.state.value.openMyPdfs)
+    }
+
+    @Test
+    fun withoutAnAppToOpenPdfsItSaysSo() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.NoAppToOpen)
+        assertTrue(viewModel.state.value.showNoAppToOpen)
+        viewModel.onEvent(HomeEvent.NoAppToOpenShown)
+        assertFalse(viewModel.state.value.showNoAppToOpen)
+    }
+
+    @Test
+    fun startsWithDefaultState() = runTest {
+        val viewModel = viewModel()
 
         assertEquals(HomeUiState(), viewModel.state.value)
     }
 
     @Test
-    fun photosToPdfOpensThePhotoPickerInsteadOfComingSoon() {
-        val viewModel = HomeViewModel()
+    fun photosToPdfOpensThePhotoPickerInsteadOfComingSoon() = runTest {
+        val viewModel = viewModel()
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PhotosToPdf))
 
@@ -24,8 +95,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun photoPickerIsOpenedOnlyOnce() {
-        val viewModel = HomeViewModel()
+    fun photoPickerIsOpenedOnlyOnce() = runTest {
+        val viewModel = viewModel()
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PhotosToPdf))
 
         viewModel.onEvent(HomeEvent.PhotoPickerOpened)
@@ -34,8 +105,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun tappingPhotosToPdfAgainOpensThePickerAgain() {
-        val viewModel = HomeViewModel()
+    fun tappingPhotosToPdfAgainOpensThePickerAgain() = runTest {
+        val viewModel = viewModel()
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PhotosToPdf))
         viewModel.onEvent(HomeEvent.PhotoPickerOpened)
 
@@ -45,8 +116,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun idCardOpensItsScreenOnce() {
-        val viewModel = HomeViewModel()
+    fun idCardOpensItsScreenOnce() = runTest {
+        val viewModel = viewModel()
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.IdCard))
         assertTrue(viewModel.state.value.openIdCard)
@@ -57,8 +128,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun settingsOpensItsScreenOnce() {
-        val viewModel = HomeViewModel()
+    fun settingsOpensItsScreenOnce() = runTest {
+        val viewModel = viewModel()
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Settings))
         assertTrue(viewModel.state.value.openSettings)
@@ -69,15 +140,16 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun everyOtherButtonShowsComingSoon() {
+    fun everyOtherButtonShowsComingSoon() = runTest {
         val built = setOf(
             HomeButton.PhotosToPdf,
             HomeButton.Scan,
             HomeButton.IdCard,
             HomeButton.Settings,
+            HomeButton.MyPdfs,
         )
         HomeButton.entries.filter { it !in built }.forEach { button ->
-            val viewModel = HomeViewModel()
+            val viewModel = viewModel()
 
             viewModel.onEvent(HomeEvent.ButtonClick(button))
 
@@ -87,8 +159,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun comingSoonGoesAwayAfterItWasShown() {
-        val viewModel = HomeViewModel()
+    fun comingSoonGoesAwayAfterItWasShown() = runTest {
+        val viewModel = viewModel()
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MyPdfs))
 
         viewModel.onEvent(HomeEvent.ComingSoonShown)
@@ -99,8 +171,8 @@ class HomeViewModelTest {
     // Scan with camera (PRD F2)
 
     @Test
-    fun scanOpensTheScannerOnce() {
-        val viewModel = HomeViewModel()
+    fun scanOpensTheScannerOnce() = runTest {
+        val viewModel = viewModel()
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Scan))
 
@@ -113,8 +185,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun withoutTheScannerTheGalleryIsOffered() {
-        val viewModel = HomeViewModel()
+    fun withoutTheScannerTheGalleryIsOffered() = runTest {
+        val viewModel = viewModel()
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Scan))
         viewModel.onEvent(HomeEvent.ScannerOpened)
 
@@ -129,8 +201,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun theScannerDialogCanBeClosed() {
-        val viewModel = HomeViewModel()
+    fun theScannerDialogCanBeClosed() = runTest {
+        val viewModel = viewModel()
         viewModel.onEvent(HomeEvent.ScannerUnavailable)
 
         viewModel.onEvent(HomeEvent.ScannerUnavailableDismiss)
@@ -140,8 +212,8 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun tappingAgainAfterTheNoteShowsItAgain() {
-        val viewModel = HomeViewModel()
+    fun tappingAgainAfterTheNoteShowsItAgain() = runTest {
+        val viewModel = viewModel()
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Join))
         viewModel.onEvent(HomeEvent.ComingSoonShown)
 

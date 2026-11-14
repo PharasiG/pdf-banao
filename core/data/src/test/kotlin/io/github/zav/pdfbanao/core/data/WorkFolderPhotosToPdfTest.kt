@@ -370,6 +370,8 @@ class WorkFolderPhotosToPdfTest {
 
         override fun observeAll(): Flow<List<PdfDocumentInfo>> = emptyFlow()
 
+        override suspend fun refresh() = Unit
+
         override suspend fun get(id: Long): PdfDocumentInfo? = null
 
         override suspend fun addCreated(

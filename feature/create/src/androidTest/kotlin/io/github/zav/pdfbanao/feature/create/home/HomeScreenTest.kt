@@ -10,8 +10,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -116,5 +118,33 @@ class HomeScreenTest {
             listOf(HomeEvent.PickFromGalleryClick, HomeEvent.ScannerUnavailableDismiss),
             events,
         )
+    }
+
+    @Test
+    fun recentPdfsShowEachPdfAndATapOpensIt() {
+        val pdf = PdfDocumentInfo(
+            id = 7,
+            uri = "content://test/7",
+            name = "Bills.pdf",
+            sizeBytes = 245_000,
+            pageCount = 3,
+            createdAt = Instant.parse("2026-11-12T10:30:00Z"),
+            isLocked = false,
+        )
+        showHome(HomeUiState(recentPdfs = listOf(pdf)))
+
+        composeTestRule.onNodeWithText(text(R.string.home_no_pdfs_yet)).assertDoesNotExist()
+        composeTestRule.onNodeWithText("Bills.pdf").performScrollTo().performClick()
+
+        assertEquals(listOf(HomeEvent.RecentPdfClick(pdf)), events)
+    }
+
+    @Test
+    fun withoutPdfsRecentPdfsSaysHowToMakeOne() {
+        showHome()
+
+        composeTestRule.onNodeWithText(
+            text(R.string.home_no_pdfs_yet),
+        ).performScrollTo().assertIsDisplayed()
     }
 }

@@ -14,4 +14,7 @@ internal interface PdfModule {
 
     @Binds
     fun pdfSizeEstimator(estimator: SamplePagesEstimator): PdfSizeEstimator
+
+    @Binds
+    fun pdfRenderer(renderer: AndroidPdfRendererService): PdfRendererService
 }

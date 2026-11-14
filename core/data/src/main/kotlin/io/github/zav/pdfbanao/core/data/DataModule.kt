@@ -55,6 +55,9 @@ internal interface DataBindings {
 
     @Binds
     fun settingsRepository(repository: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    fun pdfFiles(files: ContentResolverPdfFiles): PdfFiles
 }
 
 /** Makes the app's one [JobRunner]. */

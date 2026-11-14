@@ -11,4 +11,7 @@ dependencies {
     api(libs.androidx.compose.material3)
     // For AppError, whose messages live here with all the other text.
     api(project(":core:model"))
+
+    // PdfDocumentRow shows the PDF's first page (PdfThumbnail) through the app's image loader.
+    implementation(libs.coil.compose)
 }

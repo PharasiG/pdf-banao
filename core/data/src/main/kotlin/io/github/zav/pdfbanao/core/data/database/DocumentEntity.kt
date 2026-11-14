@@ -26,7 +26,7 @@ internal data class DocumentEntity(
     val pageCount: Int,
     /** When the app made or first opened it, in milliseconds since 1970 (UTC). */
     val createdAt: Long,
-    /** When the user last opened it in the app, or null if never. Used from task 3.1. */
+    /** When the user last opened it in the app, or null if never. Not used yet. */
     val lastOpenedAt: Long? = null,
     /** [DocumentSource.name]: made by the app, or opened from elsewhere. */
     val source: String,

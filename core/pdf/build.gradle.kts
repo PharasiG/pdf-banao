@@ -11,6 +11,8 @@ dependencies {
     // PdfCreator's functions take and give :core:model types.
     api(project(":core:model"))
     implementation(project(":core:image"))
+    // toUri, for PdfRendererService's addresses.
+    implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
 
     // Makes our PDFs (docs/decisions/001-pdf-engine.md). Task 6.1 adds its R8 rules.

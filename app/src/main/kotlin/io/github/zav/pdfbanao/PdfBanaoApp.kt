@@ -1,15 +1,24 @@
 package io.github.zav.pdfbanao
 
 import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import io.github.zav.pdfbanao.core.data.FileStore
 import io.github.zav.pdfbanao.core.data.JobRunner
+import io.github.zav.pdfbanao.core.pdf.PdfRendererService
 import javax.inject.Inject
 
 @HiltAndroidApp
-class PdfBanaoApp : Application() {
+class PdfBanaoApp :
+    Application(),
+    SingletonImageLoader.Factory {
     @Inject
     lateinit var jobRunner: JobRunner
+
+    @Inject
+    lateinit var pdfRenderer: PdfRendererService
 
     @Inject
     lateinit var fileStore: FileStore
@@ -24,4 +33,13 @@ class PdfBanaoApp : Application() {
             fileStore.deleteOldScans()
         }
     }
+
+    /** The image loader every screen uses: photos as usual, and PDFs' first pages (My PDFs). */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components {
+                add(PdfThumbnailKeyer())
+                add(PdfThumbnailFetcher.Factory(pdfRenderer))
+            }
+            .build()
 }

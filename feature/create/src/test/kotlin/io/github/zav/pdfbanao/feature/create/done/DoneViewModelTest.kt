@@ -173,6 +173,8 @@ class DoneViewModelTest {
     private class FakeDocumentRepository : DocumentRepository {
         override fun observeAll(): Flow<List<PdfDocumentInfo>> = emptyFlow()
 
+        override suspend fun refresh() = Unit
+
         override suspend fun get(id: Long): PdfDocumentInfo? = SAVED.takeIf { it.id == id }
 
         override suspend fun addCreated(

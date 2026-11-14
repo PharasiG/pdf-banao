@@ -26,8 +26,13 @@ class RoomDocumentRepositoryTest {
     ).setDriver(AndroidSQLiteDriver()).build()
 
     private var now = Instant.parse("2026-10-16T09:00:00Z")
+    private val files = FakePdfFiles()
     private val repository
-        get() = RoomDocumentRepository(database.documentDao(), Clock.fixed(now, ZoneOffset.UTC))
+        get() = RoomDocumentRepository(
+            database.documentDao(),
+            files,
+            Clock.fixed(now, ZoneOffset.UTC),
+        )
 
     private fun saved(
         fileName: String,
@@ -95,5 +100,54 @@ class RoomDocumentRepositoryTest {
         val all = repository.observeAll().first()
 
         assertEquals(listOf(again), all)
+    }
+
+    // Making the list match the phone (PRD F9)
+
+    @Test
+    fun aFileDeletedOutsideTheAppLeavesTheListQuietly() = runTest {
+        val kept = repository.addCreated(saved("Kept.pdf", uri = "content://pdf/1"), pageCount = 1)
+        repository.addCreated(saved("Deleted.pdf", uri = "content://pdf/2"), pageCount = 1)
+        files.states["content://pdf/1"] = PdfFileState("Kept.pdf", 2_400_000)
+
+        repository.refresh()
+
+        assertEquals(listOf(kept), repository.observeAll().first())
+    }
+
+    @Test
+    fun aNameAndSizeChangedOutsideTheAppAreTakenOver() = runTest {
+        val added = repository.addCreated(
+            saved("Bills.pdf", uri = "content://pdf/1"),
+            pageCount = 4,
+        )
+        files.states["content://pdf/1"] = PdfFileState("Electricity bills.pdf", 1_900_000)
+
+        repository.refresh()
+
+        assertEquals(
+            added.copy(name = "Electricity bills.pdf", sizeBytes = 1_900_000),
+            repository.get(added.id),
+        )
+    }
+
+    @Test
+    fun anUnchangedFileStaysAsItIs() = runTest {
+        val added = repository.addCreated(
+            saved("Bills.pdf", uri = "content://pdf/1"),
+            pageCount = 4,
+        )
+        files.states["content://pdf/1"] = PdfFileState("Bills.pdf", 2_400_000)
+
+        repository.refresh()
+
+        assertEquals(added, repository.get(added.id))
+    }
+
+    /** Files that are there only if the test says so. */
+    private class FakePdfFiles : PdfFiles {
+        val states = mutableMapOf<String, PdfFileState>()
+
+        override suspend fun stateOf(uri: String): PdfFileState? = states[uri]
     }
 }

@@ -22,4 +22,18 @@ internal interface DocumentDao {
     /** Every row, newest first. A new list comes each time the table changes. */
     @Query("SELECT * FROM documents ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<DocumentEntity>>
+
+    /** Every row, once. */
+    @Query("SELECT * FROM documents")
+    suspend fun getAll(): List<DocumentEntity>
+
+    @Query("UPDATE documents SET displayName = :name, sizeBytes = :sizeBytes WHERE id = :id")
+    suspend fun updateNameAndSize(
+        id: Long,
+        name: String,
+        sizeBytes: Long,
+    )
+
+    @Query("DELETE FROM documents WHERE id = :id")
+    suspend fun delete(id: Long)
 }

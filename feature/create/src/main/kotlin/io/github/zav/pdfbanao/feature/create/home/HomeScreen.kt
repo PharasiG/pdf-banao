@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -36,6 +38,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -43,9 +46,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.zav.pdfbanao.core.data.openPdfInAnotherApp
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.BigActionCard
+import io.github.zav.pdfbanao.core.ui.component.PdfDocumentRow
 import io.github.zav.pdfbanao.core.ui.component.ToolTile
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
@@ -66,10 +73,18 @@ fun HomeRoute(
     onPhotosPick: (photoUris: List<String>) -> Unit,
     onIdCardOpen: () -> Unit,
     onSettingsOpen: () -> Unit,
+    onMyPdfsOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // Each time Home shows again, PDFs deleted outside the app leave Recent PDFs.
+    LifecycleResumeEffect(Unit) {
+        viewModel.onEvent(HomeEvent.Resumed)
+        onPauseOrDispose {}
+    }
 
     val openPhotoPicker = rememberPhotoPicker(maxItems = MAX_PHOTOS, onPhotosPick = onPhotosPick)
     LaunchedEffect(state.openPhotoPicker) {
@@ -106,9 +121,26 @@ fun HomeRoute(
         }
     }
 
+    val currentOnMyPdfsOpen by rememberUpdatedState(onMyPdfsOpen)
+    LaunchedEffect(state.openMyPdfs) {
+        if (state.openMyPdfs) {
+            currentOnMyPdfsOpen()
+            viewModel.onEvent(HomeEvent.MyPdfsOpened)
+        }
+    }
+
     HomeScreen(
         state = state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            // Until the app's own viewer comes (task 3.3), another app shows the PDF.
+            if (event is HomeEvent.RecentPdfClick) {
+                if (!context.openPdfInAnotherApp(event.document.uri)) {
+                    viewModel.onEvent(HomeEvent.NoAppToOpen)
+                }
+            } else {
+                viewModel.onEvent(event)
+            }
+        },
         modifier = modifier,
     )
 }
@@ -133,6 +165,17 @@ fun HomeScreen(
             onDismiss = { onEvent(HomeEvent.ScannerUnavailableDismiss) },
         )
     }
+    val noAppText = stringResource(R.string.library_no_app_to_open)
+    LaunchedEffect(state.showNoAppToOpen) {
+        if (state.showNoAppToOpen) {
+            snackbarHostState.showSnackbar(
+                message = noAppText,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            currentOnEvent(HomeEvent.NoAppToOpenShown)
+        }
+    }
     LaunchedEffect(state.showComingSoon) {
         if (state.showComingSoon) {
             snackbarHostState.showSnackbar(comingSoonText)
@@ -153,7 +196,9 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         HomeContent(
+            recentPdfs = state.recentPdfs,
             onButtonClick = onButtonClick,
+            onRecentPdfClick = { onEvent(HomeEvent.RecentPdfClick(it)) },
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -195,7 +240,9 @@ private fun HomeTopBar(
 /** Everything below the top bar. */
 @Composable
 private fun HomeContent(
+    recentPdfs: List<PdfDocumentInfo>,
     onButtonClick: (HomeButton) -> Unit,
+    onRecentPdfClick: (PdfDocumentInfo) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -214,7 +261,11 @@ private fun HomeContent(
                 text = stringResource(R.string.home_recent_pdfs),
                 modifier = Modifier.padding(top = 12.dp),
             )
-            NoRecentPdfs()
+            if (recentPdfs.isEmpty()) {
+                NoRecentPdfs()
+            } else {
+                RecentPdfs(documents = recentPdfs, onClick = onRecentPdfClick)
+            }
             SectionTitle(
                 text = stringResource(R.string.home_tools),
                 modifier = Modifier.padding(top = 12.dp),
@@ -272,7 +323,28 @@ private fun SectionTitle(
     )
 }
 
-/** The "Recent PDFs" spot while there are none. Task 3.1 shows the real list here. */
+/** The newest PDFs, one row each, in a card like the "no PDFs yet" one. */
+@Composable
+private fun RecentPdfs(
+    documents: List<PdfDocumentInfo>,
+    onClick: (PdfDocumentInfo) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column {
+            documents.forEachIndexed { index, document ->
+                if (index > 0) HorizontalDivider()
+                PdfDocumentRow(document = document, onClick = { onClick(document) })
+            }
+        }
+    }
+}
+
+/** The "Recent PDFs" spot while there are none. */
 @Composable
 private fun NoRecentPdfs(modifier: Modifier = Modifier) {
     Surface(

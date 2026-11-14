@@ -297,4 +297,22 @@
     <string name="leave_stay">रुकें</string>
     <!-- TODO review -->
     <string name="leave_leave">बाहर निकलें</string>
+
+    <!-- My PDFs screen (PRD F9) -->
+    <!-- TODO review -->
+    <string name="library_search">नाम से खोजें</string>
+    <!-- TODO review -->
+    <string name="library_clear_search">खोज हटाएँ</string>
+    <!-- TODO review -->
+    <string name="library_sort_newest">सबसे नई पहले</string>
+    <!-- TODO review -->
+    <string name="library_sort_name">नाम से (A से Z)</string>
+    <!-- TODO review -->
+    <string name="library_sort_biggest">सबसे बड़ी पहले</string>
+    <!-- TODO review -->
+    <string name="library_empty">अभी कोई PDF नहीं है। आपकी बनाई PDF यहाँ दिखेंगी।</string>
+    <!-- TODO review -->
+    <string name="library_no_results">किसी PDF के नाम में “%1$s” नहीं है।</string>
+    <!-- TODO review -->
+    <string name="library_no_app_to_open">इस फ़ोन पर PDF खोलने वाला कोई ऐप नहीं है।</string>
 </resources>

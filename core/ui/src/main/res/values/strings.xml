@@ -217,4 +217,20 @@
     <string name="leave_stay">Stay</string>
     <!-- Leave the screen; the photos are not kept -->
     <string name="leave_leave">Leave</string>
+
+    <!-- My PDFs screen (PRD F9). The title is "home_my_pdfs". -->
+    <!-- The search box's grey text, and its name for TalkBack -->
+    <string name="library_search">Search by name</string>
+    <!-- For TalkBack: the ✕ that empties the search box -->
+    <string name="library_clear_search">Clear search</string>
+    <!-- The order of the list, shown on the button that changes it -->
+    <string name="library_sort_newest">Newest first</string>
+    <string name="library_sort_name">By name (A to Z)</string>
+    <string name="library_sort_biggest">Biggest first</string>
+    <!-- Shown while the list is empty -->
+    <string name="library_empty">No PDFs yet. The PDFs you make will show here.</string>
+    <!-- Shown when no name has the searched words. %1$s = what the user typed. -->
+    <string name="library_no_results">No PDF has “%1$s” in its name.</string>
+    <!-- Shown when the user taps a PDF and no app on the phone can open PDFs -->
+    <string name="library_no_app_to_open">No app on this phone can open PDFs.</string>
 </resources>

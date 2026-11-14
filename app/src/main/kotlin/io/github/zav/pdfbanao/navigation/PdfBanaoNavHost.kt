@@ -13,6 +13,8 @@ import io.github.zav.pdfbanao.feature.create.navigation.idCardScreen
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToArrangePages
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToDone
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToIdCard
+import io.github.zav.pdfbanao.feature.library.navigation.libraryScreen
+import io.github.zav.pdfbanao.feature.library.navigation.navigateToLibrary
 import io.github.zav.pdfbanao.feature.settings.navigation.navigateToSettings
 import io.github.zav.pdfbanao.feature.settings.navigation.settingsScreen
 import kotlinx.coroutines.flow.Flow
@@ -38,6 +40,7 @@ fun PdfBanaoNavHost(
             onPhotosPick = navController::navigateToArrangePages,
             onIdCardOpen = navController::navigateToIdCard,
             onSettingsOpen = navController::navigateToSettings,
+            onMyPdfsOpen = navController::navigateToLibrary,
         )
         arrangePagesScreen(
             onBack = navController::popBackStack,
@@ -48,6 +51,7 @@ fun PdfBanaoNavHost(
             onPdfSave = navController::navigateToDone,
         )
         settingsScreen(onBack = navController::popBackStack)
+        libraryScreen(onBack = navController::popBackStack)
         doneScreen(onMakeAnother = {
             navController.popBackStack<HomeDestination>(inclusive = false)
         })
