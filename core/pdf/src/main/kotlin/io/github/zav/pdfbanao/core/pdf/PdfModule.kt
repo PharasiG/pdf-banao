@@ -17,4 +17,7 @@ internal interface PdfModule {
 
     @Binds
     fun pdfRenderer(renderer: AndroidPdfRendererService): PdfRendererService
+
+    @Binds
+    fun pdfJoiner(joiner: PdfBoxJoiner): PdfJoiner
 }

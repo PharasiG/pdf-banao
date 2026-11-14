@@ -347,4 +347,25 @@
     <string name="pick_locked">“%1$s” is locked. First remove its password with “Remove password”.</string>
     <!-- Button: go on to the next step -->
     <string name="next">Next</string>
+    <!-- Instead of Next, when picking more PDFs for Join ("Add PDFs") -->
+    <string name="pick_add">Add</string>
+
+    <!-- Join PDFs (PRD F12). The title and the big button are "tool_join". -->
+    <!-- At the top. %1$d = how many pages the joined PDF will have. -->
+    <plurals name="join_total_pages">
+        <item quantity="one">The joined PDF will have %1$d page.</item>
+        <item quantity="other">The joined PDF will have %1$d pages.</item>
+    </plurals>
+    <!-- At the top while there are fewer than 2 things to join -->
+    <string name="join_need_two">Add at least 2 PDFs or photos.</string>
+    <string name="join_hint">Tap a PDF to move or remove it. You can also hold it and drag it.</string>
+    <!-- A photo in the list; it becomes one page -->
+    <string name="join_photo">Photo</string>
+    <string name="join_add_pdfs">Add PDFs</string>
+    <string name="join_add_photos">Add photos</string>
+    <!-- Progress screen title -->
+    <string name="join_working">Joining your PDFs…</string>
+    <!-- Menu items: change the order -->
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
 </resources>

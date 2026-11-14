@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 /** Everything the "pick your PDF" step of a tool shows (PRD §5). */
 data class PickPdfsUiState(
     val tool: PdfTool,
+    /** True when more PDFs are picked for a tool already open (Join's "Add PDFs"): 1 is enough. */
+    val isAdding: Boolean = false,
     /** The PDFs in My PDFs, newest first. */
     val documents: List<PdfDocumentInfo> = emptyList(),
     /** True until My PDFs has been read for the first time. */
@@ -42,8 +44,11 @@ data class PickPdfsUiState(
     /** A problem to tell the user about, until [PickPdfsEvent.ErrorShown]. */
     val error: AppError? = null,
 ) {
+    /** How many PDFs must be chosen before Next works (several-PDF tools). */
+    val fewestPdfs: Int get() = if (isAdding) 1 else tool.minPdfs
+
     /** True once enough PDFs are chosen for Next (several-PDF tools). */
-    val canGoOn: Boolean get() = selectedIds.size >= tool.minPdfs
+    val canGoOn: Boolean get() = selectedIds.size >= fewestPdfs
 }
 
 /** Everything the user can do on the "pick your PDF" step. */
@@ -86,6 +91,7 @@ sealed interface PickPdfsEvent {
 @HiltViewModel(assistedFactory = PickPdfsViewModel.Factory::class)
 class PickPdfsViewModel @AssistedInject constructor(
     @Assisted private val tool: PdfTool,
+    @Assisted private val isAdding: Boolean,
     private val documents: DocumentRepository,
     private val jobRunner: JobRunner,
 ) : ViewModel() {
@@ -96,6 +102,7 @@ class PickPdfsViewModel @AssistedInject constructor(
             val ids = all.mapTo(HashSet()) { it.id }
             PickPdfsUiState(
                 tool = tool,
+                isAdding = isAdding,
                 documents = all,
                 isLoading = false,
                 // PDFs that left the list (deleted outside the app) are no longer chosen.
@@ -108,7 +115,7 @@ class PickPdfsViewModel @AssistedInject constructor(
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_DELAY_MS),
-            initialValue = PickPdfsUiState(tool = tool),
+            initialValue = PickPdfsUiState(tool = tool, isAdding = isAdding),
         )
 
     fun onEvent(event: PickPdfsEvent) {
@@ -121,7 +128,8 @@ class PickPdfsViewModel @AssistedInject constructor(
                 val byId = state.value.documents.associateBy { it.id }
                 // From the choices themselves: the state may not show the latest tap yet.
                 val chosen = choices.value.selectedIds.mapNotNull(byId::get)
-                if (chosen.size >= tool.minPdfs) choices.update { it.copy(picked = chosen) }
+                val fewest = if (isAdding) 1 else tool.minPdfs
+                if (chosen.size >= fewest) choices.update { it.copy(picked = chosen) }
             }
 
             PickPdfsEvent.PickedHandled -> choices.update { it.copy(picked = null) }
@@ -201,7 +209,10 @@ class PickPdfsViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(tool: PdfTool): PickPdfsViewModel
+        fun create(
+            tool: PdfTool,
+            isAdding: Boolean,
+        ): PickPdfsViewModel
     }
 
     private companion object {

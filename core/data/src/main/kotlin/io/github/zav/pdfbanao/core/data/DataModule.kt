@@ -42,6 +42,9 @@ internal interface DataBindings {
     fun newPdfSaver(saver: WorkFolderNewPdfSaver): NewPdfSaver
 
     @Binds
+    fun joinPdfs(joinPdfs: WorkFolderJoinPdfs): JoinPdfs
+
+    @Binds
     fun documentRepository(repository: RoomDocumentRepository): DocumentRepository
 
     @Binds

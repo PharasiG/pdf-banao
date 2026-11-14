@@ -66,6 +66,7 @@ import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
  *
  * @param onPhotosPick called with the picked photos' (or scanned pages') addresses, in order. Not
  *   called if the user closes the picker or scanner without anything.
+ * @param onToolOpen opens a tool from the Tools grid (one of [BUILT_TOOLS]).
  */
 @Composable
 fun HomeRoute(
@@ -74,6 +75,7 @@ fun HomeRoute(
     onSettingsOpen: () -> Unit,
     onMyPdfsOpen: () -> Unit,
     onPdfOpen: (uri: String, name: String) -> Unit,
+    onToolOpen: (tool: HomeButton) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -104,29 +106,14 @@ fun HomeRoute(
         }
     }
 
-    val currentOnIdCardOpen by rememberUpdatedState(onIdCardOpen)
-    LaunchedEffect(state.openIdCard) {
-        if (state.openIdCard) {
-            currentOnIdCardOpen()
-            viewModel.onEvent(HomeEvent.IdCardOpened)
-        }
-    }
-
-    val currentOnSettingsOpen by rememberUpdatedState(onSettingsOpen)
-    LaunchedEffect(state.openSettings) {
-        if (state.openSettings) {
-            currentOnSettingsOpen()
-            viewModel.onEvent(HomeEvent.SettingsOpened)
-        }
-    }
-
-    val currentOnMyPdfsOpen by rememberUpdatedState(onMyPdfsOpen)
-    LaunchedEffect(state.openMyPdfs) {
-        if (state.openMyPdfs) {
-            currentOnMyPdfsOpen()
-            viewModel.onEvent(HomeEvent.MyPdfsOpened)
-        }
-    }
+    OpenOtherScreens(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onIdCardOpen = onIdCardOpen,
+        onSettingsOpen = onSettingsOpen,
+        onMyPdfsOpen = onMyPdfsOpen,
+        onToolOpen = onToolOpen,
+    )
 
     HomeScreen(
         state = state,
@@ -139,6 +126,47 @@ fun HomeRoute(
         },
         modifier = modifier,
     )
+}
+
+/** Opens the screen the ViewModel asks for: ID card, Settings, My PDFs, or a tool. */
+@Composable
+private fun OpenOtherScreens(
+    state: HomeUiState,
+    onEvent: (HomeEvent) -> Unit,
+    onIdCardOpen: () -> Unit,
+    onSettingsOpen: () -> Unit,
+    onMyPdfsOpen: () -> Unit,
+    onToolOpen: (tool: HomeButton) -> Unit,
+) {
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val currentOnIdCardOpen by rememberUpdatedState(onIdCardOpen)
+    LaunchedEffect(state.openIdCard) {
+        if (state.openIdCard) {
+            currentOnIdCardOpen()
+            currentOnEvent(HomeEvent.IdCardOpened)
+        }
+    }
+    val currentOnSettingsOpen by rememberUpdatedState(onSettingsOpen)
+    LaunchedEffect(state.openSettings) {
+        if (state.openSettings) {
+            currentOnSettingsOpen()
+            currentOnEvent(HomeEvent.SettingsOpened)
+        }
+    }
+    val currentOnMyPdfsOpen by rememberUpdatedState(onMyPdfsOpen)
+    LaunchedEffect(state.openMyPdfs) {
+        if (state.openMyPdfs) {
+            currentOnMyPdfsOpen()
+            currentOnEvent(HomeEvent.MyPdfsOpened)
+        }
+    }
+    val currentOnToolOpen by rememberUpdatedState(onToolOpen)
+    LaunchedEffect(state.openTool) {
+        state.openTool?.let { tool ->
+            currentOnToolOpen(tool)
+            currentOnEvent(HomeEvent.ToolOpened)
+        }
+    }
 }
 
 /**

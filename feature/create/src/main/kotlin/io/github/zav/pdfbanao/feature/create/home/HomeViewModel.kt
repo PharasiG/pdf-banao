@@ -45,7 +45,15 @@ data class HomeUiState(
      * [HomeRoute] opens it, then sends [HomeEvent.MyPdfsOpened].
      */
     val openMyPdfs: Boolean = false,
+    /**
+     * A tool from the Tools grid to open (one of [BUILT_TOOLS]).
+     * [HomeRoute] opens it, then sends [HomeEvent.ToolOpened].
+     */
+    val openTool: HomeButton? = null,
 )
+
+/** The Tools grid's tools that are built so far (docs/ROADMAP.md, Milestone 4). The others say "Coming soon". */
+val BUILT_TOOLS: Set<HomeButton> = setOf(HomeButton.Join)
 
 /** How many PDFs "Recent PDFs" shows. */
 const val RECENT_PDF_COUNT = 3
@@ -100,6 +108,9 @@ sealed interface HomeEvent {
     /** The My PDFs screen was opened. */
     data object MyPdfsOpened : HomeEvent
 
+    /** The tool in [HomeUiState.openTool] was opened. */
+    data object ToolOpened : HomeEvent
+
     /** Home is on screen again: PDFs deleted outside the app leave Recent PDFs. */
     data object Resumed : HomeEvent
 
@@ -147,6 +158,8 @@ class HomeViewModel @Inject constructor(
 
             HomeEvent.IdCardOpened -> _state.update { it.copy(openIdCard = false) }
 
+            HomeEvent.ToolOpened -> _state.update { it.copy(openTool = null) }
+
             HomeEvent.SettingsOpened -> _state.update { it.copy(openSettings = false) }
 
             HomeEvent.MyPdfsOpened -> _state.update { it.copy(openMyPdfs = false) }
@@ -170,8 +183,10 @@ class HomeViewModel @Inject constructor(
 
             HomeButton.MyPdfs -> _state.update { it.copy(openMyPdfs = true) }
 
+            in BUILT_TOOLS -> _state.update { it.copy(openTool = button) }
+
             // These screens aren't built yet, so their buttons say "Coming soon".
-            // As each screen is built (see docs/ROADMAP.md), its button opens that screen instead.
+            // As each tool is built (see docs/ROADMAP.md), it joins BUILT_TOOLS.
             else -> _state.update { it.copy(showComingSoon = true) }
         }
     }

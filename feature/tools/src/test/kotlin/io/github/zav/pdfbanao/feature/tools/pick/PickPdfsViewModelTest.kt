@@ -35,8 +35,11 @@ class PickPdfsViewModelTest {
     private val statement = pdf(3, "Statement.pdf").copy(isLocked = true, pageCount = 0)
 
     /** A ViewModel whose state is being watched, as the screen does. */
-    private fun TestScope.viewModel(tool: PdfTool): PickPdfsViewModel {
-        val viewModel = PickPdfsViewModel(tool, repository, JobRunner(backgroundScope))
+    private fun TestScope.viewModel(
+        tool: PdfTool,
+        isAdding: Boolean = false,
+    ): PickPdfsViewModel {
+        val viewModel = PickPdfsViewModel(tool, isAdding, repository, JobRunner(backgroundScope))
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
@@ -137,6 +140,18 @@ class PickPdfsViewModelTest {
 
         // In the order they were tapped, not the list's order.
         assertEquals(listOf(bills, marksheet), viewModel.state.value.picked)
+    }
+
+    @Test
+    fun addingToJoinNeedsOnlyOnePdf() = runTest {
+        repository.documents.value = listOf(marksheet, bills)
+        val viewModel = viewModel(PdfTool.Join, isAdding = true)
+
+        viewModel.onEvent(PickPdfsEvent.PdfClick(bills))
+        viewModel.onEvent(PickPdfsEvent.NextClick)
+        runCurrent()
+
+        assertEquals(listOf(bills), viewModel.state.value.picked)
     }
 
     @Test

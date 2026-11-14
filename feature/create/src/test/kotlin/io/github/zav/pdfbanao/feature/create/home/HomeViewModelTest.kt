@@ -130,6 +130,18 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun aBuiltToolOpensAndThenStops() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Join))
+        assertEquals(HomeButton.Join, viewModel.state.value.openTool)
+        assertFalse(viewModel.state.value.showComingSoon)
+        viewModel.onEvent(HomeEvent.ToolOpened)
+
+        assertEquals(null, viewModel.state.value.openTool)
+    }
+
+    @Test
     fun everyOtherButtonShowsComingSoon() = runTest {
         val built = setOf(
             HomeButton.PhotosToPdf,
@@ -137,7 +149,7 @@ class HomeViewModelTest {
             HomeButton.IdCard,
             HomeButton.Settings,
             HomeButton.MyPdfs,
-        )
+        ) + BUILT_TOOLS
         HomeButton.entries.filter { it !in built }.forEach { button ->
             val viewModel = viewModel()
 

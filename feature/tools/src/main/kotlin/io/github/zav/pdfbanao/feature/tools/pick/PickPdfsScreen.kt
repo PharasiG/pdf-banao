@@ -77,8 +77,10 @@ fun PickPdfsRoute(
     onBack: () -> Unit,
     onPick: (documentIds: List<Long>) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PickPdfsViewModel =
-        hiltViewModel<PickPdfsViewModel, PickPdfsViewModel.Factory> { it.create(tool) },
+    isAdding: Boolean = false,
+    viewModel: PickPdfsViewModel = hiltViewModel<PickPdfsViewModel, PickPdfsViewModel.Factory> {
+        it.create(tool, isAdding)
+    },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Ignores a second quick tap on the back arrow, which would otherwise close Home too.
@@ -153,7 +155,9 @@ fun PickPdfsScreen(
             )
         },
         bottomBar = {
-            if (state.tool.picksMany) NextBar(enabled = state.canGoOn, onEvent = onEvent)
+            if (state.tool.picksMany) {
+                NextBar(enabled = state.canGoOn, isAdding = state.isAdding, onEvent = onEvent)
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -203,8 +207,9 @@ private fun Top(
             style = MaterialTheme.typography.headlineSmall,
         )
         if (tool.picksMany) {
+            val fewest = state.fewestPdfs
             Text(
-                text = pluralStringResource(R.plurals.pick_many_hint, tool.minPdfs, tool.minPdfs),
+                text = pluralStringResource(R.plurals.pick_many_hint, fewest, fewest),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -261,10 +266,11 @@ private fun DocumentRow(
     )
 }
 
-/** Join: Next, big, at the bottom. It works once enough PDFs are ticked. */
+/** Join: Next (or Add, when adding), big, at the bottom. It works once enough PDFs are ticked. */
 @Composable
 private fun NextBar(
     enabled: Boolean,
+    isAdding: Boolean,
     onEvent: (PickPdfsEvent) -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -288,7 +294,7 @@ private fun NextBar(
                     .heightIn(min = 56.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.next),
+                    text = stringResource(if (isAdding) R.string.pick_add else R.string.next),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

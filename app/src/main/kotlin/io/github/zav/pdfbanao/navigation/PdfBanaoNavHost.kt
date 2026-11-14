@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import io.github.zav.pdfbanao.feature.create.home.HomeButton
 import io.github.zav.pdfbanao.feature.create.navigation.HomeDestination
 import io.github.zav.pdfbanao.feature.create.navigation.arrangePagesScreen
 import io.github.zav.pdfbanao.feature.create.navigation.doneScreen
@@ -17,6 +18,9 @@ import io.github.zav.pdfbanao.feature.library.navigation.libraryScreen
 import io.github.zav.pdfbanao.feature.library.navigation.navigateToLibrary
 import io.github.zav.pdfbanao.feature.settings.navigation.navigateToSettings
 import io.github.zav.pdfbanao.feature.settings.navigation.settingsScreen
+import io.github.zav.pdfbanao.feature.tools.PdfTool
+import io.github.zav.pdfbanao.feature.tools.navigation.navigateToTool
+import io.github.zav.pdfbanao.feature.tools.navigation.toolScreens
 import io.github.zav.pdfbanao.feature.viewer.navigation.navigateToViewer
 import io.github.zav.pdfbanao.feature.viewer.navigation.navigateToViewerFromAnotherApp
 import io.github.zav.pdfbanao.feature.viewer.navigation.viewerScreen
@@ -48,6 +52,7 @@ fun PdfBanaoNavHost(
             onSettingsOpen = navController::navigateToSettings,
             onMyPdfsOpen = navController::navigateToLibrary,
             onPdfOpen = navController::navigateToViewer,
+            onToolOpen = { button -> button.pdfTool()?.let(navController::navigateToTool) },
         )
         arrangePagesScreen(
             onBack = navController::popBackStack,
@@ -63,6 +68,7 @@ fun PdfBanaoNavHost(
             onPdfOpen = navController::navigateToViewer,
         )
         viewerScreen(onBack = navController::popBackStack)
+        toolScreens(navController = navController, onPdfSave = navController::navigateToDone)
         doneScreen(
             onMakeAnother = { navController.popBackStack<HomeDestination>(inclusive = false) },
             onPdfOpen = navController::navigateToViewer,
@@ -74,4 +80,25 @@ fun PdfBanaoNavHost(
     LaunchedEffect(sharedPdfs) {
         sharedPdfs.collect(navController::navigateToViewerFromAnotherApp)
     }
+}
+
+/** The tool a Home tile opens, or null for a tile that isn't a PDF tool. */
+private fun HomeButton.pdfTool(): PdfTool? = when (this) {
+    HomeButton.MakeSmaller -> PdfTool.MakeSmaller
+
+    HomeButton.Join -> PdfTool.Join
+
+    HomeButton.TakeOutPages -> PdfTool.TakeOutPages
+
+    HomeButton.ArrangePages -> PdfTool.ArrangePages
+
+    HomeButton.PdfToPhotos -> PdfTool.PdfToPhotos
+
+    HomeButton.Lock -> PdfTool.Lock
+
+    HomeButton.Unlock -> PdfTool.Unlock
+
+    HomeButton.PhotosToPdf, HomeButton.Scan, HomeButton.MyPdfs, HomeButton.IdCard,
+    HomeButton.Settings,
+    -> null
 }

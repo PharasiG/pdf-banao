@@ -436,4 +436,29 @@
     <string name="pick_locked">“%1$s” लॉक है। पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ।</string>
     <!-- TODO review -->
     <string name="next">आगे</string>
+    <!-- TODO review -->
+    <string name="pick_add">जोड़ें</string>
+
+    <!-- Join PDFs -->
+    <!-- TODO review -->
+    <plurals name="join_total_pages">
+        <item quantity="one">जुड़ी हुई PDF में %1$d पेज होगा।</item>
+        <item quantity="other">जुड़ी हुई PDF में %1$d पेज होंगे।</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="join_need_two">कम से कम 2 PDF या फ़ोटो डालें।</string>
+    <!-- TODO review -->
+    <string name="join_hint">किसी PDF को ऊपर-नीचे करने या हटाने के लिए उस पर टैप करें। आप उसे दबाकर खींच भी सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="join_photo">फ़ोटो</string>
+    <!-- TODO review -->
+    <string name="join_add_pdfs">और PDF डालें</string>
+    <!-- TODO review -->
+    <string name="join_add_photos">फ़ोटो डालें</string>
+    <!-- TODO review -->
+    <string name="join_working">आपकी PDF जोड़ी जा रही हैं…</string>
+    <!-- TODO review -->
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <!-- TODO review -->
+    <string name="move_down">नीचे ले जाएँ</string>
 </resources>
