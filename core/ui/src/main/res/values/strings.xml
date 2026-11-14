@@ -411,4 +411,16 @@
         <item quantity="other">Your %1$d PDFs are saved</item>
     </plurals>
     <string name="share_all">Share all</string>
+    <!-- Arrange PDF pages (PRD F14). The title is "tool_arrange_pages"; the add button is
+         "join_add_photos". -->
+    <string name="arrange_pdf_hint">Tap a page to turn, move or delete it. You can also hold a page and drag it.</string>
+    <!-- Shown when the user deleted every page -->
+    <string name="arrange_pdf_no_pages">No pages left. Tap “Add photos” to add pages.</string>
+    <!-- The big button. The PDF itself doesn't change. -->
+    <string name="arrange_pdf_save">Save as a new PDF</string>
+    <!-- Progress screen title -->
+    <string name="arrange_pdf_working">Making the new PDF…</string>
+    <!-- Asked when Back would throw away the changes to the pages. Buttons: leave_stay, leave_leave. -->
+    <string name="arrange_pdf_leave_title">Leave without saving?</string>
+    <string name="arrange_pdf_leave_message">The PDF stays as it was. Your changes will not be kept.</string>
 </resources>

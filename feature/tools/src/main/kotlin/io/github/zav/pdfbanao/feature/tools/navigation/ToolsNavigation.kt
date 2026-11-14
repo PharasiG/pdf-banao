@@ -7,6 +7,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.github.zav.pdfbanao.feature.tools.PdfTool
+import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
@@ -34,6 +35,12 @@ data class JoinDestination(
 /** Navigation address of Take out pages (PRD F13), with the PDF's id in My PDFs. */
 @Serializable
 data class TakeOutPagesDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Arrange PDF pages (PRD F14), with the PDF's id in My PDFs. */
+@Serializable
+data class ArrangePdfDestination(
     val documentId: Long,
 )
 
@@ -106,6 +113,13 @@ fun NavGraphBuilder.toolScreens(
             onPdfsSave = showSaved,
         )
     }
+    composable<ArrangePdfDestination> { backStackEntry ->
+        ArrangePdfRoute(
+            documentId = backStackEntry.toRoute<ArrangePdfDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
     composable<SavedPdfsDestination> { backStackEntry ->
         SavedPdfsRoute(
             documentIds = backStackEntry.toRoute<SavedPdfsDestination>().documentIds,
@@ -133,9 +147,9 @@ private fun NavController.goOnWith(
 
         PdfTool.TakeOutPages -> navigate(TakeOutPagesDestination(documentIds.single()))
 
-        // Built in tasks 4.4 to 4.7; Home doesn't open them yet.
-        PdfTool.MakeSmaller, PdfTool.ArrangePages, PdfTool.PdfToPhotos, PdfTool.Lock,
-        PdfTool.Unlock,
-        -> Unit
+        PdfTool.ArrangePages -> navigate(ArrangePdfDestination(documentIds.single()))
+
+        // Built in tasks 4.5 to 4.7; Home doesn't open them yet.
+        PdfTool.MakeSmaller, PdfTool.PdfToPhotos, PdfTool.Lock, PdfTool.Unlock -> Unit
     }
 }

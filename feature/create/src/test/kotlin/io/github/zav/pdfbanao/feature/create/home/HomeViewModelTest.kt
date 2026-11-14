@@ -142,6 +142,16 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun arrangePdfPagesOpensItsTool() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.ArrangePages))
+
+        assertEquals(HomeButton.ArrangePages, viewModel.state.value.openTool)
+        assertFalse(viewModel.state.value.showComingSoon)
+    }
+
+    @Test
     fun everyOtherButtonShowsComingSoon() = runTest {
         val built = setOf(
             HomeButton.PhotosToPdf,

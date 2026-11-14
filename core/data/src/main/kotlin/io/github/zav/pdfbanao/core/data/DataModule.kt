@@ -40,6 +40,9 @@ internal interface ToolBindings {
 
     @Binds
     fun takeOutPages(takeOutPages: WorkFolderTakeOutPages): TakeOutPages
+
+    @Binds
+    fun arrangePdfPages(arrangePdfPages: WorkFolderArrangePdfPages): ArrangePdfPages
 }
 
 /** Tells Hilt which classes do the file work. */

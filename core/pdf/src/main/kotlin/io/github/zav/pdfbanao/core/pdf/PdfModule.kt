@@ -23,4 +23,7 @@ internal interface PdfModule {
 
     @Binds
     fun pdfSplitter(splitter: PdfBoxSplitter): PdfSplitter
+
+    @Binds
+    fun pdfArranger(arranger: PdfBoxArranger): PdfArranger
 }

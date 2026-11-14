@@ -77,7 +77,7 @@ possible, so a 55–60-year-old who isn't tech-savvy can use it conveniently.*
 - [x] **4.1 Tools hub + shared tool pattern.** Tools grid; reusable pick → options → progress → done flow. Decide foreground-service approach for long jobs; record in `docs/decisions/`.
 - [x] **4.2 Join PDFs.** Pick many, reorder, join. Allow adding photos.
 - [x] **4.3 Split / Take out pages.** Select pages; selected → new PDF; each page separate; every N pages.
-- [ ] **4.4 Arrange pages of a PDF.** Reorder, rotate, delete, add photo pages; save as new.
+- [x] **4.4 Arrange pages of a PDF.** Reorder, rotate, delete, add photo pages; save as new.
 - [ ] **4.5 Make PDF smaller.** Levels + target size; normal (re-compress images) and strong (re-render) methods; before/after size.
 - [ ] **4.6 Lock / Unlock.** AES-256 lock with confirm + warning; unlock with password.
 - [ ] **4.7 PDF to photos.** All/selected pages → JPGs in `Pictures/PDF Banao/<name>/`; share.

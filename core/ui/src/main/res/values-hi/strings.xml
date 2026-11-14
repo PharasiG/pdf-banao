@@ -511,4 +511,17 @@
     </plurals>
     <!-- TODO review -->
     <string name="share_all">सब शेयर करें</string>
+    <!-- Arrange PDF pages -->
+    <!-- TODO review -->
+    <string name="arrange_pdf_hint">पेज घुमाने, जगह बदलने या हटाने के लिए उस पर टैप करें। आप पेज को दबाकर खींच भी सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="arrange_pdf_no_pages">कोई पेज नहीं बचा। पेज जोड़ने के लिए “फ़ोटो डालें” दबाएँ।</string>
+    <!-- TODO review -->
+    <string name="arrange_pdf_save">नई PDF के रूप में सेव करें</string>
+    <!-- TODO review -->
+    <string name="arrange_pdf_working">नई PDF बन रही है…</string>
+    <!-- TODO review -->
+    <string name="arrange_pdf_leave_title">सेव किए बिना बाहर निकलें?</string>
+    <!-- TODO review -->
+    <string name="arrange_pdf_leave_message">PDF पहले जैसी ही रहेगी। आपके बदलाव नहीं रहेंगे।</string>
 </resources>
