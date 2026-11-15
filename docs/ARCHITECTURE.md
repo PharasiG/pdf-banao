@@ -178,7 +178,7 @@ Keep a stateless `ArrangeScreen(...)` (for previews and tests) and a small `Arra
 |---|---|---|
 | PDFs the app makes | `Documents/PDF Banao/` | MediaStore on Android 10+. On Android 8–9 use `WRITE_EXTERNAL_STORAGE` with `maxSdkVersion="28"` |
 | "Save as" | Wherever user picks | `ActivityResultContracts.CreateDocument("application/pdf")` |
-| Photos from PDF to photos | `Pictures/PDF Banao/<name>/` | MediaStore |
+| Photos from PDF to photos | `Pictures/PDF Banao/<name>/` | MediaStore on Android 10+; own files + FileProvider on 8–9 (`PhotoFolder`, decision 027) |
 | PDFs user opens from elsewhere | Stay where they are | `OpenDocument` + `takePersistableUriPermission` so we can show them later in My PDFs |
 | Work-in-progress files | `cacheDir/work/<jobId>/` | Deleted after job and on every app start |
 

@@ -174,21 +174,24 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun everyOtherButtonShowsComingSoon() = runTest {
-        val built = setOf(
-            HomeButton.PhotosToPdf,
-            HomeButton.Scan,
-            HomeButton.IdCard,
-            HomeButton.Settings,
-            HomeButton.MyPdfs,
-        ) + BUILT_TOOLS
-        HomeButton.entries.filter { it !in built }.forEach { button ->
+    fun pdfToPhotosOpensItsTool() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PdfToPhotos))
+
+        assertEquals(HomeButton.PdfToPhotos, viewModel.state.value.openTool)
+        assertFalse(viewModel.state.value.showComingSoon)
+    }
+
+    @Test
+    fun noButtonSaysComingSoonAnyMore() = runTest {
+        // Task 4.7 built the last tool: every button opens something.
+        HomeButton.entries.forEach { button ->
             val viewModel = viewModel()
 
             viewModel.onEvent(HomeEvent.ButtonClick(button))
 
-            assertTrue("$button should show Coming soon", viewModel.state.value.showComingSoon)
-            assertFalse("$button should not open the picker", viewModel.state.value.openPhotoPicker)
+            assertFalse("$button should not show Coming soon", viewModel.state.value.showComingSoon)
         }
     }
 
@@ -243,16 +246,5 @@ class HomeViewModelTest {
 
         assertFalse(viewModel.state.value.showScannerUnavailable)
         assertFalse(viewModel.state.value.openPhotoPicker)
-    }
-
-    @Test
-    fun tappingAgainAfterTheNoteShowsItAgain() = runTest {
-        val viewModel = viewModel()
-        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Join))
-        viewModel.onEvent(HomeEvent.ComingSoonShown)
-
-        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PdfToPhotos))
-
-        assertTrue(viewModel.state.value.showComingSoon)
     }
 }

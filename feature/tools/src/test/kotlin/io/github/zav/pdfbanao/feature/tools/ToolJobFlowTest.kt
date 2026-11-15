@@ -1,6 +1,8 @@
 package io.github.zav.pdfbanao.feature.tools
 
 import io.github.zav.pdfbanao.core.data.JobRunner
+import io.github.zav.pdfbanao.core.data.PagePhoto
+import io.github.zav.pdfbanao.core.data.PagePhotos
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.JobProgress
@@ -60,6 +62,24 @@ class ToolJobFlowTest {
         assertEquals(listOf(joined), flow.state.value.savedPdfs)
         flow.onEvent(ToolJobEvent.SavedPdfsOpened)
         assertNull(flow.state.value.savedPdfs)
+    }
+
+    @Test
+    fun photosEndWithTheSavedPhotosInsteadOfPdfs() = runTest {
+        val flow = flow()
+        val photos = PagePhotos("Bills", listOf(PagePhoto("content://media/1", pageIndex = 0)))
+
+        flow.startPhotos { onProgress ->
+            onProgress(JobProgress(1, 1))
+            photos
+        }
+        runCurrent()
+
+        assertFalse(flow.state.value.isWorking)
+        assertEquals(photos, flow.state.value.savedPhotos)
+        assertNull(flow.state.value.savedPdfs)
+        flow.onEvent(ToolJobEvent.SavedPhotosOpened)
+        assertNull(flow.state.value.savedPhotos)
     }
 
     @Test

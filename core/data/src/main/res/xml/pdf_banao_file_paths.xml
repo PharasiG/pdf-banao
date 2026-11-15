@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only files the FileProvider can give out: the PDFs in Documents/PDF Banao (Android 8 and 9). -->
+<!--
+    The only files the FileProvider can give out (Android 8 and 9): the PDFs in Documents/PDF Banao,
+    and the photos "PDF to photos" saves in Pictures/PDF Banao.
+-->
 <paths>
     <external-path
         name="pdfs"
         path="Documents/PDF Banao/" />
+    <external-path
+        name="photos"
+        path="Pictures/PDF Banao/" />
 </paths>

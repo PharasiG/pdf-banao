@@ -181,4 +181,12 @@ class PdfNamesTest {
     fun otherKindsOfFilesDoNotCount() {
         assertEquals("Bill", PdfNames.unique("Bill", listOf("Bill.jpg", "Bill")))
     }
+
+    @Test
+    fun foldersWithoutAnEndingGetANumberToo() {
+        // "PDF to photos": a folder of photos per PDF (decision 027).
+        val taken = listOf("Bill", "bill (1)", "Bill.pdf")
+
+        assertEquals("Bill (2)", PdfNames.unique("Bill", taken, extension = ""))
+    }
 }

@@ -59,14 +59,16 @@ object PdfNames {
      * the folder. [takenFileNames] are the files' full names, with ".pdf". Upper and lower case
      * count as the same, because the phone's storage treats them the same.
      *
+     * @param extension the end of the files' names: ".pdf", or "" for folders ("PDF to photos").
      * @return the name to use, without ".pdf".
      */
     fun unique(
         name: String,
         takenFileNames: Collection<String>,
+        extension: String = EXTENSION,
     ): String {
         val taken = takenFileNames.mapTo(HashSet()) { it.lowercase(Locale.ROOT) }
-        fun isFree(candidate: String) = (candidate + EXTENSION).lowercase(Locale.ROOT) !in taken
+        fun isFree(candidate: String) = (candidate + extension).lowercase(Locale.ROOT) !in taken
         if (isFree(name)) return name
         return generateSequence(1) { it + 1 }
             .map { number -> "$name ($number)" }

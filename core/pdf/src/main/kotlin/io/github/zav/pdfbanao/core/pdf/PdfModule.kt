@@ -32,4 +32,7 @@ internal interface PdfModule {
 
     @Binds
     fun pdfLocker(locker: PdfBoxLocker): PdfLocker
+
+    @Binds
+    fun pdfPhotoMaker(maker: RendererPdfPhotoMaker): PdfPhotoMaker
 }

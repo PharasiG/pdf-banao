@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import io.github.zav.pdfbanao.core.data.PagePhotos
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
@@ -158,6 +159,7 @@ private fun StartButton(
  * opens the Done screen for the saved PDF, and shows the problem and permission notes.
  *
  * @param onPdfsSave opens the Done screen for the new PDFs (by their ids in My PDFs; usually one).
+ * @param onPhotosSave opens the "photos saved" screen ("PDF to photos").
  */
 @Composable
 fun ToolJobEffects(
@@ -165,10 +167,12 @@ fun ToolJobEffects(
     onJobEvent: (ToolJobEvent) -> Unit,
     onPdfsSave: (documentIds: List<Long>) -> Unit,
     snackbarHostState: SnackbarHostState,
+    onPhotosSave: (PagePhotos) -> Unit = {},
 ) {
     val context = LocalContext.current
     val currentOnJobEvent by rememberUpdatedState(onJobEvent)
     val currentOnPdfsSave by rememberUpdatedState(onPdfsSave)
+    val currentOnPhotosSave by rememberUpdatedState(onPhotosSave)
     val permissionRequest = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { isGranted -> currentOnJobEvent(ToolJobEvent.PermissionResult(isGranted)) }
@@ -182,6 +186,12 @@ fun ToolJobEffects(
         job.savedPdfs?.let { saved: List<PdfDocumentInfo> ->
             currentOnPdfsSave(saved.map { it.id })
             currentOnJobEvent(ToolJobEvent.SavedPdfsOpened)
+        }
+    }
+    LaunchedEffect(job.savedPhotos) {
+        job.savedPhotos?.let { saved ->
+            currentOnPhotosSave(saved)
+            currentOnJobEvent(ToolJobEvent.SavedPhotosOpened)
         }
     }
     val permissionText = stringResource(R.string.storage_permission_needed)

@@ -59,6 +59,7 @@ val BUILT_TOOLS: Set<HomeButton> =
         HomeButton.Join,
         HomeButton.TakeOutPages,
         HomeButton.ArrangePages,
+        HomeButton.PdfToPhotos,
         HomeButton.Lock,
         HomeButton.Unlock,
     )

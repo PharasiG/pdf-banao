@@ -80,7 +80,7 @@ possible, so a 55–60-year-old who isn't tech-savvy can use it conveniently.*
 - [x] **4.4 Arrange pages of a PDF.** Reorder, rotate, delete, add photo pages; save as new.
 - [x] **4.5 Make PDF smaller.** Levels + target size; normal (re-compress images) and strong (re-render) methods; before/after size.
 - [x] **4.6 Lock / Unlock.** AES-256 lock with confirm + warning; unlock with password.
-- [ ] **4.7 PDF to photos.** All/selected pages → JPGs in `Pictures/PDF Banao/<name>/`; share.
+- [x] **4.7 PDF to photos.** All/selected pages → JPGs in `Pictures/PDF Banao/<name>/`; share.
 
 **Milestone check:** every tool works on a 50-page PDF on the low-end emulator without crashing.
 

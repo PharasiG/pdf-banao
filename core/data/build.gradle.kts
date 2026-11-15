@@ -26,6 +26,9 @@ dependencies {
     implementation(libs.androidx.annotation)
     // FileProvider, for PDFs saved on Android 8 and 9.
     implementation(libs.androidx.core.ktx)
+    // "PDF to photos": the time each photo was taken, so galleries show the pages in order.
+    // Already in the app through :core:image.
+    implementation(libs.androidx.exifinterface)
     // The user's settings (SettingsRepository).
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.room.runtime)

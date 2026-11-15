@@ -6,7 +6,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
-// Sizes for "Make PDF smaller" (PRD F11): how many pixels a picture or a redrawn page needs.
+// Sizes for "Make PDF smaller" (PRD F11) and "PDF to photos" (PRD F16): how many pixels a
+// picture or a redrawn page needs.
 
 /**
  * The most pixels a picture on a [widthPoints] × [heightPoints] page needs at [dotsPerInch]: as

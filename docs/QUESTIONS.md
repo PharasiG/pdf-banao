@@ -24,6 +24,16 @@ Each question says: what was chosen for now, where (file or decision), and the o
 - **Other options:** at least **4** characters (stops a 1-letter slip, still easy for older users); at least **6**
   (safer, but some people will pick something they then forget, and nobody can open the file then).
 
+### 9. Where do the photos go when the same PDF is turned into photos again? (task 4.7)
+- **Chosen for now:** a **new folder each time**: the first time `Pictures/PDF Banao/Bills/`, the next time
+  `Pictures/PDF Banao/Bills (1)/`, like PDFs get "Bills (1).pdf". In the Gallery each time is its own album, and the
+  photos keep simple names ("Bills_page_1.jpg").
+- **Where:** `PdfNames.unique(…, extension = "")` in `MediaStorePhotoFolder` / `LegacyPhotoFolder`
+  (`core/data/.../`, decision 027).
+- **Other options:** the **same folder** every time (one "Bills" album; photos made again get names like
+  "Bills_page_1 (1).jpg" and sit next to the old ones); or **replace** the old photos (simplest Gallery, but the app
+  would delete photos the user may have edited or still needs).
+
 ## Answered
 
 ### 5. Should Delete on a PDF opened from elsewhere only take it off My PDFs? (task 3.4)

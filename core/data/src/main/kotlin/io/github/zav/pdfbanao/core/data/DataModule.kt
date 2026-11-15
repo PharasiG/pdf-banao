@@ -49,6 +49,9 @@ internal interface ToolBindings {
 
     @Binds
     fun pdfPasswords(pdfPasswords: WorkFolderPdfPasswords): PdfPasswords
+
+    @Binds
+    fun pdfToPhotos(pdfToPhotos: WorkFolderPdfToPhotos): PdfToPhotos
 }
 
 /** Tells Hilt which classes do the file work. */
@@ -102,7 +105,7 @@ internal object JobRunnerModule {
     private const val TAG = "JobRunner"
 }
 
-/** Where PDFs are saved, the database, the settings file, and the clock. */
+/** Where PDFs and photos are saved, the database, the settings file, and the clock. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object StorageModule {
@@ -119,6 +122,24 @@ internal object StorageModule {
             LegacyPdfFolder(
                 context = context,
                 folder = File(documents, PDF_FOLDER_NAME),
+                fileProviderAuthority = fileProviderAuthority(context),
+            )
+        }
+
+    /** Where "PDF to photos" saves its photos: `Pictures/PDF Banao` (decision 027). */
+    @Provides
+    fun photoFolder(@ApplicationContext context: Context): PhotoFolder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStorePhotoFolder(context.contentResolver)
+        } else {
+            // Only used on Android 8 and 9, where this is the way to find the Pictures folder.
+            @Suppress("DEPRECATION")
+            val pictures = Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_PICTURES,
+            )
+            LegacyPhotoFolder(
+                context = context,
+                root = File(pictures, PHOTO_FOLDER_NAME),
                 fileProviderAuthority = fileProviderAuthority(context),
             )
         }

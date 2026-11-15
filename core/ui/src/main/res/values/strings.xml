@@ -492,4 +492,45 @@
     <string name="unlock_hint">Type this PDF’s password. The new PDF will open without a password.</string>
     <!-- Progress screen title -->
     <string name="unlock_working">Removing the password…</string>
+    <!-- PDF to photos (PRD F16). The title is "tool_pdf_to_photos". -->
+    <!-- A PDF with one page -->
+    <string name="photos_hint_one_page">The page becomes a photo.</string>
+    <!-- When no page is tapped: every page becomes a photo. %1$d = how many pages (2 or more). -->
+    <plurals name="photos_hint_all">
+        <item quantity="one">%1$d page becomes a photo.</item>
+        <item quantity="other">All %1$d pages become photos. Or tap only the pages you want.</item>
+    </plurals>
+    <!-- When some pages are tapped. %1$d = how many. -->
+    <plurals name="photos_hint_chosen">
+        <item quantity="one">%1$d page chosen. Only this page becomes a photo.</item>
+        <item quantity="other">%1$d pages chosen. Only these pages become photos.</item>
+    </plurals>
+    <!-- Button next to that: no page chosen any more, every page becomes a photo -->
+    <string name="photos_use_all_pages">Use all pages</string>
+    <!-- The big button. %1$d = how many photos it makes. -->
+    <plurals name="photos_make">
+        <item quantity="one">Make %1$d photo</item>
+        <item quantity="other">Make %1$d photos</item>
+    </plurals>
+    <!-- Progress screen title -->
+    <string name="photos_working">Making photos…</string>
+    <!-- Options: the photo quality (PRD F16), each with a line under it that says what it is good for -->
+    <string name="photos_quality_title">Photo quality</string>
+    <string name="photos_quality_normal">Normal</string>
+    <string name="photos_quality_normal_hint">Good for WhatsApp. Smaller files.</string>
+    <string name="photos_quality_high">High</string>
+    <string name="photos_quality_high_hint">Sharper, for printing or zooming in. Bigger files.</string>
+    <!-- After the photos are saved. %1$d = how many. -->
+    <plurals name="saved_photos_title">
+        <item quantity="one">Your %1$d photo is saved</item>
+        <item quantity="other">Your %1$d photos are saved</item>
+    </plurals>
+    <!-- Where they are. %1$s = the folder's name, like "Bills". "Pictures" and "PDF Banao" are the
+         phone's real folder names. -->
+    <string name="saved_photos_where">Saved in Pictures › PDF Banao › %1$s</string>
+    <string name="saved_photos_gallery">You can also see them in your Gallery.</string>
+    <!-- Title of Android's share menu for the photos -->
+    <string name="share_photos_title">Share photos</string>
+    <!-- For TalkBack: a saved photo; a tap shows it big. %1$d = its page number. -->
+    <string name="saved_photo_page">Photo of page %1$d</string>
 </resources>

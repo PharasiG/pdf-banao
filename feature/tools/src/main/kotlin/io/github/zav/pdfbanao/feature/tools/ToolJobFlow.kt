@@ -2,6 +2,7 @@ package io.github.zav.pdfbanao.feature.tools
 
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.JobStatus
+import io.github.zav.pdfbanao.core.data.PagePhotos
 import io.github.zav.pdfbanao.core.data.RunningJob
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
@@ -28,6 +29,11 @@ data class ToolJobState(
      * [ToolJobEvent.SavedPdfsOpened].
      */
     val savedPdfs: List<PdfDocumentInfo>? = null,
+    /**
+     * The saved photos ("PDF to photos"), once they are saved: the screen opens the "photos
+     * saved" screen, then [ToolJobEvent.SavedPhotosOpened].
+     */
+    val savedPhotos: PagePhotos? = null,
     /** Android 8 and 9: the storage permission to ask for before the work starts. */
     val permissionToAsk: String? = null,
     /** True after the storage permission was refused: a note says why it is needed. */
@@ -57,6 +63,9 @@ sealed interface ToolJobEvent {
     /** The screen has opened the Done screen for [ToolJobState.savedPdfs]. */
     data object SavedPdfsOpened : ToolJobEvent
 
+    /** The screen has opened the "photos saved" screen for [ToolJobState.savedPhotos]. */
+    data object SavedPhotosOpened : ToolJobEvent
+
     /** The note about the refused permission has gone away. */
     data object PermissionNoteShown : ToolJobEvent
 
@@ -84,11 +93,11 @@ class ToolJobFlow(
     private val _state = MutableStateFlow(ToolJobState())
     val state: StateFlow<ToolJobState> = _state.asStateFlow()
 
-    private var job: RunningJob<List<PdfDocumentInfo>>? = null
+    private var job: RunningJob<ToolResult>? = null
     private var following: Job? = null
 
     /** The work waiting while Android asks for the storage permission. */
-    private var waitingWork: ToolWork? = null
+    private var waitingWork: (suspend (onProgress: (JobProgress) -> Unit) -> ToolResult)? = null
 
     /**
      * The big start button: runs [work], which makes and saves the new PDF
@@ -101,6 +110,18 @@ class ToolJobFlow(
 
     /** Like [start], for work that saves several new PDFs ("Take out pages", each page). */
     fun startSeveral(work: ToolWork) {
+        startWork { onProgress -> ToolResult.Pdfs(work(onProgress)) }
+    }
+
+    /**
+     * Like [start], for work that saves photos instead of PDFs ("PDF to photos"): it ends with
+     * [ToolJobState.savedPhotos].
+     */
+    fun startPhotos(work: suspend (onProgress: (JobProgress) -> Unit) -> PagePhotos) {
+        startWork { onProgress -> ToolResult.Photos(work(onProgress)) }
+    }
+
+    private fun startWork(work: suspend (onProgress: (JobProgress) -> Unit) -> ToolResult) {
         if (_state.value.isWorking) return
         val permission = storagePermission.missingPermission()
         if (permission == null) {
@@ -120,6 +141,8 @@ class ToolJobFlow(
             is ToolJobEvent.PermissionResult -> permissionAnswered(event.isGranted)
 
             ToolJobEvent.SavedPdfsOpened -> _state.update { it.copy(savedPdfs = null) }
+
+            ToolJobEvent.SavedPhotosOpened -> _state.update { it.copy(savedPhotos = null) }
 
             ToolJobEvent.PermissionNoteShown ->
                 _state.update { it.copy(showPermissionNeeded = false) }
@@ -160,7 +183,7 @@ class ToolJobFlow(
         _state.update { it.copy(isWorking = false, progress = null) }
     }
 
-    private fun run(work: ToolWork) {
+    private fun run(work: suspend (onProgress: (JobProgress) -> Unit) -> ToolResult) {
         val started = jobRunner.start(keepGoingInBackground = true, work = work)
         job = started
         _state.update {
@@ -168,6 +191,7 @@ class ToolJobFlow(
                 isWorking = true,
                 progress = null,
                 savedPdfs = null,
+                savedPhotos = null,
                 error = null,
                 fieldError = null,
             )
@@ -176,7 +200,7 @@ class ToolJobFlow(
     }
 
     /** Shows the work's progress until it ends, then its result. */
-    private suspend fun follow(started: RunningJob<List<PdfDocumentInfo>>) {
+    private suspend fun follow(started: RunningJob<ToolResult>) {
         val end = started.status
             .onEach { status ->
                 if (status is JobStatus.Running) {
@@ -190,7 +214,10 @@ class ToolJobFlow(
         _state.update {
             val stopped = it.copy(isWorking = false, progress = null)
             when (end) {
-                is JobStatus.Done -> stopped.copy(savedPdfs = end.result)
+                is JobStatus.Done -> when (val result = end.result) {
+                    is ToolResult.Pdfs -> stopped.copy(savedPdfs = result.pdfs)
+                    is ToolResult.Photos -> stopped.copy(savedPhotos = result.photos)
+                }
 
                 is JobStatus.Failed -> if (end.error in fieldErrors) {
                     stopped.copy(fieldError = end.error)
@@ -206,3 +233,14 @@ class ToolJobFlow(
 
 /** A tool's work: makes and saves its new PDFs, reporting each page. */
 typealias ToolWork = suspend (onProgress: (JobProgress) -> Unit) -> List<PdfDocumentInfo>
+
+/** What a tool's work saved: new PDFs, or photos ("PDF to photos"). */
+private sealed interface ToolResult {
+    data class Pdfs(
+        val pdfs: List<PdfDocumentInfo>,
+    ) : ToolResult
+
+    data class Photos(
+        val photos: PagePhotos,
+    ) : ToolResult
+}

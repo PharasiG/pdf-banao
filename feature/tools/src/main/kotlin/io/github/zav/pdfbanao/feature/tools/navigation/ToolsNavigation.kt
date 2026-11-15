@@ -6,11 +6,15 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import io.github.zav.pdfbanao.core.data.PagePhoto
+import io.github.zav.pdfbanao.core.data.PagePhotos
 import io.github.zav.pdfbanao.feature.tools.PdfTool
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
 import io.github.zav.pdfbanao.feature.tools.lock.LockRoute
 import io.github.zav.pdfbanao.feature.tools.lock.UnlockRoute
+import io.github.zav.pdfbanao.feature.tools.photos.PdfToPhotosRoute
+import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerRoute
@@ -64,6 +68,32 @@ data class LockDestination(
 data class UnlockDestination(
     val documentId: Long,
 )
+
+/** Navigation address of PDF to photos (PRD F16), with the PDF's id in My PDFs. */
+@Serializable
+data class PdfToPhotosDestination(
+    val documentId: Long,
+)
+
+/**
+ * Navigation address of the "photos saved" screen, after PDF to photos (decision 027): the photos'
+ * folder in `Pictures/PDF Banao`, and each photo's address and page (from 0), in page order.
+ */
+@Serializable
+data class SavedPhotosDestination(
+    val folderName: String,
+    val photoUris: List<String>,
+    val pageIndexes: List<Int>,
+) {
+    constructor(photos: PagePhotos) : this(
+        folderName = photos.folderName,
+        photoUris = photos.photos.map { it.uri },
+        pageIndexes = photos.photos.map { it.pageIndex },
+    )
+
+    val photos: PagePhotos
+        get() = PagePhotos(folderName, photoUris.zip(pageIndexes, ::PagePhoto))
+}
 
 /** Navigation address of the "PDFs saved" screen, after a tool made several PDFs (decision 023). */
 @Serializable
@@ -147,6 +177,7 @@ fun NavGraphBuilder.toolScreens(
         )
     }
     passwordToolScreens(navController, onPdfSave)
+    photoToolScreens(navController, onHome)
     composable<SavedPdfsDestination> { backStackEntry ->
         SavedPdfsRoute(
             documentIds = backStackEntry.toRoute<SavedPdfsDestination>().documentIds,
@@ -173,6 +204,31 @@ private fun NavGraphBuilder.passwordToolScreens(
             documentId = backStackEntry.toRoute<UnlockDestination>().documentId,
             onBack = navController::popBackStack,
             onPdfSave = onPdfSave,
+        )
+    }
+}
+
+/** PDF to photos and its "photos saved" screen (PRD F16, decision 027). */
+private fun NavGraphBuilder.photoToolScreens(
+    navController: NavController,
+    onHome: () -> Unit,
+) {
+    composable<PdfToPhotosDestination> { backStackEntry ->
+        PdfToPhotosRoute(
+            documentId = backStackEntry.toRoute<PdfToPhotosDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPhotosSave = { photos ->
+                // With Home below it, like the "PDFs saved" screen.
+                navController.navigate(SavedPhotosDestination(photos)) {
+                    popUpTo<PickPdfsDestination> { inclusive = true }
+                }
+            },
+        )
+    }
+    composable<SavedPhotosDestination> { backStackEntry ->
+        SavedPhotosRoute(
+            photos = backStackEntry.toRoute<SavedPhotosDestination>().photos,
+            onDone = onHome,
         )
     }
 }
@@ -206,18 +262,11 @@ private fun NavController.goOnWith(
     }
     when (picking.tool) {
         PdfTool.Join -> navigate(JoinDestination(documentIds))
-
         PdfTool.TakeOutPages -> navigate(TakeOutPagesDestination(documentIds.single()))
-
         PdfTool.ArrangePages -> navigate(ArrangePdfDestination(documentIds.single()))
-
         PdfTool.MakeSmaller -> navigate(MakeSmallerDestination(documentIds.single()))
-
         PdfTool.Lock -> navigate(LockDestination(documentIds.single()))
-
         PdfTool.Unlock -> navigate(UnlockDestination(documentIds.single()))
-
-        // Built in task 4.7; Home doesn't open it yet.
-        PdfTool.PdfToPhotos -> Unit
+        PdfTool.PdfToPhotos -> navigate(PdfToPhotosDestination(documentIds.single()))
     }
 }

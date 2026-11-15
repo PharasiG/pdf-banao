@@ -606,4 +606,49 @@
     <string name="unlock_hint">इस PDF का पासवर्ड लिखें। नई PDF बिना पासवर्ड के खुलेगी।</string>
     <!-- TODO review -->
     <string name="unlock_working">पासवर्ड हटाया जा रहा है…</string>
+    <!-- PDF to photos -->
+    <!-- TODO review -->
+    <string name="photos_hint_one_page">यह पेज फ़ोटो बनेगा।</string>
+    <!-- TODO review -->
+    <plurals name="photos_hint_all">
+        <item quantity="one">%1$d पेज फ़ोटो बनेगा।</item>
+        <item quantity="other">सभी %1$d पेज फ़ोटो बनेंगे। या सिर्फ़ वे पेज टैप करें जो आपको चाहिए।</item>
+    </plurals>
+    <!-- TODO review -->
+    <plurals name="photos_hint_chosen">
+        <item quantity="one">%1$d पेज चुना गया। सिर्फ़ यही पेज फ़ोटो बनेगा।</item>
+        <item quantity="other">%1$d पेज चुने गए। सिर्फ़ यही पेज फ़ोटो बनेंगे।</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="photos_use_all_pages">सभी पेज लें</string>
+    <!-- TODO review -->
+    <plurals name="photos_make">
+        <item quantity="one">%1$d फ़ोटो बनाएँ</item>
+        <item quantity="other">%1$d फ़ोटो बनाएँ</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="photos_working">फ़ोटो बन रही हैं…</string>
+    <!-- TODO review -->
+    <string name="photos_quality_title">फ़ोटो की क्वालिटी</string>
+    <!-- TODO review -->
+    <string name="photos_quality_normal">सामान्य</string>
+    <!-- TODO review -->
+    <string name="photos_quality_normal_hint">WhatsApp के लिए अच्छी। फ़ाइलें छोटी।</string>
+    <!-- TODO review -->
+    <string name="photos_quality_high">ऊँची</string>
+    <!-- TODO review -->
+    <string name="photos_quality_high_hint">ज़्यादा साफ़, प्रिंट करने या ज़ूम करने के लिए। फ़ाइलें बड़ी।</string>
+    <!-- TODO review -->
+    <plurals name="saved_photos_title">
+        <item quantity="one">आपकी %1$d फ़ोटो सेव हो गई</item>
+        <item quantity="other">आपकी %1$d फ़ोटो सेव हो गईं</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="saved_photos_where">Pictures › PDF Banao › %1$s फ़ोल्डर में सेव हुईं</string>
+    <!-- TODO review -->
+    <string name="saved_photos_gallery">आप इन्हें अपनी गैलरी में भी देख सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="share_photos_title">फ़ोटो शेयर करें</string>
+    <!-- TODO review -->
+    <string name="saved_photo_page">पेज %1$d की फ़ोटो</string>
 </resources>
