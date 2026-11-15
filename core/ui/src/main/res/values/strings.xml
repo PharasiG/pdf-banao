@@ -8,8 +8,6 @@
     <string name="cancel">Cancel</string>
     <string name="delete">Delete</string>
     <string name="settings">Settings</string>
-    <!-- Shown when the user taps a button whose screen isn't built yet -->
-    <string name="coming_soon">Coming soon. This part of the app isn\'t ready yet.</string>
 
     <!-- Progress screen. %1$d = the page being worked on, %2$d = all pages. Example: "Page 7 of 30" -->
     <string name="progress_page_of">Page %1$d of %2$d</string>

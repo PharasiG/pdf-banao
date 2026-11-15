@@ -17,8 +17,6 @@
     <string name="delete">हटाएँ</string>
     <!-- TODO review -->
     <string name="settings">सेटिंग</string>
-    <!-- TODO review -->
-    <string name="coming_soon">जल्द आ रहा है। ऐप का यह हिस्सा अभी तैयार नहीं है।</string>
 
     <!-- Progress screen. %1$d = the page being worked on, %2$d = all pages. -->
     <!-- TODO review -->

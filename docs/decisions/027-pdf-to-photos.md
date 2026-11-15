@@ -3,7 +3,9 @@
 Decided in task 4.7 (16 Nov 2026).
 
 Home's **PDF to photos** tile now opens the tool (PRD F16: "Send a page as image on WhatsApp"). It is built on the
-shared tool steps (decision 021). With it, every Home tile opens something: no tile says "Coming soon" any more.
+shared tool steps (decision 021). With it, every Home tile opens something, so Home's "Coming soon" note (decisions
+003 and 021) was removed after the Milestone 4 check, with its `BUILT_TOOLS` list: Home's `when` now names every tool
+button, so a new button can't be forgotten (the app doesn't build until it does something).
 
 ## The steps
 1. **Pick a PDF** (the shared pick step). Locked PDFs can't be picked, as for the other tools.

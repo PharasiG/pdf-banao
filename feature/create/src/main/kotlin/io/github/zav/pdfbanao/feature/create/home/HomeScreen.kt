@@ -66,7 +66,7 @@ import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
  *
  * @param onPhotosPick called with the picked photos' (or scanned pages') addresses, in order. Not
  *   called if the user closes the picker or scanner without anything.
- * @param onToolOpen opens a tool from the Tools grid (one of [BUILT_TOOLS]).
+ * @param onToolOpen opens a tool from the Tools grid.
  */
 @Composable
 fun HomeRoute(
@@ -180,20 +180,11 @@ fun HomeScreen(
     onEvent: (HomeEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val comingSoonText = stringResource(R.string.coming_soon)
-    val currentOnEvent by rememberUpdatedState(onEvent)
     if (state.showScannerUnavailable) {
         ScannerUnavailableDialog(
             onPickFromGallery = { onEvent(HomeEvent.PickFromGalleryClick) },
             onDismiss = { onEvent(HomeEvent.ScannerUnavailableDismiss) },
         )
-    }
-    LaunchedEffect(state.showComingSoon) {
-        if (state.showComingSoon) {
-            snackbarHostState.showSnackbar(comingSoonText)
-            currentOnEvent(HomeEvent.ComingSoonShown)
-        }
     }
 
     val onButtonClick = { button: HomeButton -> onEvent(HomeEvent.ButtonClick(button)) }
@@ -206,7 +197,6 @@ fun HomeScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         HomeContent(
             recentPdfs = state.recentPdfs,

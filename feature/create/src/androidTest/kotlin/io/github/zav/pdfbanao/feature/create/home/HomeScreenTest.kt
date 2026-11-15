@@ -84,19 +84,6 @@ class HomeScreenTest {
     }
 
     @Test
-    fun showsComingSoonNoteThenSaysItWasShown() {
-        composeTestRule.mainClock.autoAdvance = false
-        showHome(HomeUiState(showComingSoon = true))
-
-        composeTestRule.mainClock.advanceTimeBy(1_000)
-        composeTestRule.onNodeWithText(text(R.string.coming_soon)).assertIsDisplayed()
-
-        // A short Snackbar stays for 4 seconds.
-        composeTestRule.mainClock.advanceTimeBy(10_000)
-        assertTrue(HomeEvent.ComingSoonShown in events)
-    }
-
-    @Test
     fun withoutTheScannerTheGalleryIsOffered() {
         val events = mutableListOf<HomeEvent>()
         composeTestRule.setContent {

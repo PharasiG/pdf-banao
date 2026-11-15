@@ -61,7 +61,6 @@ class HomeViewModelTest {
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MyPdfs))
         assertTrue(viewModel.state.value.openMyPdfs)
-        assertFalse(viewModel.state.value.showComingSoon)
 
         viewModel.onEvent(HomeEvent.MyPdfsOpened)
         assertFalse(viewModel.state.value.openMyPdfs)
@@ -75,13 +74,12 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun photosToPdfOpensThePhotoPickerInsteadOfComingSoon() = runTest {
+    fun photosToPdfOpensThePhotoPicker() = runTest {
         val viewModel = viewModel()
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PhotosToPdf))
 
         assertTrue(viewModel.state.value.openPhotoPicker)
-        assertFalse(viewModel.state.value.showComingSoon)
     }
 
     @Test
@@ -111,7 +109,6 @@ class HomeViewModelTest {
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.IdCard))
         assertTrue(viewModel.state.value.openIdCard)
-        assertFalse(viewModel.state.value.showComingSoon)
 
         viewModel.onEvent(HomeEvent.IdCardOpened)
         assertFalse(viewModel.state.value.openIdCard)
@@ -123,7 +120,6 @@ class HomeViewModelTest {
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Settings))
         assertTrue(viewModel.state.value.openSettings)
-        assertFalse(viewModel.state.value.showComingSoon)
 
         viewModel.onEvent(HomeEvent.SettingsOpened)
         assertFalse(viewModel.state.value.openSettings)
@@ -135,7 +131,6 @@ class HomeViewModelTest {
 
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Join))
         assertEquals(HomeButton.Join, viewModel.state.value.openTool)
-        assertFalse(viewModel.state.value.showComingSoon)
         viewModel.onEvent(HomeEvent.ToolOpened)
 
         assertEquals(null, viewModel.state.value.openTool)
@@ -148,7 +143,6 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.ArrangePages))
 
         assertEquals(HomeButton.ArrangePages, viewModel.state.value.openTool)
-        assertFalse(viewModel.state.value.showComingSoon)
     }
 
     @Test
@@ -158,7 +152,6 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MakeSmaller))
 
         assertEquals(HomeButton.MakeSmaller, viewModel.state.value.openTool)
-        assertFalse(viewModel.state.value.showComingSoon)
     }
 
     @Test
@@ -169,7 +162,6 @@ class HomeViewModelTest {
             viewModel.onEvent(HomeEvent.ButtonClick(button))
 
             assertEquals(button, viewModel.state.value.openTool)
-            assertFalse(viewModel.state.value.showComingSoon)
         }
     }
 
@@ -180,29 +172,26 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PdfToPhotos))
 
         assertEquals(HomeButton.PdfToPhotos, viewModel.state.value.openTool)
-        assertFalse(viewModel.state.value.showComingSoon)
     }
 
     @Test
-    fun noButtonSaysComingSoonAnyMore() = runTest {
-        // Task 4.7 built the last tool: every button opens something.
-        HomeButton.entries.forEach { button ->
+    fun everyToolInTheGridOpensItsTool() = runTest {
+        val tools = listOf(
+            HomeButton.MakeSmaller,
+            HomeButton.Join,
+            HomeButton.TakeOutPages,
+            HomeButton.ArrangePages,
+            HomeButton.PdfToPhotos,
+            HomeButton.Lock,
+            HomeButton.Unlock,
+        )
+        tools.forEach { button ->
             val viewModel = viewModel()
 
             viewModel.onEvent(HomeEvent.ButtonClick(button))
 
-            assertFalse("$button should not show Coming soon", viewModel.state.value.showComingSoon)
+            assertEquals(button, viewModel.state.value.openTool)
         }
-    }
-
-    @Test
-    fun comingSoonGoesAwayAfterItWasShown() = runTest {
-        val viewModel = viewModel()
-        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MyPdfs))
-
-        viewModel.onEvent(HomeEvent.ComingSoonShown)
-
-        assertFalse(viewModel.state.value.showComingSoon)
     }
 
     // Scan with camera (PRD F2)
@@ -214,7 +203,6 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Scan))
 
         assertTrue(viewModel.state.value.openScanner)
-        assertFalse(viewModel.state.value.showComingSoon)
 
         viewModel.onEvent(HomeEvent.ScannerOpened)
 

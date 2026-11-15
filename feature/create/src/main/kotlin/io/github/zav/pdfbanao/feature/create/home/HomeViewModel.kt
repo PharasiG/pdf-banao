@@ -16,8 +16,6 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     /** The newest PDFs in My PDFs, at most [RECENT_PDF_COUNT] (PRD §5: "Recent PDFs"). */
     val recentPdfs: List<PdfDocumentInfo> = emptyList(),
-    /** True while the "Coming soon" note is on screen. */
-    val showComingSoon: Boolean = false,
     /**
      * True when the photo picker should open.
      * [HomeRoute] opens it, then sends [HomeEvent.PhotoPickerOpened].
@@ -46,23 +44,11 @@ data class HomeUiState(
      */
     val openMyPdfs: Boolean = false,
     /**
-     * A tool from the Tools grid to open (one of [BUILT_TOOLS]).
+     * A tool from the Tools grid to open (Make PDF smaller … Remove password).
      * [HomeRoute] opens it, then sends [HomeEvent.ToolOpened].
      */
     val openTool: HomeButton? = null,
 )
-
-/** The Tools grid's tools that are built so far (docs/ROADMAP.md, Milestone 4). The others say "Coming soon". */
-val BUILT_TOOLS: Set<HomeButton> =
-    setOf(
-        HomeButton.MakeSmaller,
-        HomeButton.Join,
-        HomeButton.TakeOutPages,
-        HomeButton.ArrangePages,
-        HomeButton.PdfToPhotos,
-        HomeButton.Lock,
-        HomeButton.Unlock,
-    )
 
 /** How many PDFs "Recent PDFs" shows. */
 const val RECENT_PDF_COUNT = 3
@@ -89,9 +75,6 @@ sealed interface HomeEvent {
     data class ButtonClick(
         val button: HomeButton,
     ) : HomeEvent
-
-    /** The "Coming soon" note was shown and has gone away. */
-    data object ComingSoonShown : HomeEvent
 
     /** The photo picker was opened. */
     data object PhotoPickerOpened : HomeEvent
@@ -151,8 +134,6 @@ class HomeViewModel @Inject constructor(
         when (event) {
             is HomeEvent.ButtonClick -> onButtonClick(event.button)
 
-            HomeEvent.ComingSoonShown -> _state.update { it.copy(showComingSoon = false) }
-
             HomeEvent.PhotoPickerOpened -> _state.update { it.copy(openPhotoPicker = false) }
 
             HomeEvent.ScannerOpened -> _state.update { it.copy(openScanner = false) }
@@ -192,11 +173,11 @@ class HomeViewModel @Inject constructor(
 
             HomeButton.MyPdfs -> _state.update { it.copy(openMyPdfs = true) }
 
-            in BUILT_TOOLS -> _state.update { it.copy(openTool = button) }
-
-            // These screens aren't built yet, so their buttons say "Coming soon".
-            // As each tool is built (see docs/ROADMAP.md), it joins BUILT_TOOLS.
-            else -> _state.update { it.copy(showComingSoon = true) }
+            // The Tools grid (Milestone 4). Every button is named here, so a new one can't be
+            // forgotten: the app doesn't build until it does something.
+            HomeButton.MakeSmaller, HomeButton.Join, HomeButton.TakeOutPages,
+            HomeButton.ArrangePages, HomeButton.PdfToPhotos, HomeButton.Lock, HomeButton.Unlock,
+            -> _state.update { it.copy(openTool = button) }
         }
     }
 }
