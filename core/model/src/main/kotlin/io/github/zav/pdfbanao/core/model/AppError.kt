@@ -49,6 +49,12 @@ sealed interface AppError {
     /** The password typed for a locked PDF is not its password. */
     data object WrongPassword : AppError
 
+    /**
+     * "Lock with password" (PRD F15): a PDF password can't have some of the typed characters
+     * (like Urdu letters mixed with English ones), so other apps couldn't open the PDF with it.
+     */
+    data object PasswordNotUsable : AppError
+
     /** The file is not a PDF this phone can read, or it is damaged. */
     data object NotAPdf : AppError
 

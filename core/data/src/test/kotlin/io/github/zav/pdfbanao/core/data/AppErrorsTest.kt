@@ -2,6 +2,8 @@ package io.github.zav.pdfbanao.core.data
 
 import io.github.zav.pdfbanao.core.image.UnreadablePhotoException
 import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
+import io.github.zav.pdfbanao.core.pdf.PdfPasswordNotUsableException
 import java.io.FileNotFoundException
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -37,6 +39,18 @@ class AppErrorsTest {
         assertEquals(
             AppError.NotMadeSmaller(canTryMuchSmaller = false),
             NotMadeSmallerException(canTryMuchSmaller = false).toAppError(),
+        )
+    }
+
+    @Test
+    fun passwordsSayWhatIsWrongWithThem() {
+        assertEquals(AppError.WrongPassword, PdfPasswordException(wasWrong = true).toAppError())
+        assertEquals(AppError.PdfLocked, PdfPasswordException(wasWrong = false).toAppError())
+        assertEquals(
+            AppError.PasswordNotUsable,
+            PdfPasswordNotUsableException(
+                IllegalArgumentException("Prohibited character"),
+            ).toAppError(),
         )
     }
 

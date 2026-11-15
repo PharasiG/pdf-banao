@@ -26,7 +26,7 @@ data class PickPdfsUiState(
     val tool: PdfTool,
     /** True when more PDFs are picked for a tool already open (Join's "Add PDFs"): 1 is enough. */
     val isAdding: Boolean = false,
-    /** The PDFs in My PDFs, newest first. */
+    /** The PDFs in My PDFs, newest first. Remove password shows only the locked ones. */
     val documents: List<PdfDocumentInfo> = emptyList(),
     /** True until My PDFs has been read for the first time. */
     val isLoading: Boolean = true,
@@ -39,8 +39,11 @@ data class PickPdfsUiState(
      * [PickPdfsEvent.PickedHandled].
      */
     val picked: List<PdfDocumentInfo>? = null,
-    /** A locked PDF the tool can't use was tapped: a note says to remove its password first. */
-    val lockedPdf: PdfDocumentInfo? = null,
+    /**
+     * A PDF the tool can't use was picked ([PdfTool.canUse]): a note says why
+     * ([PdfTool.refusedNote]), like "“Bank.pdf” is locked. First remove its password…".
+     */
+    val refusedPdf: PdfDocumentInfo? = null,
     /** A problem to tell the user about, until [PickPdfsEvent.ErrorShown]. */
     val error: AppError? = null,
 ) {
@@ -75,7 +78,7 @@ sealed interface PickPdfsEvent {
     /** The screen has gone on to the tool with [PickPdfsUiState.picked]. */
     data object PickedHandled : PickPdfsEvent
 
-    data object LockedNoteShown : PickPdfsEvent
+    data object RefusedNoteShown : PickPdfsEvent
 
     data object ErrorShown : PickPdfsEvent
 
@@ -86,7 +89,8 @@ sealed interface PickPdfsEvent {
 /**
  * The first step of every tool (PRD §5): pick the PDF to work on, or for Join several, from My
  * PDFs or from anywhere on the phone ("Pick from your phone", which also adds it to My PDFs like
- * "Open a PDF" does, task 3.4). A locked PDF can only be picked by the tool that removes passwords.
+ * "Open a PDF" does, task 3.4). A locked PDF can only be picked by the tool that removes passwords,
+ * and that tool picks only locked PDFs ([PdfTool.canUse]).
  */
 @HiltViewModel(assistedFactory = PickPdfsViewModel.Factory::class)
 class PickPdfsViewModel @AssistedInject constructor(
@@ -103,13 +107,13 @@ class PickPdfsViewModel @AssistedInject constructor(
             PickPdfsUiState(
                 tool = tool,
                 isAdding = isAdding,
-                documents = all,
+                documents = if (tool.usesLockedPdfs) all.filter { it.isLocked } else all,
                 isLoading = false,
                 // PDFs that left the list (deleted outside the app) are no longer chosen.
                 selectedIds = choices.selectedIds.filter { it in ids },
                 isAddingFromPhone = choices.isAddingFromPhone,
                 picked = choices.picked,
-                lockedPdf = choices.lockedPdf,
+                refusedPdf = choices.refusedPdf,
                 error = choices.error,
             )
         }.stateIn(
@@ -134,7 +138,7 @@ class PickPdfsViewModel @AssistedInject constructor(
 
             PickPdfsEvent.PickedHandled -> choices.update { it.copy(picked = null) }
 
-            PickPdfsEvent.LockedNoteShown -> choices.update { it.copy(lockedPdf = null) }
+            PickPdfsEvent.RefusedNoteShown -> choices.update { it.copy(refusedPdf = null) }
 
             PickPdfsEvent.ErrorShown -> choices.update { it.copy(error = null) }
 
@@ -153,8 +157,8 @@ class PickPdfsViewModel @AssistedInject constructor(
         document: PdfDocumentInfo,
         isFromPhone: Boolean,
     ) {
-        if (document.isLocked && !tool.usesLockedPdfs) {
-            choices.update { it.copy(lockedPdf = document) }
+        if (!tool.canUse(document)) {
+            choices.update { it.copy(refusedPdf = document) }
             return
         }
         if (!tool.picksMany) {
@@ -203,7 +207,7 @@ class PickPdfsViewModel @AssistedInject constructor(
         val selectedIds: List<Long> = emptyList(),
         val isAddingFromPhone: Boolean = false,
         val picked: List<PdfDocumentInfo>? = null,
-        val lockedPdf: PdfDocumentInfo? = null,
+        val refusedPdf: PdfDocumentInfo? = null,
         val error: AppError? = null,
     )
 

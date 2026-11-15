@@ -17,6 +17,13 @@ Each question says: what was chosen for now, where (file or decision), and the o
   or **remember the last choice** (handy for someone who always uploads to the same portal, but one more thing that
   changes by itself).
 
+### 8. Should Lock with password ask for a password of a certain length? (task 4.6)
+- **Chosen for now:** **no rule**: any password of at least 1 character, typed twice. PRD F15 doesn't say; a rule is
+  one more thing to explain, and the owner of the file picks how safe it must be.
+- **Where:** `LockUiState.canStart` in `feature/tools/.../lock/LockViewModel.kt` (decision 026).
+- **Other options:** at least **4** characters (stops a 1-letter slip, still easy for older users); at least **6**
+  (safer, but some people will pick something they then forget, and nobody can open the file then).
+
 ## Answered
 
 ### 5. Should Delete on a PDF opened from elsewhere only take it off My PDFs? (task 3.4)

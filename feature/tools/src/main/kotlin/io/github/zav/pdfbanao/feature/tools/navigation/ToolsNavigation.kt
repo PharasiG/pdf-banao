@@ -9,6 +9,8 @@ import androidx.navigation.toRoute
 import io.github.zav.pdfbanao.feature.tools.PdfTool
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
+import io.github.zav.pdfbanao.feature.tools.lock.LockRoute
+import io.github.zav.pdfbanao.feature.tools.lock.UnlockRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerRoute
@@ -48,6 +50,18 @@ data class ArrangePdfDestination(
 /** Navigation address of Make PDF smaller (PRD F11), with the PDF's id in My PDFs. */
 @Serializable
 data class MakeSmallerDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Lock with password (PRD F15), with the PDF's id in My PDFs. */
+@Serializable
+data class LockDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Remove password (PRD F15), with the locked PDF's id in My PDFs. */
+@Serializable
+data class UnlockDestination(
     val documentId: Long,
 )
 
@@ -132,11 +146,33 @@ fun NavGraphBuilder.toolScreens(
             onPdfSave = onSmallerPdfSave,
         )
     }
+    passwordToolScreens(navController, onPdfSave)
     composable<SavedPdfsDestination> { backStackEntry ->
         SavedPdfsRoute(
             documentIds = backStackEntry.toRoute<SavedPdfsDestination>().documentIds,
             onPdfOpen = onPdfOpen,
             onDone = onHome,
+        )
+    }
+}
+
+/** Lock with password and Remove password (PRD F15, decision 026). */
+private fun NavGraphBuilder.passwordToolScreens(
+    navController: NavController,
+    onPdfSave: (documentId: Long) -> Unit,
+) {
+    composable<LockDestination> { backStackEntry ->
+        LockRoute(
+            documentId = backStackEntry.toRoute<LockDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfSave = onPdfSave,
+        )
+    }
+    composable<UnlockDestination> { backStackEntry ->
+        UnlockRoute(
+            documentId = backStackEntry.toRoute<UnlockDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfSave = onPdfSave,
         )
     }
 }
@@ -177,7 +213,11 @@ private fun NavController.goOnWith(
 
         PdfTool.MakeSmaller -> navigate(MakeSmallerDestination(documentIds.single()))
 
-        // Built in tasks 4.6 and 4.7; Home doesn't open them yet.
-        PdfTool.PdfToPhotos, PdfTool.Lock, PdfTool.Unlock -> Unit
+        PdfTool.Lock -> navigate(LockDestination(documentIds.single()))
+
+        PdfTool.Unlock -> navigate(UnlockDestination(documentIds.single()))
+
+        // Built in task 4.7; Home doesn't open it yet.
+        PdfTool.PdfToPhotos -> Unit
     }
 }

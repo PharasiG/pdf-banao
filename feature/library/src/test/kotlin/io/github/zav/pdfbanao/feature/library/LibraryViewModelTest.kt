@@ -418,6 +418,7 @@ class LibraryViewModelTest {
         override suspend fun addCreated(
             saved: SavedPdf,
             pageCount: Int,
+            isLocked: Boolean,
         ): PdfDocumentInfo = error("Not used by these tests")
 
         override suspend fun addOpened(uri: String): PdfDocumentInfo? {

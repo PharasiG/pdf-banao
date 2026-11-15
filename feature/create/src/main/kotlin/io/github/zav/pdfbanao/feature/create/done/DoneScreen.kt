@@ -122,8 +122,10 @@ private fun Context.handOver(
 
         DoneEvent.ShareClick -> tryToStart(share)
 
-        // The print screen opens on top of this Activity.
-        DoneEvent.PrintClick -> printPdf(this, document.uri, document.name, document.pageCount)
+        // The print screen opens on top of this Activity. It can't print a locked PDF.
+        DoneEvent.PrintClick -> if (!document.isLocked) {
+            printPdf(this, document.uri, document.name, document.pageCount)
+        }
 
         else -> Unit
     }
@@ -180,6 +182,9 @@ fun DoneScreen(
                     whatsAppApps = state.whatsAppApps,
                     isSavingCopy = state.isSavingCopy,
                     onEvent = onEvent,
+                    // Android's print screen can't print a PDF locked with a password: it
+                    // closes the app instead (decision 026).
+                    canPrint = !document.isLocked,
                 )
             }
         }

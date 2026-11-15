@@ -170,7 +170,7 @@ fun PickPdfsScreen(
             if (!state.isLoading && state.documents.isEmpty()) {
                 item(key = "empty") {
                     Text(
-                        text = stringResource(R.string.pick_no_pdfs),
+                        text = stringResource(state.tool.noPdfsText),
                         modifier = Modifier
                             .widthIn(max = 640.dp)
                             .fillMaxWidth()
@@ -202,7 +202,7 @@ private fun Top(
     ) {
         val tool = state.tool
         Text(
-            text = stringResource(if (tool.picksMany) R.string.pick_many else R.string.pick_one),
+            text = stringResource(tool.pickHeading),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
         )
@@ -230,7 +230,7 @@ private fun Top(
         }
         if (state.documents.isNotEmpty()) {
             Text(
-                text = stringResource(R.string.pick_your_pdfs),
+                text = stringResource(tool.yourPdfsHeading),
                 modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -302,7 +302,23 @@ private fun NextBar(
     }
 }
 
-/** "“Bank.pdf” is locked…" and problem messages, at the bottom. */
+/** "Pick a PDF"; "Pick the PDFs" for Join; "Pick a locked PDF" for Remove password. */
+private val PdfTool.pickHeading: Int
+    get() = when {
+        picksMany -> R.string.pick_many
+        usesLockedPdfs -> R.string.pick_one_locked
+        else -> R.string.pick_one
+    }
+
+/** The heading over My PDFs: "Your PDFs", or "Your locked PDFs" for Remove password. */
+private val PdfTool.yourPdfsHeading: Int
+    get() = if (usesLockedPdfs) R.string.pick_your_locked_pdfs else R.string.pick_your_pdfs
+
+/** What the list says when it has no PDFs the tool can use. */
+private val PdfTool.noPdfsText: Int
+    get() = if (usesLockedPdfs) R.string.pick_no_locked_pdfs else R.string.pick_no_pdfs
+
+/** "“Bank.pdf” is locked…" (a PDF the tool can't use) and problem messages, at the bottom. */
 @Composable
 private fun ShowNotes(
     state: PickPdfsUiState,
@@ -310,15 +326,15 @@ private fun ShowNotes(
     onEvent: (PickPdfsEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val lockedText = state.lockedPdf?.let { stringResource(R.string.pick_locked, it.name) }
-    LaunchedEffect(lockedText) {
-        if (lockedText != null) {
+    val refusedText = state.refusedPdf?.let { stringResource(state.tool.refusedNote, it.name) }
+    LaunchedEffect(refusedText) {
+        if (refusedText != null) {
             snackbarHostState.showSnackbar(
-                message = lockedText,
+                message = refusedText,
                 withDismissAction = true,
                 duration = SnackbarDuration.Long,
             )
-            currentOnEvent(PickPdfsEvent.LockedNoteShown)
+            currentOnEvent(PickPdfsEvent.RefusedNoteShown)
         }
     }
     val errorText = state.error?.message()

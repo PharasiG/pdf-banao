@@ -77,6 +77,15 @@ class RoomDocumentRepositoryTest {
     }
 
     @Test
+    fun aLockedPdfTheAppMadeIsKeptAsLocked() = runTest {
+        val added = repository.addCreated(saved("Bills_locked.pdf"), pageCount = 3, isLocked = true)
+
+        assertTrue(added.isLocked)
+        assertEquals(3, added.pageCount)
+        assertTrue(checkNotNull(repository.get(added.id)).isLocked)
+    }
+
+    @Test
     fun eachPdfGetsItsOwnId() = runTest {
         val first = repository.addCreated(saved("One.pdf"), pageCount = 1)
         val second = repository.addCreated(saved("Two.pdf"), pageCount = 1)

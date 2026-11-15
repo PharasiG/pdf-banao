@@ -17,4 +17,6 @@ dependencies {
     implementation(libs.reorderable)
 
     testImplementation(libs.kotlinx.coroutines.test)
+    // Tests make the PDF engine's password problems (a wrong password) happen.
+    testImplementation(project(":core:pdf"))
 }

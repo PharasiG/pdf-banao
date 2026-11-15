@@ -197,6 +197,7 @@ class DoneViewModelTest {
         override suspend fun addCreated(
             saved: SavedPdf,
             pageCount: Int,
+            isLocked: Boolean,
         ): PdfDocumentInfo = error("Not used")
     }
 

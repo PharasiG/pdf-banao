@@ -43,10 +43,14 @@ interface NewPdfSaver {
     ): List<PdfDocumentInfo>
 }
 
-/** A PDF [NewPdfSaver.makeAndSave]'s `make` has written: the [file] and its [pageCount]. */
+/**
+ * A PDF [NewPdfSaver.makeAndSave]'s `make` has written: the [file] and its [pageCount].
+ * [isLocked]: it opens only with a password ("Lock with password"), as My PDFs then shows.
+ */
 data class MadePdf(
     val file: File,
     val pageCount: Int,
+    val isLocked: Boolean = false,
 )
 
 /** [NewPdfSaver] with a work folder from [FileStore]. */
@@ -73,7 +77,7 @@ internal class WorkFolderNewPdfSaver @Inject constructor(
                 val saved = pdfFolder.save(pdf.file, name)
                 // The PDF is in the folder now, so it goes into My PDFs even if Cancel comes now.
                 withContext(NonCancellable) {
-                    documents.addCreated(saved, pageCount = pdf.pageCount)
+                    documents.addCreated(saved, pageCount = pdf.pageCount, isLocked = pdf.isLocked)
                 }
             }
         } finally {

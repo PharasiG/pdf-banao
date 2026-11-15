@@ -51,6 +51,7 @@ import io.github.zav.pdfbanao.core.model.PdfThumbnail
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 import io.github.zav.pdfbanao.core.ui.text.pagesAndSize
+import io.github.zav.pdfbanao.feature.tools.PickedPdf
 
 // The parts of the Make PDF smaller screen: the picked PDF and the choices.
 
@@ -108,52 +109,6 @@ internal fun SmallerChoices(
 
 private val LEVELS = listOf(SmallerOption.Less, SmallerOption.Medium, SmallerOption.Much)
 private val SIZES = SmallerOption.entries - LEVELS.toSet()
-
-/** The first page, the name, and "7 pages · 4.2 MB". */
-@Composable
-private fun PickedPdf(document: PdfDocumentInfo) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Surface(
-            modifier = Modifier
-                .size(width = 56.dp, height = 72.dp)
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant,
-                    MaterialTheme.shapes.extraSmall,
-                ),
-            shape = MaterialTheme.shapes.extraSmall,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ) {
-            val icon = painterResource(R.drawable.ic_picture_as_pdf)
-            AsyncImage(
-                model = PdfThumbnail(document.uri, document.sizeBytes),
-                // The name next to it says which PDF it is.
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                placeholder = icon,
-                error = icon,
-            )
-        }
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = document.name,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(text = pagesAndSize(document), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
-}
 
 @Composable
 private fun Heading(

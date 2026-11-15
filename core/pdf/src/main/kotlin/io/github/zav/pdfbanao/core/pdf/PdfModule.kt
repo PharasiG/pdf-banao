@@ -29,4 +29,7 @@ internal interface PdfModule {
 
     @Binds
     fun pdfShrinker(shrinker: PdfBoxShrinker): PdfShrinker
+
+    @Binds
+    fun pdfLocker(locker: PdfBoxLocker): PdfLocker
 }

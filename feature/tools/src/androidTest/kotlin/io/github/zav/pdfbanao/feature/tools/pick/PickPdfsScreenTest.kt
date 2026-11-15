@@ -128,9 +128,28 @@ class PickPdfsScreenTest {
     @Test
     fun aLockedPdfNoteSaysToRemoveItsPasswordFirst() {
         val locked = bills.copy(isLocked = true)
-        showScreen(stateFor(PdfTool.MakeSmaller, locked).copy(lockedPdf = locked))
+        showScreen(stateFor(PdfTool.MakeSmaller, locked).copy(refusedPdf = locked))
 
         composeTestRule.onNodeWithText(context.getString(R.string.pick_locked, "Bills.pdf"))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun lockWithPasswordSaysAPdfAlreadyHasOne() {
+        val locked = bills.copy(isLocked = true)
+        showScreen(stateFor(PdfTool.Lock, locked).copy(refusedPdf = locked))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.pick_already_locked, "Bills.pdf"))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun removePasswordAsksForALockedPdfAndSaysWhenOneHasNoPassword() {
+        showScreen(stateFor(PdfTool.Unlock).copy(refusedPdf = bills))
+
+        composeTestRule.onNodeWithText(text(R.string.pick_one_locked)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.pick_no_locked_pdfs)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.pick_not_locked, "Bills.pdf"))
             .assertIsDisplayed()
     }
 

@@ -162,6 +162,18 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun lockAndRemovePasswordOpenTheirTools() = runTest {
+        listOf(HomeButton.Lock, HomeButton.Unlock).forEach { button ->
+            val viewModel = viewModel()
+
+            viewModel.onEvent(HomeEvent.ButtonClick(button))
+
+            assertEquals(button, viewModel.state.value.openTool)
+            assertFalse(viewModel.state.value.showComingSoon)
+        }
+    }
+
+    @Test
     fun everyOtherButtonShowsComingSoon() = runTest {
         val built = setOf(
             HomeButton.PhotosToPdf,
@@ -239,7 +251,7 @@ class HomeViewModelTest {
         viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Join))
         viewModel.onEvent(HomeEvent.ComingSoonShown)
 
-        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.Lock))
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.PdfToPhotos))
 
         assertTrue(viewModel.state.value.showComingSoon)
     }

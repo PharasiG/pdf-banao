@@ -81,10 +81,27 @@ class PickPdfsViewModelTest {
         runCurrent()
 
         assertNull(viewModel.state.value.picked)
-        assertEquals(statement, viewModel.state.value.lockedPdf)
-        viewModel.onEvent(PickPdfsEvent.LockedNoteShown)
+        assertEquals(statement, viewModel.state.value.refusedPdf)
+        viewModel.onEvent(PickPdfsEvent.RefusedNoteShown)
         runCurrent()
-        assertNull(viewModel.state.value.lockedPdf)
+        assertNull(viewModel.state.value.refusedPdf)
+    }
+
+    @Test
+    fun lockWithPasswordDoesNotPickAPdfThatIsAlreadyLocked() = runTest {
+        repository.documents.value = listOf(statement, bills)
+        val viewModel = viewModel(PdfTool.Lock)
+
+        viewModel.onEvent(PickPdfsEvent.PdfClick(statement))
+        runCurrent()
+
+        assertNull(viewModel.state.value.picked)
+        assertEquals(statement, viewModel.state.value.refusedPdf)
+
+        viewModel.onEvent(PickPdfsEvent.PdfClick(bills))
+        runCurrent()
+
+        assertEquals(listOf(bills), viewModel.state.value.picked)
     }
 
     @Test
@@ -96,6 +113,27 @@ class PickPdfsViewModelTest {
         runCurrent()
 
         assertEquals(listOf(statement), viewModel.state.value.picked)
+    }
+
+    @Test
+    fun removePasswordShowsOnlyTheLockedPdfs() = runTest {
+        repository.documents.value = listOf(marksheet, statement, bills)
+
+        val state = viewModel(PdfTool.Unlock).state.value
+
+        assertEquals(listOf(statement), state.documents)
+    }
+
+    @Test
+    fun removePasswordDoesNotPickAPdfFromThePhoneWithoutAPassword() = runTest {
+        val viewModel = viewModel(PdfTool.Unlock)
+        repository.opened = bills
+
+        viewModel.onEvent(PickPdfsEvent.FromPhonePick("content://elsewhere/1"))
+        runCurrent()
+
+        assertNull(viewModel.state.value.picked)
+        assertEquals(bills, viewModel.state.value.refusedPdf)
     }
 
     @Test
@@ -234,6 +272,7 @@ class PickPdfsViewModelTest {
         override suspend fun addCreated(
             saved: SavedPdf,
             pageCount: Int,
+            isLocked: Boolean,
         ): PdfDocumentInfo = error("Not used by these tests")
 
         override suspend fun addOpened(uri: String): PdfDocumentInfo? {

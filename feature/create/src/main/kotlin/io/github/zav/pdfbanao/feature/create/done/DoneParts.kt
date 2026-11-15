@@ -36,7 +36,7 @@ import io.github.zav.pdfbanao.core.ui.text.message
 /**
  * What to do with the PDF next, one big button per line, so long Hindi words and big fonts fit.
  * WhatsApp comes first, because that is where most PDFs go (PRD §2). Without WhatsApp, Share is
- * the main button.
+ * the main button. [canPrint] is false for a PDF locked with a password: no Print button.
  */
 @Composable
 internal fun DoneActions(
@@ -44,6 +44,7 @@ internal fun DoneActions(
     isSavingCopy: Boolean,
     onEvent: (DoneEvent) -> Unit,
     modifier: Modifier = Modifier,
+    canPrint: Boolean = true,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -74,11 +75,13 @@ internal fun DoneActions(
             onClick = { onEvent(DoneEvent.SaveAsClick) },
             enabled = !isSavingCopy,
         )
-        DoneButton(
-            label = stringResource(R.string.print),
-            icon = R.drawable.ic_print,
-            onClick = { onEvent(DoneEvent.PrintClick) },
-        )
+        if (canPrint) {
+            DoneButton(
+                label = stringResource(R.string.print),
+                icon = R.drawable.ic_print,
+                onClick = { onEvent(DoneEvent.PrintClick) },
+            )
+        }
         DoneButton(
             label = stringResource(R.string.make_another),
             icon = R.drawable.ic_add,

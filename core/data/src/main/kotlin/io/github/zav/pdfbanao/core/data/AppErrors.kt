@@ -3,6 +3,7 @@ package io.github.zav.pdfbanao.core.data
 import io.github.zav.pdfbanao.core.image.UnreadablePhotoException
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
+import io.github.zav.pdfbanao.core.pdf.PdfPasswordNotUsableException
 import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
 import java.io.FileNotFoundException
 
@@ -22,6 +23,8 @@ internal fun Throwable.toAppError(): AppError = when {
     this is UnreadablePhotoException -> AppError.UnreadablePhoto
 
     this is PdfPasswordException -> if (wasWrong) AppError.WrongPassword else AppError.PdfLocked
+
+    this is PdfPasswordNotUsableException -> AppError.PasswordNotUsable
 
     this is UnreadablePdfException -> AppError.NotAPdf
 

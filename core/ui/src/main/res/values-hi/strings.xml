@@ -232,6 +232,8 @@
     <!-- TODO review -->
     <string name="error_wrong_password">यह पासवर्ड सही नहीं है। जाँचकर फिर से कोशिश करें।</string>
     <!-- TODO review -->
+    <string name="error_password_not_usable">यह पासवर्ड PDF के लिए इस्तेमाल नहीं हो सकता। कृपया कोई दूसरा पासवर्ड चुनें।</string>
+    <!-- TODO review -->
     <string name="error_not_a_pdf">यह फ़ाइल नहीं खुल सकती। हो सकता है यह खराब हो, या PDF न हो।</string>
     <!-- TODO review (from PRD §7) -->
     <string name="error_unknown">कुछ गड़बड़ हुई। फिर से कोशिश करें।</string>
@@ -441,6 +443,16 @@
     <!-- TODO review -->
     <string name="pick_locked">“%1$s” लॉक है। पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ।</string>
     <!-- TODO review -->
+    <string name="pick_already_locked">“%1$s” पर पहले से पासवर्ड है। इसे बदलने के लिए पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ।</string>
+    <!-- TODO review -->
+    <string name="pick_not_locked">“%1$s” पर कोई पासवर्ड नहीं है। यह बिना पासवर्ड के ही खुलती है।</string>
+    <!-- TODO review -->
+    <string name="pick_one_locked">लॉक PDF चुनें</string>
+    <!-- TODO review -->
+    <string name="pick_your_locked_pdfs">आपकी लॉक PDF</string>
+    <!-- TODO review -->
+    <string name="pick_no_locked_pdfs">ऐप में कोई लॉक PDF नहीं है। ढूँढने के लिए “फ़ोन से चुनें” पर टैप करें।</string>
+    <!-- TODO review -->
     <string name="next">आगे</string>
     <!-- TODO review -->
     <string name="pick_add">जोड़ें</string>
@@ -572,4 +584,26 @@
     <string name="smaller_before_after">पहले: %1$s → अब: %2$s</string>
     <!-- TODO review -->
     <string name="smaller_text_note">इतना छोटा करने के बाद इस PDF का टेक्स्ट शायद सिलेक्ट नहीं हो पाएगा।</string>
+
+    <!-- Lock with password -->
+    <!-- TODO review -->
+    <string name="lock_hint">नई PDF के लिए पासवर्ड लिखें। यह PDF सिर्फ़ इसी पासवर्ड से खुलेगी।</string>
+    <!-- TODO review -->
+    <string name="lock_new_password">नया पासवर्ड</string>
+    <!-- TODO review -->
+    <string name="lock_password_again">पासवर्ड फिर से लिखें</string>
+    <!-- TODO review -->
+    <string name="lock_passwords_differ">दोनों पासवर्ड एक जैसे नहीं हैं। कृपया दोनों फिर से लिखें।</string>
+    <!-- TODO review (from PRD F15) -->
+    <string name="lock_warning">अगर आप यह पासवर्ड भूल गए, तो कोई भी यह फ़ाइल नहीं खोल पाएगा — हम भी नहीं।</string>
+    <!-- TODO review -->
+    <string name="lock_warning_tip">इसे कहीं लिखकर सुरक्षित रखें।</string>
+    <!-- TODO review -->
+    <string name="lock_working">आपकी PDF लॉक की जा रही है…</string>
+
+    <!-- Remove password -->
+    <!-- TODO review -->
+    <string name="unlock_hint">इस PDF का पासवर्ड लिखें। नई PDF बिना पासवर्ड के खुलेगी।</string>
+    <!-- TODO review -->
+    <string name="unlock_working">पासवर्ड हटाया जा रहा है…</string>
 </resources>

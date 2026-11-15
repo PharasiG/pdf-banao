@@ -46,6 +46,9 @@ internal interface ToolBindings {
 
     @Binds
     fun makePdfSmaller(makePdfSmaller: WorkFolderMakePdfSmaller): MakePdfSmaller
+
+    @Binds
+    fun pdfPasswords(pdfPasswords: WorkFolderPdfPasswords): PdfPasswords
 }
 
 /** Tells Hilt which classes do the file work. */

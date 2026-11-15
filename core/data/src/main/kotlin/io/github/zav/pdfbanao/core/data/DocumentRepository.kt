@@ -24,10 +24,14 @@ interface DocumentRepository {
     /** The PDF with this [id], or null if it is not in the list. */
     suspend fun get(id: Long): PdfDocumentInfo?
 
-    /** Adds a PDF the app has just made and saved, with today's date. */
+    /**
+     * Adds a PDF the app has just made and saved, with today's date. [isLocked]: it opens only
+     * with a password ("Lock with password").
+     */
     suspend fun addCreated(
         saved: SavedPdf,
         pageCount: Int,
+        isLocked: Boolean = false,
     ): PdfDocumentInfo
 
     /**
@@ -88,6 +92,7 @@ internal class RoomDocumentRepository @Inject constructor(
     override suspend fun addCreated(
         saved: SavedPdf,
         pageCount: Int,
+        isLocked: Boolean,
     ): PdfDocumentInfo {
         val row = DocumentEntity(
             uri = saved.uri,
@@ -96,6 +101,7 @@ internal class RoomDocumentRepository @Inject constructor(
             pageCount = pageCount,
             createdAt = clock.millis(),
             source = DocumentSource.Created.name,
+            isLocked = isLocked,
         )
         val id = dao.insert(row)
         return row.copy(id = id).toInfo()

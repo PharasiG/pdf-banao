@@ -51,6 +51,8 @@ val AppError.messageRes: Int
 
         AppError.WrongPassword -> R.string.error_wrong_password
 
+        AppError.PasswordNotUsable -> R.string.error_password_not_usable
+
         AppError.NotAPdf -> R.string.error_not_a_pdf
 
         AppError.Unknown -> R.string.error_unknown

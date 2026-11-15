@@ -5,6 +5,7 @@ import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
 import java.io.FileNotFoundException
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -34,9 +35,9 @@ class ToolJobFlowTest {
         isLocked = false,
     )
 
-    private fun TestScope.flow(): ToolJobFlow {
+    private fun TestScope.flow(fieldErrors: Set<AppError> = emptySet()): ToolJobFlow {
         jobRunner = JobRunner(backgroundScope)
-        return ToolJobFlow(backgroundScope, jobRunner, permission)
+        return ToolJobFlow(backgroundScope, jobRunner, permission, fieldErrors)
     }
 
     @Test
@@ -103,6 +104,44 @@ class ToolJobFlowTest {
         assertEquals(AppError.FileNotFound, flow.state.value.error)
         flow.onEvent(ToolJobEvent.ErrorShown)
         assertNull(flow.state.value.error)
+    }
+
+    @Test
+    fun aProblemWithWhatWasTypedIsForTheBoxUntilTheUserTypesAgain() = runTest {
+        val flow = flow(fieldErrors = setOf(AppError.WrongPassword))
+
+        flow.start { throw PdfPasswordException(wasWrong = true) }
+        runCurrent()
+
+        assertFalse(flow.state.value.isWorking)
+        assertEquals(AppError.WrongPassword, flow.state.value.fieldError)
+        assertNull(flow.state.value.error)
+        flow.clearFieldError()
+        assertNull(flow.state.value.fieldError)
+    }
+
+    @Test
+    fun aProblemWithWhatWasTypedGoesAwayWhenStartingAgain() = runTest {
+        val flow = flow(fieldErrors = setOf(AppError.WrongPassword))
+        flow.start { throw PdfPasswordException(wasWrong = true) }
+        runCurrent()
+
+        flow.start { awaitCancellation() }
+        runCurrent()
+
+        assertTrue(flow.state.value.isWorking)
+        assertNull(flow.state.value.fieldError)
+    }
+
+    @Test
+    fun otherProblemsStillShowAsNotes() = runTest {
+        val flow = flow(fieldErrors = setOf(AppError.WrongPassword))
+
+        flow.start { throw FileNotFoundException("Gone") }
+        runCurrent()
+
+        assertEquals(AppError.FileNotFound, flow.state.value.error)
+        assertNull(flow.state.value.fieldError)
     }
 
     @Test

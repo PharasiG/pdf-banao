@@ -398,6 +398,7 @@ class WorkFolderPhotosToPdfTest {
         override suspend fun addCreated(
             saved: SavedPdf,
             pageCount: Int,
+            isLocked: Boolean,
         ): PdfDocumentInfo {
             added += saved to pageCount
             return info(saved.fileName, pageCount)

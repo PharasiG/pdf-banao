@@ -164,6 +164,15 @@ class DoneScreenTest {
     }
 
     @Test
+    fun aLockedPdfHasNoPrintButton() {
+        // Android's print screen can't print a PDF locked with a password (decision 026).
+        showScreen(DoneUiState(document = document.copy(isLocked = true)))
+
+        composeTestRule.onNodeWithText(text(R.string.print)).assertDoesNotExist()
+        assertEquals(DoneEvent.OpenClick, tap(text(R.string.open)))
+    }
+
+    @Test
     fun saveAsWaitsWhileACopyIsBeingSaved() {
         showScreen(DoneUiState(document = document, isSavingCopy = true))
 

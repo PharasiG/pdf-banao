@@ -34,6 +34,12 @@ data class ToolJobState(
     val showPermissionNeeded: Boolean = false,
     /** A problem to tell the user about, until [ToolJobEvent.ErrorShown]. */
     val error: AppError? = null,
+    /**
+     * A problem with what the user typed, like a wrong password: the screen shows it under the
+     * box, not as a note at the bottom ([ToolJobFlow]'s `fieldErrors`). It stays until the user
+     * types again ([ToolJobFlow.clearFieldError]) or starts again.
+     */
+    val fieldError: AppError? = null,
 )
 
 /** What the user (or the screen) does about a tool's work. Each tool's screen passes them on. */
@@ -65,11 +71,15 @@ sealed interface ToolJobEvent {
  * [ToolJobEvent]s on.
  *
  * @param scope the ViewModel's scope, for following the work.
+ * @param fieldErrors the problems the tool's screen shows under a box the user typed in, like
+ *   [AppError.WrongPassword]: they become [ToolJobState.fieldError] instead of
+ *   [ToolJobState.error].
  */
 class ToolJobFlow(
     private val scope: CoroutineScope,
     private val jobRunner: JobRunner,
     private val storagePermission: StoragePermission,
+    private val fieldErrors: Set<AppError> = emptySet(),
 ) {
     private val _state = MutableStateFlow(ToolJobState())
     val state: StateFlow<ToolJobState> = _state.asStateFlow()
@@ -118,6 +128,11 @@ class ToolJobFlow(
         }
     }
 
+    /** The user typed in the box again: [ToolJobState.fieldError] goes away. */
+    fun clearFieldError() {
+        _state.update { it.copy(fieldError = null) }
+    }
+
     /** Stops the work, if it runs, without changing the screen (the screen is gone). */
     fun stop() {
         job?.cancel()
@@ -148,7 +163,15 @@ class ToolJobFlow(
     private fun run(work: ToolWork) {
         val started = jobRunner.start(keepGoingInBackground = true, work = work)
         job = started
-        _state.update { it.copy(isWorking = true, progress = null, savedPdfs = null, error = null) }
+        _state.update {
+            it.copy(
+                isWorking = true,
+                progress = null,
+                savedPdfs = null,
+                error = null,
+                fieldError = null,
+            )
+        }
         following = scope.launch { follow(started) }
     }
 
@@ -168,7 +191,13 @@ class ToolJobFlow(
             val stopped = it.copy(isWorking = false, progress = null)
             when (end) {
                 is JobStatus.Done -> stopped.copy(savedPdfs = end.result)
-                is JobStatus.Failed -> stopped.copy(error = end.error)
+
+                is JobStatus.Failed -> if (end.error in fieldErrors) {
+                    stopped.copy(fieldError = end.error)
+                } else {
+                    stopped.copy(error = end.error)
+                }
+
                 else -> stopped
             }
         }

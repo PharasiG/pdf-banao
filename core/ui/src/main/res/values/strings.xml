@@ -160,6 +160,8 @@
     <string name="error_not_made_smaller">This PDF is already as small as it can be. You can use it as it is.</string>
     <string name="error_pdf_locked">This PDF is locked with a password. Type its password to open it.</string>
     <string name="error_wrong_password">That password isn’t right. Please check it and try again.</string>
+    <!-- Lock with password: PDF passwords can't have some characters, like Urdu letters mixed with English ones -->
+    <string name="error_password_not_usable">This password can’t be used for a PDF. Please choose another one.</string>
     <string name="error_not_a_pdf">This file can’t be opened. It may be damaged, or it may not be a PDF.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
 
@@ -351,6 +353,14 @@
     <string name="pick_no_pdfs">No PDFs in the app yet. Tap “Pick from your phone” to find one.</string>
     <!-- A locked PDF was tapped in a tool that can't use it. %1$s = its name. -->
     <string name="pick_locked">“%1$s” is locked. First remove its password with “Remove password”.</string>
+    <!-- Lock with password: a PDF that already has a password was tapped. %1$s = its name. -->
+    <string name="pick_already_locked">“%1$s” already has a password. To change it, first remove it with “Remove password”.</string>
+    <!-- Remove password: a PDF without a password was picked. %1$s = its name. -->
+    <string name="pick_not_locked">“%1$s” has no password. It already opens without one.</string>
+    <!-- Remove password: the heading, and the heading over the locked PDFs in My PDFs -->
+    <string name="pick_one_locked">Pick a locked PDF</string>
+    <string name="pick_your_locked_pdfs">Your locked PDFs</string>
+    <string name="pick_no_locked_pdfs">No locked PDFs in the app. Tap “Pick from your phone” to find one.</string>
     <!-- Button: go on to the next step -->
     <string name="next">Next</string>
     <!-- Instead of Next, when picking more PDFs for Join ("Add PDFs") -->
@@ -464,4 +474,22 @@
     <string name="smaller_before_after">Before: %1$s → After: %2$s</string>
     <!-- Done screen, when the pages had to become pictures to get this small (PRD F11) -->
     <string name="smaller_text_note">Text in this PDF may not be selectable after making it this small.</string>
+
+    <!-- Lock with password (PRD F15). The title and the big button are "tool_lock". -->
+    <string name="lock_hint">Type a password for the new PDF. It will open only with this password.</string>
+    <!-- The two password boxes -->
+    <string name="lock_new_password">New password</string>
+    <string name="lock_password_again">Type the password again</string>
+    <!-- Under the second box when the two passwords are different -->
+    <string name="lock_passwords_differ">The two passwords are not the same. Please type them again.</string>
+    <!-- The warning (PRD F15), and a tip under it -->
+    <string name="lock_warning">If you forget this password, nobody can open this file — not even us.</string>
+    <string name="lock_warning_tip">Write it down and keep it somewhere safe.</string>
+    <!-- Progress screen title -->
+    <string name="lock_working">Locking your PDF…</string>
+
+    <!-- Remove password (PRD F15). The title and the big button are "tool_unlock"; the box is "password". -->
+    <string name="unlock_hint">Type this PDF’s password. The new PDF will open without a password.</string>
+    <!-- Progress screen title -->
+    <string name="unlock_working">Removing the password…</string>
 </resources>

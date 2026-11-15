@@ -14,3 +14,11 @@ quality 70. All metadata was removed, including GPS location.
 `photo_exif_rotate90.jpg` is a landscape photo stored turned on its side, with the EXIF
 Orientation tag set to 6 ("turn 90° clockwise to show"). Phones save photos like this when they
 are held sideways. Code that ignores EXIF will show it sideways.
+
+# Sample PDF locked with a password
+
+`locked_test123.pdf` (1.6 KB) was made for task 4.6 by `../make_locked_sample.py` (not PdfBox, so the
+"Remove password" tests read a PDF locked by another program). It has 3 pages with the text
+"Page N of 3 - Bank statement" and the title "Locked sample". It is locked the way many bank
+statements are: RC4 with a 128-bit key (security handler revision 3). Passwords: `test123` (to
+open it) and `owner456` (owner). Nothing in it is copied from anywhere.
