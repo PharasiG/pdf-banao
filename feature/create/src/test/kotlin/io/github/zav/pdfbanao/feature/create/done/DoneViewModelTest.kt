@@ -34,8 +34,12 @@ class DoneViewModelTest {
     private val whatsAppApps = FakeWhatsAppApps()
     private val saveAs = FakeSaveAs()
 
-    private fun TestScope.viewModel(documentId: Long = SAVED.id) = DoneViewModel(
+    private fun TestScope.viewModel(
+        documentId: Long = SAVED.id,
+        madeSmaller: MadeSmaller? = null,
+    ) = DoneViewModel(
         documentId,
+        madeSmaller,
         documents,
         whatsAppApps,
         JobRunner(backgroundScope),
@@ -49,6 +53,18 @@ class DoneViewModelTest {
 
         assertEquals(SAVED, viewModel.state.value.document)
         assertFalse(viewModel.state.value.isGone)
+    }
+
+    @Test
+    fun aPdfMadeSmallerKeepsWhatTheScreenSaysAboutIt() = runTest {
+        val madeSmaller = MadeSmaller(sizeBeforeBytes = 4_200_000, textBecamePictures = true)
+
+        val viewModel = viewModel(madeSmaller = madeSmaller)
+        runCurrent()
+
+        assertEquals(madeSmaller, viewModel.state.value.madeSmaller)
+        assertEquals(SAVED, viewModel.state.value.document)
+        assertNull(viewModel().state.value.madeSmaller)
     }
 
     @Test

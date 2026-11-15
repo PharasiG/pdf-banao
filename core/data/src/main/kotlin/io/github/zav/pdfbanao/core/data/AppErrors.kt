@@ -25,8 +25,13 @@ internal fun Throwable.toAppError(): AppError = when {
 
     this is UnreadablePdfException -> AppError.NotAPdf
 
-    this is TargetSizeNotReachedException ->
-        AppError.TargetSizeNotReached(targetBytes = targetBytes, smallestBytes = smallestBytes)
+    this is TargetSizeNotReachedException -> AppError.TargetSizeNotReached(
+        targetBytes = targetBytes,
+        smallestBytes = smallestBytes,
+        fromPhotos = fromPhotos,
+    )
+
+    this is NotMadeSmallerException -> AppError.NotMadeSmaller(canTryMuchSmaller)
 
     else -> AppError.Unknown
 }

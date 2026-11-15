@@ -43,6 +43,9 @@ internal interface ToolBindings {
 
     @Binds
     fun arrangePdfPages(arrangePdfPages: WorkFolderArrangePdfPages): ArrangePdfPages
+
+    @Binds
+    fun makePdfSmaller(makePdfSmaller: WorkFolderMakePdfSmaller): MakePdfSmaller
 }
 
 /** Tells Hilt which classes do the file work. */

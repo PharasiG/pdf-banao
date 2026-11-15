@@ -35,6 +35,20 @@ data class DoneUiState(
     val note: DoneNote? = null,
     /** A problem to tell the user about, until [DoneEvent.ErrorShown]. */
     val error: AppError? = null,
+    /** For a PDF made smaller (PRD F11): its size before, and the note about text. */
+    val madeSmaller: MadeSmaller? = null,
+)
+
+/**
+ * What the Done screen says about a PDF made smaller (PRD F11).
+ *
+ * @property sizeBeforeBytes how big it was before: "Before: 4.2 MB → After: 380 KB".
+ * @property textBecamePictures true if its text became part of pictures: "Text in this PDF may
+ *   not be selectable after making it this small."
+ */
+data class MadeSmaller(
+    val sizeBeforeBytes: Long,
+    val textBecamePictures: Boolean,
 )
 
 /** The short notes the Done screen can show. */
@@ -80,19 +94,23 @@ sealed interface DoneEvent {
 /**
  * Shows the PDF that was just saved, and makes a copy of it for "Save as".
  *
- * Hilt gives it the PDF's [documentId] from the navigation route, so the screen comes back after
+ * Hilt gives it the PDF's [documentId] (and, for a PDF made smaller, [MadeSmaller]) from the
+ * navigation route, so the screen comes back after
  * Android closes the app in the background. Sharing, opening and printing hand the PDF to other
  * apps; [DoneRoute] does that, the ViewModel isn't told.
  */
 @HiltViewModel(assistedFactory = DoneViewModel.Factory::class)
 class DoneViewModel @AssistedInject constructor(
     @Assisted documentId: Long,
+    @Assisted madeSmaller: MadeSmaller?,
     documents: DocumentRepository,
     whatsAppApps: WhatsAppApps,
     private val jobRunner: JobRunner,
     private val saveAs: SaveAs,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(DoneUiState(whatsAppApps = whatsAppApps.installed()))
+    private val _state = MutableStateFlow(
+        DoneUiState(whatsAppApps = whatsAppApps.installed(), madeSmaller = madeSmaller),
+    )
     val state: StateFlow<DoneUiState> = _state.asStateFlow()
 
     init {
@@ -143,6 +161,9 @@ class DoneViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(documentId: Long): DoneViewModel
+        fun create(
+            documentId: Long,
+            madeSmaller: MadeSmaller?,
+        ): DoneViewModel
     }
 }

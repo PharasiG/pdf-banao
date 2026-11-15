@@ -8,7 +8,14 @@ Each question says: what was chosen for now, where (file or decision), and the o
 
 ## Open
 
-None.
+### 7. Which choice should Make PDF smaller start with? (task 4.5)
+- **Chosen for now:** **Medium** (150 DPI, JPEG 60): clearly smaller and still good to read and print. One tap
+  changes it.
+- **Where:** `MakeSmallerUiState.option` (default) in `feature/tools/.../smaller/MakeSmallerViewModel.kt`
+  (decision 025).
+- **Other options:** start with **Under 200 kB** (the commonest portal limit, but it can turn text into pictures);
+  or **remember the last choice** (handy for someone who always uploads to the same portal, but one more thing that
+  changes by itself).
 
 ## Answered
 

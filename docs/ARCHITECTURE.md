@@ -217,13 +217,14 @@ On opening My PDFs, quietly check each URI still exists; remove rows whose file 
 ### Making an existing PDF smaller
 - **Normal:** with PdfBox, find images inside the PDF and re-save them as smaller JPEGs. Text stays as text.
 - **Strong (fallback):** render each page as an image with `PdfRenderer` and build a new PDF from those images. Much smaller, but text becomes an image → show the note from PRD F11.
+- Which pictures the normal way changes, and when the strong way is used: decision 025.
 
 ---
 
 ## 7. Errors
 
 - Core functions throw or return clear errors, which become an `AppError`:
-  `StorageFull`, `FileNotFound`, `UnreadablePhoto`, `WrongPassword`, `FileLocked`, `NotAPdf`, `TooLargeForPhone`, `TargetSizeNotReached(smallestBytes)`, `ScannerUnavailable`, `Unknown`.
+  `StorageFull`, `FileNotFound`, `UnreadablePhoto`, `WrongPassword`, `FileLocked`, `NotAPdf`, `TooLargeForPhone`, `TargetSizeNotReached(smallestBytes)`, `NotMadeSmaller`, `ScannerUnavailable`, `Unknown`.
   For jobs run by `JobRunner`, this happens in one place (`toAppError()` in `:core:data`), so ViewModels get the `AppError` ready-made (decision 006).
 - Each `AppError` maps to one simple message in `strings.xml` that says what to do next (`AppError.messageRes` in `:core:ui`).
 - Never show raw exception text to users. Log it with `Log.e` in debug builds only.

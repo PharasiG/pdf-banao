@@ -152,6 +152,16 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun makePdfSmallerOpensItsTool() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onEvent(HomeEvent.ButtonClick(HomeButton.MakeSmaller))
+
+        assertEquals(HomeButton.MakeSmaller, viewModel.state.value.openTool)
+        assertFalse(viewModel.state.value.showComingSoon)
+    }
+
+    @Test
     fun everyOtherButtonShowsComingSoon() = runTest {
         val built = setOf(
             HomeButton.PhotosToPdf,

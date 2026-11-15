@@ -55,18 +55,20 @@ import java.time.Instant
  * other apps (WhatsApp, Android's share menu, the "save to" screen and the print screen).
  *
  * @param documentId the saved PDF's id in My PDFs, from the navigation route.
+ * @param madeSmaller for a PDF made smaller (PRD F11), from the navigation route; otherwise null.
  * @param onMakeAnother goes back to Home.
  * @param onPdfOpen opens the PDF at this address, with this name, in the app's viewer.
  */
 @Composable
 fun DoneRoute(
     documentId: Long,
+    madeSmaller: MadeSmaller?,
     onMakeAnother: () -> Unit,
     onPdfOpen: (uri: String, name: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DoneViewModel =
         hiltViewModel<DoneViewModel, DoneViewModel.Factory> { factory ->
-            factory.create(documentId)
+            factory.create(documentId, madeSmaller)
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -173,7 +175,7 @@ fun DoneScreen(
                 verticalArrangement = Arrangement.spacedBy(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                SavedPdfSummary(document = document)
+                SavedPdfSummary(document = document, madeSmaller = state.madeSmaller)
                 DoneActions(
                     whatsAppApps = state.whatsAppApps,
                     isSavingCopy = state.isSavingCopy,
@@ -185,12 +187,14 @@ fun DoneScreen(
 }
 
 /**
- * The big tick, "Your PDF is saved", the name, "12 pages · 2.4 MB" and the folder.
+ * The big tick, "Your PDF is saved", the name, "12 pages · 2.4 MB" and the folder. For a PDF made
+ * smaller, also "Before: 4.2 MB → After: 380 KB", and the note if its text became pictures.
  * The tick is decoration: the heading says the same.
  */
 @Composable
 private fun SavedPdfSummary(
     document: PdfDocumentInfo,
+    madeSmaller: MadeSmaller?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -225,11 +229,53 @@ private fun SavedPdfSummary(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
+        if (madeSmaller != null) {
+            Text(
+                text = stringResource(
+                    R.string.smaller_before_after,
+                    formatFileSize(madeSmaller.sizeBeforeBytes),
+                    formatFileSize(document.sizeBytes),
+                ),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            if (madeSmaller.textBecamePictures) {
+                Text(
+                    text = stringResource(R.string.smaller_text_note),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         Text(
             text = stringResource(R.string.done_saved_in),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@PreviewLightDarkHindiBigFont
+@Composable
+private fun DoneMadeSmallerPreview() {
+    PdfBanaoTheme {
+        DoneScreen(
+            state = DoneUiState(
+                document = PdfDocumentInfo(
+                    id = 1,
+                    uri = "content://preview/pdf",
+                    name = "Bills_small.pdf",
+                    sizeBytes = 380_000,
+                    pageCount = 12,
+                    createdAt = Instant.EPOCH,
+                    isLocked = false,
+                ),
+                whatsAppApps = listOf(WhatsAppApp.WhatsApp),
+                madeSmaller = MadeSmaller(sizeBeforeBytes = 4_200_000, textBecamePictures = true),
+            ),
+            onEvent = {},
         )
     }
 }

@@ -11,6 +11,7 @@ import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
+import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerRoute
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesRoute
 import kotlinx.serialization.Serializable
 
@@ -44,6 +45,12 @@ data class ArrangePdfDestination(
     val documentId: Long,
 )
 
+/** Navigation address of Make PDF smaller (PRD F11), with the PDF's id in My PDFs. */
+@Serializable
+data class MakeSmallerDestination(
+    val documentId: Long,
+)
+
 /** Navigation address of the "PDFs saved" screen, after a tool made several PDFs (decision 023). */
 @Serializable
 data class SavedPdfsDestination(
@@ -63,25 +70,23 @@ fun NavController.navigateToTool(tool: PdfTool) {
  * tool (decision 021).
  *
  * @param onPdfSave opens the Done screen for a tool's new PDF (by its id in My PDFs).
+ * @param onSmallerPdfSave the same for a PDF made smaller, with its size before (null if
+ *   unknown) and whether its text became pictures, which the Done screen says (PRD F11).
  * @param onPdfOpen opens a PDF (address, name) in the viewer.
  * @param onHome goes back to Home.
  */
 fun NavGraphBuilder.toolScreens(
     navController: NavController,
     onPdfSave: (documentId: Long) -> Unit,
+    onSmallerPdfSave: (
+        documentId: Long,
+        sizeBeforeBytes: Long?,
+        textBecamePictures: Boolean,
+    ) -> Unit,
     onPdfOpen: (uri: String, name: String) -> Unit,
     onHome: () -> Unit,
 ) {
-    // One new PDF: the Done screen. Several: the "PDFs saved" screen, with Home below it.
-    val showSaved = { ids: List<Long> ->
-        if (ids.size == 1) {
-            onPdfSave(ids.single())
-        } else {
-            navController.navigate(SavedPdfsDestination(ids)) {
-                popUpTo<PickPdfsDestination> { inclusive = true }
-            }
-        }
-    }
+    val showSaved = { ids: List<Long> -> navController.showSaved(ids, onPdfSave) }
     composable<PickPdfsDestination> { backStackEntry ->
         val destination = backStackEntry.toRoute<PickPdfsDestination>()
         PickPdfsRoute(
@@ -120,12 +125,33 @@ fun NavGraphBuilder.toolScreens(
             onPdfsSave = showSaved,
         )
     }
+    composable<MakeSmallerDestination> { backStackEntry ->
+        MakeSmallerRoute(
+            documentId = backStackEntry.toRoute<MakeSmallerDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfSave = onSmallerPdfSave,
+        )
+    }
     composable<SavedPdfsDestination> { backStackEntry ->
         SavedPdfsRoute(
             documentIds = backStackEntry.toRoute<SavedPdfsDestination>().documentIds,
             onPdfOpen = onPdfOpen,
             onDone = onHome,
         )
+    }
+}
+
+/** One new PDF: the Done screen. Several: the "PDFs saved" screen, with Home below it. */
+private fun NavController.showSaved(
+    documentIds: List<Long>,
+    onPdfSave: (documentId: Long) -> Unit,
+) {
+    if (documentIds.size == 1) {
+        onPdfSave(documentIds.single())
+    } else {
+        navigate(SavedPdfsDestination(documentIds)) {
+            popUpTo<PickPdfsDestination> { inclusive = true }
+        }
     }
 }
 
@@ -149,7 +175,9 @@ private fun NavController.goOnWith(
 
         PdfTool.ArrangePages -> navigate(ArrangePdfDestination(documentIds.single()))
 
-        // Built in tasks 4.5 to 4.7; Home doesn't open them yet.
-        PdfTool.MakeSmaller, PdfTool.PdfToPhotos, PdfTool.Lock, PdfTool.Unlock -> Unit
+        PdfTool.MakeSmaller -> navigate(MakeSmallerDestination(documentIds.single()))
+
+        // Built in tasks 4.6 and 4.7; Home doesn't open them yet.
+        PdfTool.PdfToPhotos, PdfTool.Lock, PdfTool.Unlock -> Unit
     }
 }

@@ -20,12 +20,27 @@ sealed interface AppError {
     data object TooLargeForPhone : AppError
 
     /**
-     * Even at the lowest quality, the PDF is bigger than the size the user asked for (PRD F4):
-     * "Could not reach 200 KB. Smallest possible: 260 KB."
+     * Even at the lowest quality, the PDF is bigger than the size the user asked for (PRD F4,
+     * F11): "Could not reach 200 KB. Smallest possible: 260 KB."
+     *
+     * @property fromPhotos true when the PDF is made from photos (PRD F4): fewer pages or Black &
+     *   white would help. False for "Make PDF smaller" (PRD F11): only a bigger size helps.
      */
     data class TargetSizeNotReached(
         val targetBytes: Long,
         val smallestBytes: Long,
+        val fromPhotos: Boolean = true,
+    ) : AppError
+
+    /**
+     * "Make PDF smaller" (PRD F11) could not make the PDF smaller with the chosen level, for
+     * example because it has no photos in it.
+     *
+     * @property canTryMuchSmaller true if "Much smaller" may still work (it can turn the pages
+     *   into pictures); false if that was tried too.
+     */
+    data class NotMadeSmaller(
+        val canTryMuchSmaller: Boolean,
     ) : AppError
 
     /** The PDF is locked with a password, and none was given (PRD F10: ask for it). */

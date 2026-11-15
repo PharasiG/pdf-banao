@@ -48,15 +48,27 @@ internal sealed interface SizeSearchResult {
  * 2. The last step: if even that is too big, the target can't be reached.
  * 3. Otherwise, halve the steps between the last too-big and the first fitting one, until they
  *    are next to each other ("binary search"). For 7 steps this is at most 5 tries.
+ *
+ * With [lastFirst], steps 1 and 2 swap: for a search that will most likely not fit at its first
+ * step, so a target that can't be reached is known after one try.
  */
 internal suspend fun findBestFit(
     stepCount: Int,
     targetBytes: Long,
+    lastFirst: Boolean = false,
     measure: suspend (step: Int) -> Long,
 ): SizeSearchResult {
     require(stepCount > 0) { "There must be a step to try" }
-    val firstBytes = measure(0)
     val last = stepCount - 1
+    if (lastFirst) {
+        val lastBytes = measure(last)
+        return when {
+            lastBytes > targetBytes -> SizeSearchResult.TooBig(smallestBytes = lastBytes)
+            last == 0 -> SizeSearchResult.Fits(step = 0, bytes = lastBytes)
+            else -> searchBelow(last, lastBytes, targetBytes, measure)
+        }
+    }
+    val firstBytes = measure(0)
     return when {
         firstBytes <= targetBytes -> SizeSearchResult.Fits(step = 0, bytes = firstBytes)
         last == 0 -> SizeSearchResult.TooBig(smallestBytes = firstBytes)
@@ -72,9 +84,29 @@ private suspend fun searchUpTo(
 ): SizeSearchResult {
     val lastBytes = measure(last)
     if (lastBytes > targetBytes) return SizeSearchResult.TooBig(smallestBytes = lastBytes)
+    return halve(SizeSearchResult.Fits(step = last, bytes = lastBytes), targetBytes, measure)
+}
 
+/** Steps 1 and 3 of [findBestFit] with `lastFirst`, once the last step is known to fit. */
+private suspend fun searchBelow(
+    last: Int,
+    lastBytes: Long,
+    targetBytes: Long,
+    measure: suspend (step: Int) -> Long,
+): SizeSearchResult {
+    val firstBytes = measure(0)
+    if (firstBytes <= targetBytes) return SizeSearchResult.Fits(step = 0, bytes = firstBytes)
+    return halve(SizeSearchResult.Fits(step = last, bytes = lastBytes), targetBytes, measure)
+}
+
+/** Step 3 of [findBestFit]: step 0 is too big and [fitting] fits; halve the steps between. */
+private suspend fun halve(
+    fitting: SizeSearchResult.Fits,
+    targetBytes: Long,
+    measure: suspend (step: Int) -> Long,
+): SizeSearchResult.Fits {
     var tooBig = 0
-    var fits = SizeSearchResult.Fits(step = last, bytes = lastBytes)
+    var fits = fitting
     while (fits.step - tooBig > 1) {
         val middle = (tooBig + fits.step) / 2
         val bytes = measure(middle)
@@ -83,8 +115,12 @@ private suspend fun searchUpTo(
     return fits
 }
 
-/** The PDF can't be made as small as the user asked (PRD F4). */
+/**
+ * The PDF can't be made as small as the user asked (PRD F4, F11). [fromPhotos]: it was made from
+ * photos, not made smaller from a PDF.
+ */
 internal class TargetSizeNotReachedException(
     val targetBytes: Long,
     val smallestBytes: Long,
+    val fromPhotos: Boolean = true,
 ) : Exception("Could not reach $targetBytes bytes. Smallest possible: $smallestBytes bytes.")

@@ -54,7 +54,7 @@ data class HomeUiState(
 
 /** The Tools grid's tools that are built so far (docs/ROADMAP.md, Milestone 4). The others say "Coming soon". */
 val BUILT_TOOLS: Set<HomeButton> =
-    setOf(HomeButton.Join, HomeButton.TakeOutPages, HomeButton.ArrangePages)
+    setOf(HomeButton.MakeSmaller, HomeButton.Join, HomeButton.TakeOutPages, HomeButton.ArrangePages)
 
 /** How many PDFs "Recent PDFs" shows. */
 const val RECENT_PDF_COUNT = 3

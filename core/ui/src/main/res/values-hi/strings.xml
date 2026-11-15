@@ -222,6 +222,12 @@
     <!-- TODO review -->
     <string name="error_target_size_not_reached">%1$s तक छोटा नहीं हो सका। सबसे छोटा: %2$s। बड़ी सीमा चुनें, काला-सफ़ेद चुनें, या कम पेज लें।</string>
     <!-- TODO review -->
+    <string name="error_smaller_size_not_reached">%1$s तक छोटा नहीं हो सका। सबसे छोटा: %2$s। बड़ा साइज़ चुनें।</string>
+    <!-- TODO review -->
+    <string name="error_not_made_smaller_try_much">इस तरीके से यह PDF छोटी नहीं हो सकती। “बहुत छोटा” आज़माएँ।</string>
+    <!-- TODO review -->
+    <string name="error_not_made_smaller">यह PDF पहले से ही जितनी हो सकती है उतनी छोटी है। आप इसे ऐसे ही इस्तेमाल कर सकते हैं।</string>
+    <!-- TODO review -->
     <string name="error_pdf_locked">यह PDF पासवर्ड से लॉक है। खोलने के लिए इसका पासवर्ड लिखें।</string>
     <!-- TODO review -->
     <string name="error_wrong_password">यह पासवर्ड सही नहीं है। जाँचकर फिर से कोशिश करें।</string>
@@ -524,4 +530,46 @@
     <string name="arrange_pdf_leave_title">सेव किए बिना बाहर निकलें?</string>
     <!-- TODO review -->
     <string name="arrange_pdf_leave_message">PDF पहले जैसी ही रहेगी। आपके बदलाव नहीं रहेंगे।</string>
+
+    <!-- Make PDF smaller -->
+    <!-- TODO review -->
+    <string name="smaller_how_much">कितना छोटा करें?</string>
+    <!-- TODO review -->
+    <string name="smaller_less">थोड़ा छोटा</string>
+    <!-- TODO review -->
+    <string name="smaller_less_hint">सबसे अच्छी क्वालिटी। प्रिंट के लिए अच्छा।</string>
+    <!-- TODO review -->
+    <string name="smaller_medium">मध्यम</string>
+    <!-- TODO review -->
+    <string name="smaller_medium_hint">अच्छी क्वालिटी। WhatsApp और ईमेल के लिए अच्छा।</string>
+    <!-- TODO review -->
+    <string name="smaller_much">बहुत छोटा</string>
+    <!-- TODO review -->
+    <string name="smaller_much_hint">सबसे छोटी फ़ाइल। फ़ोटो कम साफ़ दिखेंगी।</string>
+    <!-- TODO review -->
+    <string name="smaller_under_size">या किसी साइज़ से कम करें</string>
+    <!-- TODO review -->
+    <string name="smaller_under_size_hint">उन फ़ॉर्म और वेबसाइट के लिए जो साइज़ बताती हैं, जैसे “200 KB से कम”।</string>
+    <!-- %1$s = a size, like "200 kB" -->
+    <!-- TODO review -->
+    <string name="smaller_under">%1$s से कम</string>
+    <!-- TODO review -->
+    <string name="smaller_other_size">दूसरा साइज़</string>
+    <!-- TODO review -->
+    <string name="smaller_size">साइज़</string>
+    <!-- TODO review -->
+    <string name="smaller_type_size">साइज़ लिखें, जैसे 300।</string>
+    <!-- %1$s = the size -->
+    <!-- TODO review -->
+    <string name="smaller_already_under">यह PDF पहले से ही %1$s से कम है। आप इसे ऐसे ही इस्तेमाल कर सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="smaller_working">आपकी PDF छोटी की जा रही है…</string>
+    <!-- %1$d = which try (2) -->
+    <!-- TODO review -->
+    <string name="smaller_working_try">और छोटा करने का दूसरा तरीका (कोशिश %1$d)</string>
+    <!-- %1$s = size before, %2$s = the new size -->
+    <!-- TODO review -->
+    <string name="smaller_before_after">पहले: %1$s → अब: %2$s</string>
+    <!-- TODO review -->
+    <string name="smaller_text_note">इतना छोटा करने के बाद इस PDF का टेक्स्ट शायद सिलेक्ट नहीं हो पाएगा।</string>
 </resources>

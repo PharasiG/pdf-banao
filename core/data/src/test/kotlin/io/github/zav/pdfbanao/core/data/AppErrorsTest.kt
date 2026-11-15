@@ -19,6 +19,28 @@ class AppErrorsTest {
     }
 
     @Test
+    fun aSizeThatMakePdfSmallerCantReachSaysSo() {
+        val error = TargetSizeNotReachedException(200_000, 260_000, fromPhotos = false)
+
+        assertEquals(
+            AppError.TargetSizeNotReached(200_000, 260_000, fromPhotos = false),
+            error.toAppError(),
+        )
+    }
+
+    @Test
+    fun aPdfThatCantBeMadeSmallerSaysWhetherMuchSmallerMayHelp() {
+        assertEquals(
+            AppError.NotMadeSmaller(canTryMuchSmaller = true),
+            NotMadeSmallerException(canTryMuchSmaller = true).toAppError(),
+        )
+        assertEquals(
+            AppError.NotMadeSmaller(canTryMuchSmaller = false),
+            NotMadeSmallerException(canTryMuchSmaller = false).toAppError(),
+        )
+    }
+
+    @Test
     fun missingFileIsFileNotFound() {
         assertEquals(AppError.FileNotFound, FileNotFoundException("gone").toAppError())
     }

@@ -60,6 +60,7 @@ import io.github.zav.pdfbanao.core.ui.text.message
  * @param startLabel the big button's words: what the tool does.
  * @param canStart false while the button can't be used yet (it shows, greyed).
  * @param workingTitle the progress screen's title, like "Joining your PDFs…".
+ * @param workingDetail one more line on the progress screen, like "Making it fit under 200 kB".
  * @param actions shown at the right of the top bar, like an "Options" button.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,6 +76,7 @@ fun ToolScreen(
     onJobEvent: (ToolJobEvent) -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    workingDetail: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -87,6 +89,7 @@ fun ToolScreen(
             total = progress?.total ?: 0,
             onCancel = { onJobEvent(ToolJobEvent.CancelClick) },
             modifier = modifier,
+            detail = workingDetail,
         )
         return
     }

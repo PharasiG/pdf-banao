@@ -37,7 +37,10 @@ class TargetSizeSearchTest {
     ) {
         val tried = mutableListOf<Int>()
 
-        suspend fun search(target: Long) = findBestFit(sizes.size, target) { step ->
+        suspend fun search(
+            target: Long,
+            lastFirst: Boolean = false,
+        ) = findBestFit(sizes.size, target, lastFirst) { step ->
             tried += step
             sizes[step]
         }
@@ -89,6 +92,41 @@ class TargetSizeSearchTest {
 
             assertEquals(SizeSearchResult.Fits(step = fitsFrom, bytes = 100), result)
             assertTrue("fits from $fitsFrom: ${sizes.tried}", sizes.tried.size <= 5)
+        }
+    }
+
+    @Test
+    fun lastFirstKnowsAfterOneTryThatTheSizeCantBeReached() = runTest {
+        val sizes = Sizes(900, 700, 500, 300)
+
+        val result = sizes.search(target = 200, lastFirst = true)
+
+        assertEquals(SizeSearchResult.TooBig(smallestBytes = 300), result)
+        assertEquals(listOf(3), sizes.tried)
+    }
+
+    @Test
+    fun lastFirstStillFindsTheBestStepThatFits() = runTest {
+        val sizes = Sizes(900, 800, 700, 600, 500)
+
+        assertEquals(SizeSearchResult.Fits(step = 2, bytes = 700), sizes.search(750, true))
+        assertEquals(listOf(4, 0), sizes.tried.take(2))
+        assertEquals(
+            SizeSearchResult.Fits(step = 0, bytes = 900),
+            Sizes(900, 500).search(950, true),
+        )
+    }
+
+    @Test
+    fun lastFirstNeverTakesMoreThanFourTriesForFiveSteps() = runTest {
+        // The strong way's steps (Small file's: 5).
+        for (fitsFrom in 0..4) {
+            val sizes = Sizes(*LongArray(5) { if (it >= fitsFrom) 100L else 1_000L })
+
+            val result = sizes.search(target = 500, lastFirst = true)
+
+            assertEquals(SizeSearchResult.Fits(step = fitsFrom, bytes = 100), result)
+            assertTrue("fits from $fitsFrom: ${sizes.tried}", sizes.tried.size <= 4)
         }
     }
 

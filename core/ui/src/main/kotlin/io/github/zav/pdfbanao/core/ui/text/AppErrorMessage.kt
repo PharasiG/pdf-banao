@@ -28,12 +28,30 @@ fun AppError.message(): String = when (this) {
 val AppError.messageRes: Int
     get() = when (this) {
         AppError.StorageFull -> R.string.error_storage_full
+
         AppError.FileNotFound -> R.string.error_file_not_found
+
         AppError.UnreadablePhoto -> R.string.error_unreadable_photo
+
         AppError.TooLargeForPhone -> R.string.error_too_large_for_phone
-        is AppError.TargetSizeNotReached -> R.string.error_target_size_not_reached
+
+        is AppError.TargetSizeNotReached -> if (fromPhotos) {
+            R.string.error_target_size_not_reached
+        } else {
+            R.string.error_smaller_size_not_reached
+        }
+
+        is AppError.NotMadeSmaller -> if (canTryMuchSmaller) {
+            R.string.error_not_made_smaller_try_much
+        } else {
+            R.string.error_not_made_smaller
+        }
+
         AppError.PdfLocked -> R.string.error_pdf_locked
+
         AppError.WrongPassword -> R.string.error_wrong_password
+
         AppError.NotAPdf -> R.string.error_not_a_pdf
+
         AppError.Unknown -> R.string.error_unknown
     }

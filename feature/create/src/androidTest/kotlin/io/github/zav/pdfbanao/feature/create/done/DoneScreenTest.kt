@@ -80,6 +80,42 @@ class DoneScreenTest {
     }
 
     @Test
+    fun aPdfMadeSmallerShowsItsSizeBeforeAndAfter() {
+        showScreen(
+            DoneUiState(
+                document = document.copy(sizeBytes = 380_000),
+                madeSmaller = MadeSmaller(sizeBeforeBytes = 4_200_000, textBecamePictures = false),
+            ),
+        )
+
+        val before = Formatter.formatShortFileSize(context, 4_200_000)
+        val after = Formatter.formatShortFileSize(context, 380_000)
+        composeTestRule
+            .onNodeWithText(context.getString(R.string.smaller_before_after, before, after))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.smaller_text_note)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aPdfWhoseTextBecamePicturesSaysSo() {
+        showScreen(
+            DoneUiState(
+                document = document,
+                madeSmaller = MadeSmaller(sizeBeforeBytes = 4_200_000, textBecamePictures = true),
+            ),
+        )
+
+        composeTestRule.onNodeWithText(text(R.string.smaller_text_note)).assertIsDisplayed()
+    }
+
+    @Test
+    fun anyOtherPdfShowsNoSizeBefore() {
+        showScreen(DoneUiState(document = document))
+
+        composeTestRule.onNodeWithText("→", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun onePageSaysPage() {
         showScreen(DoneUiState(document = document.copy(pageCount = 1)))
 

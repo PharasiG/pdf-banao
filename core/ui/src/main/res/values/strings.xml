@@ -152,6 +152,12 @@
     <string name="error_too_large_for_phone">Your phone ran out of memory. Please try again with fewer pages.</string>
     <!-- %1$s = the size limit, %2$s = the smallest the PDF can be. Example: 200 kB and 260 kB -->
     <string name="error_target_size_not_reached">Could not reach %1$s. Smallest possible: %2$s. Choose a bigger size limit, Black &amp; white, or fewer pages.</string>
+    <!-- Make PDF smaller could not reach the size. %1$s = the size asked for, %2$s = the smallest it got. -->
+    <string name="error_smaller_size_not_reached">Could not reach %1$s. Smallest possible: %2$s. Choose a bigger size.</string>
+    <!-- Make PDF smaller could not make the PDF smaller with "Less smaller" or "Medium" -->
+    <string name="error_not_made_smaller_try_much">This PDF can’t be made smaller this way. Try “Much smaller”.</string>
+    <!-- Make PDF smaller could not make the PDF smaller at all -->
+    <string name="error_not_made_smaller">This PDF is already as small as it can be. You can use it as it is.</string>
     <string name="error_pdf_locked">This PDF is locked with a password. Type its password to open it.</string>
     <string name="error_wrong_password">That password isn’t right. Please check it and try again.</string>
     <string name="error_not_a_pdf">This file can’t be opened. It may be damaged, or it may not be a PDF.</string>
@@ -423,4 +429,39 @@
     <!-- Asked when Back would throw away the changes to the pages. Buttons: leave_stay, leave_leave. -->
     <string name="arrange_pdf_leave_title">Leave without saving?</string>
     <string name="arrange_pdf_leave_message">The PDF stays as it was. Your changes will not be kept.</string>
+
+    <!-- Make PDF smaller (PRD F11). The title and the big button are "tool_make_smaller". -->
+    <!-- Heading over the three levels -->
+    <string name="smaller_how_much">How much smaller?</string>
+    <!-- The three levels (PRD F11), each with a line under it that says what it is good for -->
+    <string name="smaller_less">Less smaller</string>
+    <string name="smaller_less_hint">Best quality. Good for printing.</string>
+    <string name="smaller_medium">Medium</string>
+    <string name="smaller_medium_hint">Good quality. Good for WhatsApp and email.</string>
+    <string name="smaller_much">Much smaller</string>
+    <string name="smaller_much_hint">Smallest file. Photos look less sharp.</string>
+    <!-- Heading over the size limits -->
+    <string name="smaller_under_size">Or make it fit under a size</string>
+    <string name="smaller_under_size_hint">For forms and websites that ask for a size, like “under 200 KB”.</string>
+    <!-- A size limit. %1$s = a size, like "200 kB". -->
+    <string name="smaller_under">Under %1$s</string>
+    <!-- The size limit the user types -->
+    <string name="smaller_other_size">Other size</string>
+    <!-- The box for that size; kB or MB is chosen next to it -->
+    <string name="smaller_size">Size</string>
+    <!-- Under the box while it is empty -->
+    <string name="smaller_type_size">Type the size, like 300.</string>
+    <!-- Units next to the box. "kB" as Android writes sizes (1 kB = 1000 bytes, decision 011). -->
+    <string name="unit_kb" translatable="false">kB</string>
+    <string name="unit_mb" translatable="false">MB</string>
+    <!-- When the PDF is already smaller than the chosen size. %1$s = the size. -->
+    <string name="smaller_already_under">This PDF is already under %1$s. You can use it as it is.</string>
+    <!-- Progress screen title -->
+    <string name="smaller_working">Making your PDF smaller…</string>
+    <!-- Progress screen, when the first way wasn't enough. %1$d = which try (2). -->
+    <string name="smaller_working_try">Trying a stronger way (try %1$d)</string>
+    <!-- Done screen, after making a PDF smaller. %1$s = its size before, %2$s = the new PDF's size. -->
+    <string name="smaller_before_after">Before: %1$s → After: %2$s</string>
+    <!-- Done screen, when the pages had to become pictures to get this small (PRD F11) -->
+    <string name="smaller_text_note">Text in this PDF may not be selectable after making it this small.</string>
 </resources>
