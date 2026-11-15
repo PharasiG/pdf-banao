@@ -73,8 +73,10 @@ need explaining, and a copy does no harm.
 - **Not checked by hand yet:** Cancel while saving, the pages coming back after Android closes the app, the Hindi
   screen (only in previews), TalkBack's move actions, Android 8–9, the phone.
 
-## Found in passing (not changed here)
+## Found in passing (fixed after this task)
 PdfBox's `importPage` doesn't copy the fonts and pictures a page takes from its group of pages (it only logs a
-warning). Take out pages (`PdfBoxSplitter`, task 4.3) uses it, so for some PDFs the new pages could lose their text or
-pictures. Arrange doesn't have this problem (it keeps the PDF's own pages). A one-line fix with a test, as a
-follow-up.
+warning). Take out pages (`PdfBoxSplitter`, task 4.3) uses it, so for some PDFs the new pages lost their text or
+pictures. Arrange doesn't have this problem (it keeps the PDF's own pages). Fixed in a commit of its own after this
+task: the splitter now gives the copy those fonts and pictures, and `PdfSplitterTest` checks it (the test failed
+before the fix). The test PDF with such a group is made by `putFirstPageInAGroup` (core/pdf androidTest), shared
+with `PdfArrangerTest`.

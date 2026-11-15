@@ -15,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +75,26 @@ class PdfSplitterTest {
         assertEquals(listOf(width(0), width(1)), widths(files[0]))
         assertEquals(listOf(width(2), width(3)), widths(files[1]))
         assertEquals((1..4).map { JobProgress(it, 4) }, progress)
+    }
+
+    @Test
+    fun aPageKeepsWhatItTookFromItsGroupOfPages() {
+        // Page 1 is in a group of its own that gives it its size, turn and font.
+        PDDocument().use { document ->
+            sizes.forEach { document.addPage(PDPage(it)) }
+            putFirstPageInAGroup(document)
+            document.save(source)
+        }
+
+        val files = split(listOf(1, 0))
+
+        PDDocument.load(files.single()).use { document ->
+            val page = document.getPage(1)
+            assertEquals(GROUP_PAGE_SIZE.width.toInt(), page.mediaBox.width.toInt())
+            assertEquals(GROUP_PAGE_TURN, page.rotation)
+            // Without its font, the page's text would be missing.
+            assertTrue(page.resources?.fontNames?.any() == true)
+        }
     }
 
     @Test

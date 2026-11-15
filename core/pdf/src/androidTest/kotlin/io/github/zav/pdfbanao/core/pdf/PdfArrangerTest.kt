@@ -7,17 +7,11 @@ import androidx.core.graphics.createBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
-import com.tom_roush.pdfbox.cos.COSArray
-import com.tom_roush.pdfbox.cos.COSDictionary
-import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
-import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
-import com.tom_roush.pdfbox.pdmodel.PDResources
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
-import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitDestination
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDDocumentOutline
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
@@ -132,44 +126,16 @@ class PdfArrangerTest {
     @Test
     fun aPageKeepsWhatItTookFromItsGroupOfPages() {
         // Page 1 is in a group of its own that gives it its size, turn and font.
-        writeSource { document ->
-            val page = document.getPage(0)
-            val resources = PDResources().apply {
-                put(COSName.getPDFName("F1"), PDType1Font.HELVETICA)
-            }
-            PDPageContentStream(document, page).use { text ->
-                text.beginText()
-                text.setFont(PDType1Font.HELVETICA, 12f)
-                text.newLineAtOffset(50f, 50f)
-                text.showText("Page one")
-                text.endText()
-            }
-            val pageDictionary = page.cosObject
-            val root = document.pages.cosObject
-            val group = COSDictionary().apply {
-                setItem(COSName.TYPE, COSName.PAGES)
-                setItem(COSName.KIDS, COSArray().apply { add(pageDictionary) })
-                setInt(COSName.COUNT, 1)
-                setItem(COSName.PARENT, root)
-                setItem(COSName.MEDIA_BOX, PDRectangle.A5.cosArray)
-                setInt(COSName.ROTATE, 90)
-                setItem(COSName.RESOURCES, resources.cosObject)
-            }
-            listOf(COSName.MEDIA_BOX, COSName.RESOURCES, COSName.ROTATE).forEach {
-                pageDictionary.removeItem(it)
-            }
-            pageDictionary.setItem(COSName.PARENT, group)
-            (root.getDictionaryObject(COSName.KIDS) as COSArray).set(0, group)
-        }
-        PDDocument.load(source).use { assertEquals(90, it.getPage(0).rotation) }
+        writeSource(::putFirstPageInAGroup)
+        PDDocument.load(source).use { assertEquals(GROUP_PAGE_TURN, it.getPage(0).rotation) }
 
         arrange(FromPdf(1), FromPdf(0, turn = 90))
 
         arranged { document ->
             val page = document.getPage(1)
-            assertEquals(PDRectangle.A5.width.toInt(), page.mediaBox.width.toInt())
-            assertEquals(180, page.rotation)
-            assertTrue(page.resources.fontNames.any())
+            assertEquals(GROUP_PAGE_SIZE.width.toInt(), page.mediaBox.width.toInt())
+            assertEquals(GROUP_PAGE_TURN + 90, page.rotation)
+            assertTrue(page.resources?.fontNames?.any() == true)
         }
     }
 

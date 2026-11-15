@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import androidx.core.net.toUri
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
@@ -46,7 +47,10 @@ interface PdfSplitter {
     ): List<File>
 }
 
-/** [PdfSplitter] with PdfBox: each new PDF gets the pages as they are (size, turn, links). */
+/**
+ * [PdfSplitter] with PdfBox: each new PDF gets the pages as they are (size, turn, fonts, pictures,
+ * links).
+ */
 internal class PdfBoxSplitter @Inject constructor(
     @ApplicationContext context: Context,
 ) : PdfSplitter {
@@ -74,11 +78,18 @@ internal class PdfBoxSplitter @Inject constructor(
                 // The new PDF uses the pages' own parts (pictures, fonts) from the source, so the
                 // source stays open until it is saved.
                 PDDocument(memoryIn(workFolder)).use { part ->
-                    pages.forEach { page ->
+                    pages.forEach { pageIndex ->
                         ensureActive()
                         done++
                         onProgress(JobProgress(done, total))
-                        part.importPage(source.getPage(page))
+                        val page = source.getPage(pageIndex)
+                        val copy = part.importPage(page)
+                        // importPage gives the copy the size and turn the page takes from its
+                        // group of pages, but not the fonts and pictures: without them its text
+                        // or pictures would be missing.
+                        if (!page.cosObject.containsKey(COSName.RESOURCES)) {
+                            copy.resources = page.resources
+                        }
                     }
                     ensureActive()
                     part.save(file)

@@ -26,7 +26,10 @@ the same), and the new PDFs (a tap opens one in the viewer). One new PDF still e
 ## The new PDFs
 - New files; the PDF itself doesn't change (PRD §3.6). Named after it: "Bills_pages.pdf" (tapped pages;
   "Bills_page_3.pdf" when only one), "Bills_page_1.pdf"… (each page), "Bills_part_1.pdf"… (every few pages).
-- Each page keeps its size, turn and links (PdfBox `importPage`).
+- Each page keeps its size, turn, fonts, pictures and links (PdfBox `importPage`). Some PDFs give a whole group of
+  pages one set of fonts and pictures; `importPage` doesn't copy those (it only logs a warning), so the splitter
+  gives them to the copy itself. Without that, such pages came out with their text or pictures missing (found and
+  fixed after task 4.4, see decision 024).
 
 ## How
 - `:core:pdf` `PdfSplitter` / `PdfBoxSplitter`: the PDF is read once (into a temporary file, not memory) and each part
@@ -43,8 +46,9 @@ the same), and the new PDFs (a tap opens one in the viewer). One new PDF still e
 - JVM: `WorkFolderTakeOutPagesTest` (7: tapped pages in page order, one page's name, each page, every few pages, no
   pages, progress, pages the PDF doesn't have), `TakeOutPagesViewModelTest` (8), `ToolJobFlowTest` and
   `JoinViewModelTest` (now with a list of saved PDFs), `HomeViewModelTest` (the tile opens the tool).
-- Instrumented on the emulator: `PdfSplitterTest` (5, a real 4-page PDF of different page sizes: tapped pages in the
-  order given, parts, the PDF unchanged, a page not in it, locked), `TakeOutPagesScreenTest` (7),
+- Instrumented on the emulator: `PdfSplitterTest` (6, a real 4-page PDF of different page sizes: tapped pages in the
+  order given, parts, a page keeping the size, turn and font it takes from its group, the PDF unchanged, a page not in
+  it, locked), `TakeOutPagesScreenTest` (7),
   `SavedPdfsScreenTest` (1), with `PdfJoinerTest`, `JoinScreenTest` and `ToolScreenTest` (27 in all).
 - By hand on the emulator: Home → Take out pages → a 6-page PDF → the 6 page pictures → tapped pages 1 and 3 → "Save
   2 pages as a new PDF" → Done "Viewer test_joined_pages.pdf, 2 pages". Then that 2-page PDF → Options (only 2 ways:
