@@ -83,6 +83,13 @@ possible, so a 55–60-year-old who isn't tech-savvy can use it conveniently.*
 - [x] **4.7 PDF to photos.** All/selected pages → JPGs in `Pictures/PDF Banao/<name>/`; share.
 
 **Milestone check:** every tool works on a 50-page PDF on the low-end emulator without crashing.
+*Claude's check, 16 Nov 2026: passed, no crash or "not responding". New low-end emulator `Low_end_2GB_API_31`
+(Android 12, 2 GB RAM, 2 cores, 720×1280, app memory limited to 128 MB like a cheap phone). A 50-page scan (19.5 MB)
+and a 50-page text PDF: viewer to page 50; Make smaller Medium 20 → 9.1 MB (~8 s), Much 3.6 MB, under 2 MB → 1.6 MB,
+under 200 kB → the right "Could not reach" message; Join 150 pages (~3 s); Take out pages, each page its own PDF
+(50 PDFs, ~3 s); Arrange (turn, delete, save 49 pages); Lock and Remove password (~3 s each, opened in the viewer);
+PDF to photos, 50 High photos (~12 s). The app used at most ~170 MB of memory. Left for task 5.3: Android 8, turning
+the phone or switching apps mid-job, 100 photos. Waiting for the owner's own check on the phone.*
 
 ### Milestone 5 — Polish, language, accessibility
 - [ ] **5.1 Hindi complete.** All strings translated; remove `TODO review` after a native speaker checks them. Check no text is cut off in Hindi.
