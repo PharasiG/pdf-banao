@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
@@ -194,47 +196,86 @@ private fun OtherSizeBox(
     val focusManager = LocalFocusManager.current
     val isEmpty = state.otherSize.isEmpty()
     LaunchedEffect(Unit) { if (isEmpty) focusRequester.requestFocus() }
-    Row(
+    BoxWithUnits(
         // Under the choice's name, past its round button.
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 40.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedTextField(
-            value = state.otherSize,
-            onValueChange = { onEvent(MakeSmallerEvent.OtherSizeChange(it)) },
-            modifier = Modifier
-                .weight(1f)
-                .focusRequester(focusRequester),
-            label = { Text(stringResource(R.string.smaller_size)) },
-            supportingText = if (state.needsSize) {
-                { Text(stringResource(R.string.smaller_type_size)) }
-            } else {
-                null
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal,
-                imeAction = ImeAction.Done,
-            ),
-            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        )
-        SingleChoiceSegmentedButtonRow {
-            SizeUnit.entries.forEachIndexed { index, unit ->
-                SegmentedButton(
-                    selected = unit == state.otherUnit,
-                    onClick = { onEvent(MakeSmallerEvent.OtherUnitChange(unit)) },
-                    shape = SegmentedButtonDefaults.itemShape(index, SizeUnit.entries.size),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(unit.labelRes))
+        box = {
+            OutlinedTextField(
+                value = state.otherSize,
+                onValueChange = { onEvent(MakeSmallerEvent.OtherSizeChange(it)) },
+                modifier = Modifier.focusRequester(focusRequester),
+                label = { Text(stringResource(R.string.smaller_size)) },
+                supportingText = if (state.needsSize) {
+                    { Text(stringResource(R.string.smaller_type_size)) }
+                } else {
+                    null
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+            )
+        },
+        units = {
+            SingleChoiceSegmentedButtonRow {
+                SizeUnit.entries.forEachIndexed { index, unit ->
+                    SegmentedButton(
+                        selected = unit == state.otherUnit,
+                        onClick = { onEvent(MakeSmallerEvent.OtherUnitChange(unit)) },
+                        shape = SegmentedButtonDefaults.itemShape(index, SizeUnit.entries.size),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(unit.labelRes))
+                    }
                 }
+            }
+        },
+    )
+}
+
+/**
+ * The size [box] with the kB / MB [units] next to it, both centred on one line, or the units under
+ * the box when that would leave the box narrower than [OTHER_SIZE_BOX_MIN_WIDTH]: with a big font
+ * size on a narrow phone the box got too narrow to type in, and its hint stood one word per line
+ * (found in task 5.1). On a 360 dp phone the units go under the box at every font size; on wider
+ * phones they stay next to it at the normal size.
+ */
+@Composable
+private fun BoxWithUnits(
+    box: @Composable () -> Unit,
+    units: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(contents = listOf(box, units), modifier = modifier) { (boxes, unitRows), constraints ->
+        val gap = UNITS_GAP.roundToPx()
+        val unitsPlaced = unitRows.single().measure(constraints.copy(minWidth = 0))
+        val roomForBox = constraints.maxWidth - unitsPlaced.width - gap
+        if (roomForBox >= OTHER_SIZE_BOX_MIN_WIDTH.roundToPx()) {
+            val boxPlaced = boxes.single().measure(Constraints.fixedWidth(roomForBox))
+            val height = maxOf(boxPlaced.height, unitsPlaced.height)
+            layout(constraints.maxWidth, height) {
+                boxPlaced.place(0, (height - boxPlaced.height) / 2)
+                unitsPlaced.place(roomForBox + gap, (height - unitsPlaced.height) / 2)
+            }
+        } else {
+            val boxPlaced = boxes.single().measure(Constraints.fixedWidth(constraints.maxWidth))
+            layout(constraints.maxWidth, boxPlaced.height + gap + unitsPlaced.height) {
+                boxPlaced.place(0, 0)
+                unitsPlaced.place(0, boxPlaced.height + gap)
             }
         }
     }
 }
+
+/** Room for a size like "1500" and its hint on two lines. */
+private val OTHER_SIZE_BOX_MIN_WIDTH = 140.dp
+
+/** Between the box and kB / MB. */
+private val UNITS_GAP = 12.dp
 
 private val SizeUnit.labelRes: Int
     get() = when (this) {

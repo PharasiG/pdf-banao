@@ -51,7 +51,7 @@ class SavedPdfsScreenTest {
             context.resources.getQuantityString(R.plurals.saved_pdfs_title, 3, 3),
         ).assertIsDisplayed()
         composeTestRule.onNodeWithText(
-            context.getString(R.string.done_saved_in),
+            context.getString(R.string.saved_pdfs_saved_in),
         ).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.share_all)).performClick()
         composeTestRule.onNodeWithText("Bills_page_2.pdf").performClick()

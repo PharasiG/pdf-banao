@@ -425,6 +425,8 @@
         <item quantity="other">Your %1$d PDFs are saved</item>
     </plurals>
     <string name="share_all">Share all</string>
+    <!-- Where several new PDFs are (like done_saved_in, which is for one: Hindi needs another verb form) -->
+    <string name="saved_pdfs_saved_in">Saved in Documents › PDF Banao</string>
     <!-- Arrange PDF pages (PRD F14). The title is "tool_arrange_pages"; the add button is
          "join_add_photos". -->
     <string name="arrange_pdf_hint">Tap a page to turn, move or delete it. You can also hold a page and drag it.</string>
@@ -527,6 +529,9 @@
          phone's real folder names. -->
     <string name="saved_photos_where">Saved in Pictures › PDF Banao › %1$s</string>
     <string name="saved_photos_gallery">You can also see them in your Gallery.</string>
+    <!-- The same two lines for one photo (Hindi needs other verb forms) -->
+    <string name="saved_photo_where">Saved in Pictures › PDF Banao › %1$s</string>
+    <string name="saved_photo_gallery">You can also see it in your Gallery.</string>
     <!-- Title of Android's share menu for the photos -->
     <string name="share_photos_title">Share photos</string>
     <!-- For TalkBack: a saved photo; a tap shows it big. %1$d = its page number. -->

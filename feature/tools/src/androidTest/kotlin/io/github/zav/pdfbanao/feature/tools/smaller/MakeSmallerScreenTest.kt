@@ -145,7 +145,8 @@ class MakeSmallerScreenTest {
         bigButton.assertIsNotEnabled()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("300")
         assertEquals(MakeSmallerEvent.OtherSizeChange("300"), events.last())
-        composeTestRule.onNodeWithText(text(R.string.unit_mb)).performClick()
+        // On a narrow phone kB / MB sit under the box, maybe below the screen's edge.
+        scrolledTo(text(R.string.unit_mb)).performClick()
         assertEquals(MakeSmallerEvent.OtherUnitChange(SizeUnit.Mb), events.last())
     }
 

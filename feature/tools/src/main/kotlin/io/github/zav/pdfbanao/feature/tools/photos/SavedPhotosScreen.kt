@@ -228,8 +228,14 @@ private fun Top(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(R.string.saved_photos_where, state.folderName) + "\n" +
-                stringResource(R.string.saved_photos_gallery),
+            // One photo and several have their own words (Hindi's verbs differ, task 5.1).
+            text = if (count == 1) {
+                stringResource(R.string.saved_photo_where, state.folderName) + "\n" +
+                    stringResource(R.string.saved_photo_gallery)
+            } else {
+                stringResource(R.string.saved_photos_where, state.folderName) + "\n" +
+                    stringResource(R.string.saved_photos_gallery)
+            },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,

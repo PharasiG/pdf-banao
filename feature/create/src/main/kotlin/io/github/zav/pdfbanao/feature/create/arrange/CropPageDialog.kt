@@ -141,9 +141,10 @@ private fun CropTopBar(
 ) {
     TopAppBar(
         title = {
+            // Two lines: in Hindi with a big font size, one line cut "Crop page 1" short (task 5.1).
             Text(
                 text = title,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         },

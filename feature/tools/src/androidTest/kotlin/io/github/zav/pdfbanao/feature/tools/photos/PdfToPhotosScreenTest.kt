@@ -88,10 +88,11 @@ class PdfToPhotosScreenTest {
         composeTestRule.onNodeWithText(plural(R.plurals.photos_hint_all, 4)).assertIsDisplayed()
         page(1).assertIsOff()
         composeTestRule.onAllNodesWithText(text(R.string.photos_use_all_pages)).assertCountEquals(0)
-        page(3).performClick()
+        // Page 2 is on the first row also on a narrow phone (2 pages a row), above the big button.
+        page(2).performClick()
         bigButton(plural(R.plurals.photos_make, 4)).assertIsEnabled().performClick()
 
-        assertEquals(listOf(PdfToPhotosEvent.PageClick(2), PdfToPhotosEvent.StartClick), events)
+        assertEquals(listOf(PdfToPhotosEvent.PageClick(1), PdfToPhotosEvent.StartClick), events)
     }
 
     @Test

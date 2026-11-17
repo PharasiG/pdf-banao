@@ -294,9 +294,9 @@
     <!-- TODO review -->
     <string name="settings_theme_dark">डार्क</string>
     <!-- TODO review -->
-    <string name="settings_new_pdfs">नए PDF</string>
+    <string name="settings_new_pdfs">नई PDF</string>
     <!-- TODO review -->
-    <string name="settings_new_pdfs_hint">हर नया PDF इन्हीं से शुरू होगा। किसी एक PDF के लिए आप इन्हें विकल्प में बदल सकते हैं।</string>
+    <string name="settings_new_pdfs_hint">हर नई PDF इन्हीं से शुरू होगी। किसी एक PDF के लिए आप इन्हें विकल्प में बदल सकते हैं।</string>
 
     <!-- Asked when Back would throw away the photos the user added -->
     <!-- TODO review -->
@@ -429,15 +429,15 @@
     <string name="pick_many">PDF चुनें</string>
     <!-- TODO review -->
     <plurals name="pick_many_hint">
-        <item quantity="one">कम से कम %1$d PDF पर टैप करें, फिर आगे पर टैप करें।</item>
-        <item quantity="other">कम से कम %1$d PDF पर टैप करें, फिर आगे पर टैप करें।</item>
+        <item quantity="one">कम से कम %1$d PDF पर टैप करें, फिर “आगे” दबाएँ।</item>
+        <item quantity="other">कम से कम %1$d PDF पर टैप करें, फिर “आगे” दबाएँ।</item>
     </plurals>
     <!-- TODO review -->
     <string name="pick_from_phone">फ़ोन से चुनें</string>
     <!-- TODO review -->
     <string name="pick_your_pdfs">आपकी PDF</string>
     <!-- TODO review -->
-    <string name="pick_no_pdfs">ऐप में अभी कोई PDF नहीं है। ढूँढने के लिए “फ़ोन से चुनें” पर टैप करें।</string>
+    <string name="pick_no_pdfs">ऐप में अभी कोई PDF नहीं है। ढूँढने के लिए “फ़ोन से चुनें” दबाएँ।</string>
     <!-- TODO review -->
     <string name="pick_locked">“%1$s” लॉक है। पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ।</string>
     <!-- TODO review -->
@@ -449,7 +449,7 @@
     <!-- TODO review -->
     <string name="pick_your_locked_pdfs">आपकी लॉक PDF</string>
     <!-- TODO review -->
-    <string name="pick_no_locked_pdfs">ऐप में कोई लॉक PDF नहीं है। ढूँढने के लिए “फ़ोन से चुनें” पर टैप करें।</string>
+    <string name="pick_no_locked_pdfs">ऐप में कोई लॉक PDF नहीं है। ढूँढने के लिए “फ़ोन से चुनें” दबाएँ।</string>
     <!-- TODO review -->
     <string name="next">आगे</string>
     <!-- TODO review -->
@@ -527,6 +527,8 @@
     </plurals>
     <!-- TODO review -->
     <string name="share_all">सब शेयर करें</string>
+    <!-- TODO review -->
+    <string name="saved_pdfs_saved_in">Documents › PDF Banao फ़ोल्डर में सेव हुईं</string>
     <!-- Arrange PDF pages -->
     <!-- TODO review -->
     <string name="arrange_pdf_hint">पेज घुमाने, जगह बदलने या हटाने के लिए उस पर टैप करें। आप पेज को दबाकर खींच भी सकते हैं।</string>
@@ -645,6 +647,10 @@
     <string name="saved_photos_where">Pictures › PDF Banao › %1$s फ़ोल्डर में सेव हुईं</string>
     <!-- TODO review -->
     <string name="saved_photos_gallery">आप इन्हें अपनी गैलरी में भी देख सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="saved_photo_where">Pictures › PDF Banao › %1$s फ़ोल्डर में सेव हुई</string>
+    <!-- TODO review -->
+    <string name="saved_photo_gallery">आप इसे अपनी गैलरी में भी देख सकते हैं।</string>
     <!-- TODO review -->
     <string name="share_photos_title">फ़ोटो शेयर करें</string>
     <!-- TODO review -->

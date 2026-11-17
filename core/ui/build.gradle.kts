@@ -14,4 +14,7 @@ dependencies {
 
     // PdfDocumentRow shows the PDF's first page (PdfThumbnail) through the app's image loader.
     implementation(libs.coil.compose)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

@@ -34,6 +34,15 @@ Each question says: what was chosen for now, where (file or decision), and the o
   "Bills_page_1 (1).jpg" and sit next to the old ones); or **replace** the old photos (simplest Gallery, but the app
   would delete photos the user may have edited or still needs).
 
+### 10. Who checks the Hindi? (task 5.1)
+- **Chosen for now:** the Hindi stays marked `TODO review` and task 5.1 stays open until someone whose first
+  language is Hindi has read it. Everything else for 5.1 is done (decision 028).
+- **Where:** `docs/hindi-review.md`: every text numbered, English next to Hindi, with what to check. Answer with line
+  numbers and a better Hindi (like "57: …"), or "all fine"; then the `TODO review` marks come out.
+- **Other options:** you check it yourself on the phone (Settings → हिन्दी, then use every screen; easier but misses
+  rare messages like errors); or a family member or friend in the target age group reads the list (best: they are
+  the users).
+
 ## Answered
 
 ### 5. Should Delete on a PDF opened from elsewhere only take it off My PDFs? (task 3.4)

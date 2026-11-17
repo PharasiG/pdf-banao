@@ -198,7 +198,7 @@ private fun Top(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(R.string.done_saved_in),
+            text = stringResource(R.string.saved_pdfs_saved_in),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
