@@ -29,6 +29,7 @@ import io.github.zav.pdfbanao.core.model.PageSize
 import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.core.model.Quality
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.SheetDragHandle
 import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 import io.github.zav.pdfbanao.core.ui.text.labelRes
 
@@ -55,6 +56,8 @@ internal fun PdfOptionsSheet(
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(
+        // 48 dp wide: a tap target too (task 5.2).
+        dragHandle = { SheetDragHandle() },
         onDismissRequest = onDismiss,
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

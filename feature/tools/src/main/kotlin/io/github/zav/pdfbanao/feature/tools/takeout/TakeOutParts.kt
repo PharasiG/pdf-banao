@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.model.PdfThumbnail
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.SheetDragHandle
 import io.github.zav.pdfbanao.feature.tools.PageTile
 
 // The parts of the Take out pages screen: the pages, and the sheet with the ways.
@@ -102,6 +103,8 @@ internal fun WaysSheet(
     onEvent: (TakeOutEvent) -> Unit,
 ) {
     ModalBottomSheet(
+        // 48 dp wide: a tap target too (task 5.2).
+        dragHandle = { SheetDragHandle() },
         onDismissRequest = { onEvent(TakeOutEvent.OptionsDismiss) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

@@ -35,6 +35,8 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 "androidTestImplementation"(
                     libs.findLibrary("androidx-compose-ui-test-junit4").get(),
                 )
+                // Screen test helpers, like the accessibility checks (task 5.2). Tests only.
+                "androidTestImplementation"(project(":core:testing"))
                 "androidTestImplementation"(libs.findLibrary("androidx-test-ext-junit").get())
                 "androidTestImplementation"(libs.findLibrary("androidx-test-runner").get())
                 "debugImplementation"(libs.findLibrary("androidx-compose-ui-test-manifest").get())

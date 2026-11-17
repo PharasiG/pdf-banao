@@ -29,6 +29,7 @@ include(":core:data")
 include(":core:image")
 include(":core:model")
 include(":core:pdf")
+include(":core:testing")
 include(":core:ui")
 
 include(":feature:create")

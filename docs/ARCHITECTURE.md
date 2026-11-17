@@ -119,6 +119,9 @@ Where files and records live.
 - `SettingsRepository` — DataStore.
 - `JobRunner` — runs one heavy job at a time, reports progress (see §6).
 
+### `:core:testing`
+Test-only helpers for the features' screen tests (never part of the app): `checkAccessibilityEveryWay` (decision 029).
+
 ### `:core:ui`
 - Theme (colors, typography, shapes), light + dark.
 - Shared components: `BigActionCard`, `ToolTile`, `PageThumbnailGrid`, `ProgressScreen`, `ConfirmDialog`, `PdfNameDialog`, `PdfDocumentRow`, `PasswordField`, `FileSizeText`.
@@ -248,6 +251,7 @@ On opening My PDFs, quietly check each URI still exists; remove rows whose file 
 | Unit tests (JVM) | ViewModels with fake repositories, filename cleanup, target-size search logic | `src/test` in each module |
 | Instrumented tests | PdfBox + PdfRenderer on real Android: make PDF from sample images, merge, split, lock/unlock, compress | `core/pdf/src/androidTest` with small sample files in `androidTest/assets` |
 | Compose UI tests | Main flow: pick → arrange → name → done | `feature/create/src/androidTest` |
+| Accessibility checks | Every screen, light and dark, normal and 200% font: TalkBack words, 48 dp tap targets, text contrast (decision 029) | `*AccessibilityTest` in each feature's `androidTest`, with `checkAccessibilityEveryWay` from `:core:testing` |
 | Manual checks | Low-end emulator (2 GB RAM, Android 8), font size 200%, Hindi, dark mode, TalkBack | Checklist in ROADMAP Milestone 5 |
 
 Rule: **no feature is "done" until its tests pass in CI.**

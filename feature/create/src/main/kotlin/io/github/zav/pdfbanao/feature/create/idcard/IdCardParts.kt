@@ -108,11 +108,13 @@ internal fun SideBox(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     SideButton(
+                        side = title,
                         label = stringResource(R.string.id_card_from_gallery),
                         icon = R.drawable.ic_photo_library,
                         onClick = { onEvent(IdCardEvent.FromGalleryClick(side)) },
                     )
                     SideButton(
+                        side = title,
                         label = stringResource(R.string.home_scan),
                         icon = R.drawable.ic_photo_camera,
                         onClick = { onEvent(IdCardEvent.ScanClick(side)) },
@@ -120,7 +122,7 @@ internal fun SideBox(
                 }
             } else {
                 SidePhoto(photo = photo, description = title)
-                SideActions(side = side, onEvent = onEvent)
+                SideActions(side = side, title = title, onEvent = onEvent)
             }
         }
     }
@@ -155,6 +157,7 @@ private fun SidePhoto(
 @Composable
 private fun SideActions(
     side: CardSide,
+    title: String,
     onEvent: (IdCardEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -165,17 +168,20 @@ private fun SideActions(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SideButton(
+            side = title,
             label = stringResource(R.string.turn_right),
             icon = R.drawable.ic_rotate_right,
             onClick = { onEvent(IdCardEvent.TurnRight(side)) },
         )
         SideButton(
+            side = title,
             label = stringResource(R.string.crop),
             icon = R.drawable.ic_crop,
             onClick = { onEvent(IdCardEvent.CropClick(side)) },
         )
         Box {
             SideButton(
+                side = title,
                 label = stringResource(R.string.id_card_change),
                 icon = R.drawable.ic_image,
                 onClick = { showChangeMenu = true },
@@ -236,12 +242,19 @@ private fun MenuItem(
 
 @Composable
 private fun SideButton(
+    side: String,
     label: String,
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            // TalkBack: "Front side, Photo from gallery": both sides have the same buttons (task 5.2).
+            .semantics { contentDescription = "$side, $label" },
+    ) {
         ButtonContent(label = label, icon = icon)
     }
 }

@@ -1,6 +1,10 @@
 # All dependency and plugin versions live here. Always use the latest stable version.
 
 [versions]
+# Tests only (task 5.2).
+accessibilityTestFramework = "4.1.1"
+# Tests only: the Guava the Accessibility Test Framework 4.1.1 is built with (its types are in its API).
+guavaForAtf = "31.0.1-android"
 androidGradlePlugin = "9.4.1"
 androidxActivity = "1.13.0"
 androidxAnnotation = "1.11.0"
@@ -42,6 +46,9 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+# Tests only: Google's Accessibility Test Framework in screen tests (labels, 48 dp, contrast; task 5.2).
+guava = { group = "com.google.guava", name = "guava", version.ref = "guavaForAtf" }
+accessibility-test-framework = { group = "com.google.android.apps.common.testing.accessibility.framework", name = "accessibility-test-framework", version.ref = "accessibilityTestFramework" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }

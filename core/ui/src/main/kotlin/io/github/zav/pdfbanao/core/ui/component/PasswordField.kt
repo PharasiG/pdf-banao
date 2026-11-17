@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,10 +58,15 @@ fun PasswordField(
         textStyle = textStyle,
         label = { Text(label) },
         trailingIcon = {
-            TextButton(onClick = { isShown = !isShown }) {
-                Text(
-                    stringResource(if (isShown) R.string.password_hide else R.string.password_show),
-                )
+            val action =
+                stringResource(if (isShown) R.string.password_hide else R.string.password_show)
+            TextButton(
+                onClick = { isShown = !isShown },
+                // TalkBack: "New password, Show": two boxes on one screen each have a Show button
+                // (task 5.2).
+                modifier = Modifier.semantics { contentDescription = "$label, $action" },
+            ) {
+                Text(action)
             }
         },
         supportingText = error?.let { { Text(it) } },

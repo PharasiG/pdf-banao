@@ -69,6 +69,7 @@ import io.github.zav.pdfbanao.core.model.ArrangedPage
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfThumbnail
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.SheetDragHandle
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 
@@ -297,6 +298,8 @@ internal fun PdfPageOptionsSheet(
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(
+        // 48 dp wide: a tap target too (task 5.2).
+        dragHandle = { SheetDragHandle() },
         onDismissRequest = onDismiss,
         modifier = modifier,
         // Open all the way, so every option shows without dragging the sheet up first.

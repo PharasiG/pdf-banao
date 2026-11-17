@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.model.PageFilter
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.SheetDragHandle
 
 /**
  * What the user can do with one page, in a sheet at the bottom of the screen (PRD F3): turn it,
@@ -54,6 +55,8 @@ internal fun PageOptionsSheet(
     modifier: Modifier = Modifier,
 ) {
     ModalBottomSheet(
+        // 48 dp wide: a tap target too (task 5.2).
+        dragHandle = { SheetDragHandle() },
         onDismissRequest = onDismiss,
         modifier = modifier,
         // Open all the way, so every option shows without dragging the sheet up first.

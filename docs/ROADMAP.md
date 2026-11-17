@@ -95,7 +95,7 @@ the phone or switching apps mid-job, 100 photos. Waiting for the owner's own che
 - [ ] **5.1 Hindi complete.** All strings translated; remove `TODO review` after a native speaker checks them. Check no text is cut off in Hindi.
   *16 Nov 2026: all translated, read through and every screen checked in Hindi at 200% (decision 028); waiting for a
   native speaker's check of `docs/hindi-review.md` (QUESTIONS.md 10).*
-- [ ] **5.2 Accessibility pass.** 200% font size on every screen, TalkBack labels, 48 dp targets, colour contrast.
+- [x] **5.2 Accessibility pass.** 200% font size on every screen, TalkBack labels, 48 dp targets, colour contrast.
 - [ ] **5.3 Low-end phone pass.** 2 GB RAM / Android 8 emulator: 100 photos, 50-page merge, rotate phone mid-job, switch apps mid-job. Fix all crashes and freezes.
 - [ ] **5.4 Error messages.** Every `AppError` has a simple message that says what to do next. Test storage-full and wrong-password cases.
 - [ ] **5.5 First-run touches.** App icon, splash, empty states with helpful text ("No PDFs yet. Tap 'Photos to PDF' to make your first one."). Finish Settings: About, open-source licenses, "Where files are saved", Send feedback (email).

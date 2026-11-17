@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.model.PdfThumbnail
 import io.github.zav.pdfbanao.core.model.PhotoQuality
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.SheetDragHandle
 import io.github.zav.pdfbanao.feature.tools.PageTile
 
 // The parts of the PDF to photos screen: the pages, and the sheet with the photo quality.
@@ -119,6 +120,8 @@ internal fun QualitySheet(
     onEvent: (PdfToPhotosEvent) -> Unit,
 ) {
     ModalBottomSheet(
+        // 48 dp wide: a tap target too (task 5.2).
+        dragHandle = { SheetDragHandle() },
         onDismissRequest = { onEvent(PdfToPhotosEvent.OptionsDismiss) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {

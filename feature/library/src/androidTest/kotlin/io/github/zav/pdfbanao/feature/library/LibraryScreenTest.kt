@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -17,8 +18,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
@@ -29,6 +32,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -354,5 +358,25 @@ class LibraryScreenTest {
         }
 
         assertEquals(listOf(LibraryEvent.SelectionClear), events)
+    }
+
+    @Test
+    fun theLastPdfScrollsUpAboveOpenAPdf() {
+        // The list's last PDF can scroll up above the floating button, ⋮ button and all (task
+        // 5.2: the accessibility checks can't see this, as covered icons aren't text).
+        val many = List(12) { pdf(it.toLong() + 1, "Bill ${it + 1}.pdf") }
+        showScreen(LibraryUiState(documents = many, totalCount = many.size, isLoading = false))
+
+        composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(many.size + 1)
+        composeTestRule.onNode(hasScrollToIndexAction()).performTouchInput { swipeUp() }
+
+        val button = composeTestRule.onNodeWithText(text(R.string.open_a_pdf))
+            .fetchSemanticsNode().boundsInRoot
+        val lastMenu = composeTestRule
+            .onNodeWithContentDescription(
+                context.getString(R.string.library_more_for, "Bill 12.pdf"),
+            )
+            .fetchSemanticsNode().boundsInRoot
+        assertFalse("$lastMenu is under $button", lastMenu.overlaps(button))
     }
 }
