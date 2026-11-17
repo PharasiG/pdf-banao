@@ -43,6 +43,17 @@ Each question says: what was chosen for now, where (file or decision), and the o
   rare messages like errors); or a family member or friend in the target age group reads the list (best: they are
   the users).
 
+### 11. In which order should photos come from Android's older file picker? (task 5.3)
+- **What happens:** on phones without Google's photo picker (some Android 8–10 phones; both test emulators), "Photos
+  to PDF" opens Android's file picker. It gives the photos in its own list order (usually newest first), not the order
+  they were tapped: tapping photos 100, 99, 86 made pages 99, 100, 86. Pages can be dragged into place, but 30 pages
+  in reverse is a lot of dragging. Phones with Google's photo picker keep the tap order (decision 004).
+- **Chosen for now:** nothing changed: the order Android's file picker gives.
+- **Where:** `SelectedPhotosViewModel` / `ArrangePagesViewModel` (`feature/create/.../arrange/`), decision 030.
+- **Other options:** when the phone has no photo picker, put the photos in the order they were **taken**, oldest first
+  (pages photographed one after another come out in page order; Claude's suggestion); or by **file name** (for camera
+  photos, nearly the same).
+
 ## Answered
 
 ### 5. Should Delete on a PDF opened from elsewhere only take it off My PDFs? (task 3.4)

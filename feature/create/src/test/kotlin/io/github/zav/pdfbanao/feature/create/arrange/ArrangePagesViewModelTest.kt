@@ -803,6 +803,29 @@ class ArrangePagesViewModelTest {
     }
 
     @Test
+    fun afterARefusalTheNameDialogSuggestsTheTypedNameAgain() = runTest {
+        storagePermission.missing = WRITE_STORAGE
+        val viewModel = viewModel()
+        viewModel.makePdf("Electricity bill")
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionAsked)
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionResult(isGranted = false))
+
+        viewModel.onEvent(ArrangePagesEvent.MakePdfClick)
+
+        assertEquals("Electricity bill", viewModel.state.value.suggestedName)
+
+        // Allowed this time: the PDF is made, and the next one gets the date and time again.
+        viewModel.onEvent(ArrangePagesEvent.NameConfirm("Electricity bill"))
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionAsked)
+        viewModel.onEvent(ArrangePagesEvent.StoragePermissionResult(isGranted = true))
+        runCurrent()
+        viewModel.onEvent(ArrangePagesEvent.MakePdfClick)
+
+        assertEquals(listOf("Electricity bill"), photosToPdf.names)
+        assertEquals("PDF_Banao_16-Oct-2026_14-30", viewModel.state.value.suggestedName)
+    }
+
+    @Test
     fun aPermissionAnswerWithoutAQuestionMakesNothing() = runTest {
         // For example after Android closed and reopened the app while the question was shown.
         val viewModel = viewModel()

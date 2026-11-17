@@ -15,6 +15,7 @@ import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfOptions
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -162,6 +163,67 @@ class AndroidPdfRendererServiceTest {
         assertThrows(UnreadablePdfException::class.java) {
             runBlocking { renderer.open(Uri.fromFile(text).toString()) }
         }
+    }
+
+    // Android 8.0 and 8.1 (decision 030)
+
+    @Test
+    fun afterALockedPdfAndAFileThatIsNotAPdfOtherPdfsStillOpen() = runBlocking {
+        // On Android 8.0 and 8.1, one failed open left an error behind in Android's PDF code, and
+        // every later open failed as "locked" until the app was closed.
+        makeLockedPdf()
+        val text = Uri.fromFile(
+            File(testFolder, "notes.pdf").apply {
+                writeText("Not a PDF at all")
+            },
+        )
+        repeat(2) {
+            assertThrows(PdfPasswordException::class.java) {
+                runBlocking { renderer.open(lockedUri) }
+            }
+            assertThrows(SecurityException::class.java) {
+                runBlocking { renderer.pageCount(lockedUri) }
+            }
+            assertThrows(UnreadablePdfException::class.java) {
+                runBlocking { renderer.open(text.toString()) }
+            }
+            assertThrows(IOException::class.java) {
+                runBlocking { renderer.renderPage(text.toString(), index = 0, widthPx = 100) }
+            }
+        }
+
+        assertEquals(2, renderer.pageCount(pdfUri))
+        assertNear(
+            Color.RED,
+            renderer.renderPage(pdfUri, index = 0, widthPx = 100).getPixel(50, 70),
+        )
+        val opened = renderer.open(pdfUri)
+        assertNear(Color.BLUE, opened.render(1, widthPx = 100).getPixel(50, 70))
+        opened.close()
+        val unlocked = renderer.open(lockedUri, password = PASSWORD)
+        assertEquals(2, unlocked.pageCount)
+        assertNear(Color.RED, unlocked.render(0, widthPx = 100).getPixel(50, 70))
+        unlocked.close()
+    }
+
+    @Test
+    fun aPdfOnlyProtectedAgainstChangesOpensWithoutAPassword() = runBlocking {
+        // Only an "owner" password (no printing, no changes): readers open it without asking.
+        val protectedPdf = File(testFolder, "protected.pdf")
+        PDDocument.load(pdf).use { document ->
+            val permissions = AccessPermission().apply { setCanModify(false) }
+            val policy = StandardProtectionPolicy("owner-$PASSWORD", "", permissions)
+            policy.encryptionKeyLength = 256
+            document.protect(policy)
+            document.save(protectedPdf)
+        }
+        val uri = Uri.fromFile(protectedPdf).toString()
+
+        assertEquals(2, renderer.pageCount(uri))
+        val opened = renderer.open(uri)
+        assertNear(Color.BLUE, opened.render(1, widthPx = 100).getPixel(50, 70))
+        opened.close()
+        assertEquals(2, renderer.pageCount(pdfUri))
     }
 
     /** JPEG changes colours a little, so allow a small difference. */

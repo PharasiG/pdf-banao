@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.Environment
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.IOException
@@ -17,17 +16,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The Android 8 and 9 way of saving photos, run on a newer phone: since Android 11, an app may
- * write its own files straight into `Pictures`, like Android 8 and 9 allow with the storage
- * permission (like [LegacyPdfFolderTest]).
+ * The Android 8 and 9 way of saving photos, on Android 8 and 9 with the storage permission, and on
+ * Android 11 and newer, where an app may write its own files straight into `Pictures` too
+ * ([allowLegacySaving], like [LegacyPdfFolderTest]).
  */
 @RunWith(AndroidJUnit4::class)
-@SdkSuppress(minSdkVersion = Build.VERSION_CODES.R)
 class LegacyPhotoFolderTest {
+    @Before
+    fun canSaveTheOldWay() = allowLegacySaving()
+
     private val context: Context
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
@@ -73,8 +75,11 @@ class LegacyPhotoFolderTest {
             context.contentResolver.openInputStream(uri.toUri())!!.use { it.readBytes() }
         }
         assertEquals(listOf("page 1", "page 2"), contents.map { it.decodeToString() })
-        // The first page is the newest, so galleries show the pages in order.
-        assertTrue(files[0].lastModified() > files[1].lastModified())
+        // The first page is the newest, so galleries show the pages in order. Android 8 and 9
+        // don't let an app change the time of a file in shared storage (decision 030).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            assertTrue(files[0].lastModified() > files[1].lastModified())
+        }
     }
 
     @Test

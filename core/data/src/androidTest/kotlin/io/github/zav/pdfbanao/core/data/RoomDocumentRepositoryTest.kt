@@ -37,12 +37,14 @@ class RoomDocumentRepositoryTest {
     private val files = FakePdfFiles()
     private val folder = FakePdfFolder()
     private val renderer = FakePdfRendererService()
+    private val storagePermission = FakeStoragePermission()
     private val repository
         get() = RoomDocumentRepository(
             database.documentDao(),
             files,
             folder,
             renderer,
+            storagePermission,
             Clock.fixed(now, ZoneOffset.UTC),
         )
 
@@ -134,6 +136,25 @@ class RoomDocumentRepositoryTest {
         repository.refresh()
 
         assertEquals(listOf(kept), repository.observeAll().first())
+    }
+
+    @Test
+    fun withoutTheStoragePermissionTheAppsOwnPdfsStay() = runTest {
+        // Android 8 and 9, the permission turned off in Settings: the app can't see its own files
+        // in Documents/PDF Banao, but they are still there (decision 030).
+        val made = repository.addCreated(saved("Made.pdf", uri = "content://pdf/1"), pageCount = 1)
+        files.states[OPENED] = PdfFileState("Ration card.pdf", 310_000)
+        repository.addOpened(OPENED)
+        files.states.clear()
+        storagePermission.missing = "android.permission.WRITE_EXTERNAL_STORAGE"
+
+        repository.refresh()
+
+        // Another app's PDF that is gone still leaves the list.
+        assertEquals(listOf(made), repository.observeAll().first())
+        storagePermission.missing = null
+        repository.refresh()
+        assertEquals(emptyList<PdfDocumentInfo>(), repository.observeAll().first())
     }
 
     @Test
@@ -360,6 +381,13 @@ class RoomDocumentRepositoryTest {
             deleteFailure?.let { throw it }
             deleted += uri
         }
+    }
+
+    /** The storage permission is there unless the test says it is [missing]. */
+    private class FakeStoragePermission : StoragePermission {
+        var missing: String? = null
+
+        override fun missingPermission(): String? = missing
     }
 
     /** Files that are there only if the test says so. */

@@ -101,7 +101,7 @@ internal class AndroidPdfRendererService @Inject constructor(
     private val contentResolver: ContentResolver = context.contentResolver
 
     override suspend fun pageCount(uri: String): Int = withContext(Dispatchers.IO) {
-        openFile(uri).use { file -> PdfRenderer(file).use { it.pageCount } }
+        openFile(uri).use { file -> openPdfRenderer(file, context).use { it.pageCount } }
     }
 
     override suspend fun renderPage(
@@ -111,7 +111,9 @@ internal class AndroidPdfRendererService @Inject constructor(
     ): Bitmap = withContext(Dispatchers.IO) {
         require(widthPx > 0) { "widthPx must be more than 0, was $widthPx" }
         openFile(uri).use { file ->
-            PdfRenderer(file).use { renderer -> renderer.openPage(index).use { it.draw(widthPx) } }
+            openPdfRenderer(file, context).use { renderer ->
+                renderer.openPage(index).use { it.draw(widthPx) }
+            }
         }
     }
 
@@ -141,7 +143,7 @@ internal class AndroidPdfRendererService @Inject constructor(
         file: ParcelFileDescriptor,
         unlockedCopyFolder: File?,
     ): OpenedPdf = try {
-        AndroidOpenedPdf(PdfRenderer(file), file, unlockedCopyFolder)
+        AndroidOpenedPdf(openPdfRenderer(file, context), file, unlockedCopyFolder)
     } catch (_: SecurityException) {
         file.close()
         throw PdfPasswordException(wasWrong = false)

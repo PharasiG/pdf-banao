@@ -1,11 +1,9 @@
 package io.github.zav.pdfbanao.core.data
 
 import android.content.Context
-import android.os.Build
 import android.os.Environment
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.io.IOException
@@ -15,17 +13,20 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The Android 8 and 9 way of saving, run on a newer phone: since Android 11, an app may write its
- * own files straight into `Documents`, like Android 8 and 9 allow with the storage permission.
- * The real Android 8 and 9 check is done by hand on such a phone (docs/decisions/007).
+ * The Android 8 and 9 way of saving, on Android 8 and 9 with the storage permission, and on
+ * Android 11 and newer, where an app may write its own files straight into `Documents` too
+ * ([allowLegacySaving]).
  */
 @RunWith(AndroidJUnit4::class)
-@SdkSuppress(minSdkVersion = Build.VERSION_CODES.R)
 class LegacyPdfFolderTest {
+    @Before
+    fun canSaveTheOldWay() = allowLegacySaving()
+
     private val context: Context
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 

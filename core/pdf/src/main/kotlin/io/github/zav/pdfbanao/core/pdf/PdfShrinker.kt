@@ -97,7 +97,7 @@ data class ShrinkReport(
  * and Android's `PdfRenderer` for drawing pages.
  */
 internal class PdfBoxShrinker @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
 ) : PdfShrinker {
     private val contentResolver: ContentResolver = context.contentResolver
 
@@ -179,7 +179,7 @@ internal class PdfBoxShrinker @Inject constructor(
     private fun openRenderer(uri: String): PdfRenderer {
         val file = openFile(uri)
         return try {
-            PdfRenderer(file)
+            openPdfRenderer(file, context)
         } catch (_: SecurityException) {
             file.close()
             throw PdfPasswordException(wasWrong = false)

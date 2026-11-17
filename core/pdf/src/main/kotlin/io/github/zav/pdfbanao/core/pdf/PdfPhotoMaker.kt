@@ -47,7 +47,7 @@ interface PdfPhotoMaker {
  * shows them (decision 027).
  */
 internal class RendererPdfPhotoMaker @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
 ) : PdfPhotoMaker {
     private val contentResolver: ContentResolver = context.contentResolver
 
@@ -83,7 +83,7 @@ internal class RendererPdfPhotoMaker @Inject constructor(
     private fun openRenderer(uri: String): PdfRenderer {
         val file = openFile(uri)
         return try {
-            PdfRenderer(file)
+            openPdfRenderer(file, context)
         } catch (_: SecurityException) {
             file.close()
             throw PdfPasswordException(wasWrong = false)

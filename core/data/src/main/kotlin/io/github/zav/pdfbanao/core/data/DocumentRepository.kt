@@ -52,6 +52,8 @@ interface DocumentRepository {
      * Makes the list match the phone (PRD F9, docs/ARCHITECTURE.md §5): PDFs whose files were
      * deleted outside the app leave the list quietly, and names and sizes changed outside the app
      * (for example in the Files app) are taken over. Call it when My PDFs or Home opens.
+     * On Android 8 and 9 without the storage permission, the app's own PDFs can't be checked and
+     * stay as they are.
      */
     suspend fun refresh()
 
@@ -82,6 +84,7 @@ internal class RoomDocumentRepository @Inject constructor(
     private val files: PdfFiles,
     private val folder: PdfFolder,
     private val renderer: PdfRendererService,
+    private val storagePermission: StoragePermission,
     private val clock: Clock,
 ) : DocumentRepository {
     override fun observeAll(): Flow<List<PdfDocumentInfo>> =
@@ -176,7 +179,12 @@ internal class RoomDocumentRepository @Inject constructor(
     }
 
     override suspend fun refresh() = withContext(Dispatchers.IO) {
+        // Android 8 and 9: with the storage permission turned off in Settings, the app can't see
+        // its own PDFs in Documents/PDF Banao. They are still there, so they stay in the list
+        // (found in task 5.3, decision 030).
+        val canSeeOwnFiles = storagePermission.missingPermission() == null
         dao.getAll().forEach { row ->
+            if (!canSeeOwnFiles && row.source == DocumentSource.Created.name) return@forEach
             val file = files.stateOf(row.uri)
             when {
                 file == null -> dao.delete(row.id)

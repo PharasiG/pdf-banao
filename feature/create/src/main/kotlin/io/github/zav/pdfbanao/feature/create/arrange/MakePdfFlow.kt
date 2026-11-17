@@ -67,6 +67,12 @@ internal class MakePdfFlow<S>(
     /** The name the user chose, while Android asks for the permission to save. */
     private var nameWaitingForPermission: String? = null
 
+    /**
+     * The name the user chose when they said no to the permission. The name dialog suggests it
+     * again, so it doesn't have to be typed twice (found in task 5.3, decision 030).
+     */
+    private var nameAfterRefusal: String? = null
+
     private val making: MakePdfState get() = read(state.value)
 
     private fun update(change: (MakePdfState) -> MakePdfState) {
@@ -76,7 +82,7 @@ internal class MakePdfFlow<S>(
     /** "Make PDF": opens the name dialog with today's date and time. */
     fun openNameDialog() {
         if (making.isMakingPdf || !canMake(state.value)) return
-        val name = defaultName(LocalDateTime.now(clock))
+        val name = nameAfterRefusal ?: defaultName(LocalDateTime.now(clock))
         update { it.copy(suggestedName = name, savedPdf = null, error = null) }
     }
 
@@ -102,6 +108,7 @@ internal class MakePdfFlow<S>(
         if (isGranted) {
             start(name)
         } else {
+            nameAfterRefusal = name
             update { it.copy(showPermissionNeeded = true) }
         }
     }
@@ -125,6 +132,7 @@ internal class MakePdfFlow<S>(
 
     private fun start(name: String) {
         if (making.isMakingPdf) return
+        nameAfterRefusal = null
         val from = state.value
         // It can take minutes: the app keeps running if the user switches apps (decision 021).
         val job = jobRunner.start(keepGoingInBackground = true) { onProgress ->
