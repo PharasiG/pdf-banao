@@ -14,6 +14,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -24,10 +26,11 @@ class SettingsViewModelTest {
 
     private val settings = FakeSettingsRepository()
     private val languageSetting = FakeLanguageSetting()
+    private val about = FakeAboutThisApp()
 
     /** A ViewModel whose state is being watched, as the screen does. */
     private fun TestScope.viewModel(): SettingsViewModel {
-        val viewModel = SettingsViewModel(settings, languageSetting)
+        val viewModel = SettingsViewModel(settings, languageSetting, about)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
@@ -46,6 +49,8 @@ class SettingsViewModelTest {
                 language = AppLanguage.Hindi,
                 theme = AppTheme.Dark,
                 defaultOptions = PdfOptions(quality = Quality.High),
+                versionName = "1.0.0",
+                canOpenPdfFolder = true,
             ),
             viewModel.state.value,
         )
@@ -53,7 +58,42 @@ class SettingsViewModelTest {
 
     @Test
     fun startsWithTheLanguageInUseAndThePrdDefaults() = runTest {
-        assertEquals(SettingsUiState(language = AppLanguage.English), viewModel().state.value)
+        assertEquals(
+            SettingsUiState(
+                language = AppLanguage.English,
+                versionName = "1.0.0",
+                canOpenPdfFolder = true,
+            ),
+            viewModel().state.value,
+        )
+    }
+
+    // Where your files are saved, and About (decision 032)
+
+    @Test
+    fun showsTheVersionAndOnlyTheButtonsThePhoneCanDo() = runTest {
+        about.canOpenFolder = false
+        about.canSendMail = true
+
+        val state = viewModel().state.value
+
+        assertEquals("1.0.0", state.versionName)
+        assertFalse(state.canOpenPdfFolder)
+        assertTrue(state.canSendFeedback)
+    }
+
+    @Test
+    fun theButtonsThatOpenOtherAppsOrScreensChangeNothingHere() = runTest {
+        val viewModel = viewModel()
+        val before = viewModel.state.value
+
+        viewModel.onEvent(SettingsEvent.OpenFolderClick)
+        viewModel.onEvent(SettingsEvent.FeedbackClick)
+        viewModel.onEvent(SettingsEvent.LicensesClick)
+        runCurrent()
+
+        assertEquals(before, viewModel.state.value)
+        assertEquals(emptyList<AppLanguage>(), languageSetting.changes)
     }
 
     @Test
@@ -106,6 +146,17 @@ class SettingsViewModelTest {
         override suspend fun updateDefaultPdfOptions(change: (PdfOptions) -> PdfOptions) {
             defaultPdfOptions.value = change(defaultPdfOptions.value)
         }
+    }
+
+    private class FakeAboutThisApp : AboutThisApp {
+        var canOpenFolder = true
+        var canSendMail = false
+
+        override val versionName = "1.0.0"
+
+        override fun canOpenPdfFolder(): Boolean = canOpenFolder
+
+        override fun canSendFeedback(): Boolean = canSendMail
     }
 
     private class FakeLanguageSetting : LanguageSetting {

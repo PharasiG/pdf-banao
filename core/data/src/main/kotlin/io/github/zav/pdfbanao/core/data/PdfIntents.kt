@@ -2,6 +2,8 @@ package io.github.zav.pdfbanao.core.data
 
 import android.content.ClipData
 import android.content.Intent
+import android.os.Environment
+import android.provider.DocumentsContract
 import androidx.core.net.toUri
 
 // Messages ("intents") that hand a PDF to another app: WhatsApp, a PDF viewer, Android's share
@@ -61,3 +63,23 @@ private fun sendPdf(pdfUri: String): Intent {
         .apply { clipData = ClipData.newRawUri(null, uri) }
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 }
+
+/**
+ * Opens the phone's Files app at `Documents/PDF Banao`, where the app saves its PDFs (Settings,
+ * "Where your files are saved", decision 032). Not every phone's Files app can open a folder:
+ * Android 8's crashes ("Invalid URI"), Android 12's and 13's open it. Settings shows the button only
+ * where it works.
+ */
+fun openPdfFolderIntent(): Intent {
+    val folder = "$PRIMARY_STORAGE:${Environment.DIRECTORY_DOCUMENTS}/$PDF_FOLDER_NAME"
+    return Intent(Intent.ACTION_VIEW).setDataAndType(
+        DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_DOCUMENTS, folder),
+        DocumentsContract.Document.MIME_TYPE_DIR,
+    )
+}
+
+/** Android's own document provider for the phone's storage, which its Files app shows. */
+private const val EXTERNAL_STORAGE_DOCUMENTS = "com.android.externalstorage.documents"
+
+/** The phone's own storage (not an SD card) in that provider's folder addresses. */
+private const val PRIMARY_STORAGE = "primary"

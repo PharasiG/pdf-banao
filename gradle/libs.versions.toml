@@ -1,6 +1,9 @@
 # All dependency and plugin versions live here. Always use the latest stable version.
 
 [versions]
+# Settings → Open-source licenses: the list is made at build time from each library's own
+# information (decision 032).
+aboutLibraries = "15.3.0"
 # Tests only (task 5.2).
 accessibilityTestFramework = "4.1.1"
 # Tests only: the Guava the Accessibility Test Framework 4.1.1 is built with (its types are in its API).
@@ -11,6 +14,8 @@ androidxAnnotation = "1.11.0"
 androidxAppCompat = "1.8.0"
 androidxComposeBom = "2026.09.00"
 androidxCore = "1.19.1"
+# The splash screen, the same on Android 8-11 as on 12+ (task 5.5).
+androidxCoreSplashscreen = "1.2.0"
 androidxDataStore = "1.3.0"
 androidxExifInterface = "1.4.2"
 androidxHilt = "1.4.0"
@@ -39,6 +44,7 @@ spotless = "8.10.4"
 sqlite = "2.7.1"
 
 [libraries]
+aboutlibraries-core = { group = "com.mikepenz", name = "aboutlibraries-core", version.ref = "aboutLibraries" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivity" }
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidxAnnotation" }
 # Only for the per-app language on Android 8-12 (decision 015). The camera scanner already brings it.
@@ -53,6 +59,7 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCore" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "androidxCoreSplashscreen" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidxDataStore" }
 # Reads which way up a photo was taken (EXIF orientation).
 androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "androidxExifInterface" }
@@ -93,6 +100,7 @@ android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", ver
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 
 [plugins]
+aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
 android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }

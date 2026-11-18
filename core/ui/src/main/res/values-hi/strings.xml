@@ -297,6 +297,34 @@
     <string name="settings_new_pdfs">नई PDF</string>
     <!-- TODO review -->
     <string name="settings_new_pdfs_hint">हर नई PDF इन्हीं से शुरू होगी। किसी एक PDF के लिए आप इन्हें विकल्प में बदल सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="settings_files">आपकी फ़ाइलें कहाँ सेव होती हैं</string>
+    <!-- TODO review -->
+    <string name="settings_files_pdfs">PDF: Documents › PDF Banao</string>
+    <!-- TODO review -->
+    <string name="settings_files_photos">PDF से बनी फ़ोटो: Pictures › PDF Banao</string>
+    <!-- TODO review -->
+    <string name="settings_files_hint">ये आपके फ़ोन में ही रहती हैं। आप इन्हें फ़ोन के Files ऐप में भी देख सकते हैं।</string>
+    <!-- TODO review -->
+    <string name="settings_open_folder">फ़ोल्डर खोलें</string>
+    <!-- TODO review -->
+    <string name="settings_about">PDF बनाओ के बारे में</string>
+    <!-- TODO review -->
+    <string name="settings_version">वर्ज़न %1$s</string>
+    <!-- TODO review -->
+    <string name="settings_about_text">मुफ़्त, कोई विज्ञापन नहीं। बिना इंटरनेट के चलता है। आपकी फ़ाइलें आपके फ़ोन में ही रहती हैं।</string>
+    <!-- TODO review -->
+    <string name="settings_feedback">सुझाव भेजें</string>
+    <!-- TODO review -->
+    <string name="settings_feedback_subject">PDF बनाओ के लिए सुझाव</string>
+    <!-- TODO review -->
+    <string name="settings_licenses">ओपन-सोर्स लाइसेंस</string>
+    <!-- TODO review -->
+    <string name="licenses_intro">PDF बनाओ इन मुफ़्त लाइब्रेरी से बना है। किसी पर टैप करके उसका लाइसेंस पढ़ें।</string>
+    <!-- TODO review -->
+    <string name="licenses_version_and_license">वर्ज़न %1$s · %2$s</string>
+    <!-- TODO review -->
+    <string name="licenses_read_at">इसे %1$s पर पढ़ें</string>
 
     <!-- Asked when Back would throw away the photos the user added -->
     <!-- TODO review -->
@@ -320,9 +348,9 @@
     <!-- TODO review -->
     <string name="library_sort_biggest">सबसे बड़ी पहले</string>
     <!-- TODO review -->
-    <string name="library_empty">अभी कोई PDF नहीं है। आप जो PDF बनाएँगे या खोलेंगे, वे यहाँ दिखेंगी।</string>
+    <string name="library_empty">अभी कोई PDF नहीं है। फ़ोन से PDF ढूँढने के लिए “PDF खोलें” दबाएँ, या होम स्क्रीन पर फ़ोटो से PDF बनाएँ।</string>
     <!-- TODO review -->
-    <string name="library_no_results">किसी PDF के नाम में “%1$s” नहीं है।</string>
+    <string name="library_no_results">किसी PDF के नाम में “%1$s” नहीं है। स्पेलिंग जाँचें, या कम अक्षर लिखें।</string>
 
     <!-- My PDFs: what can be done with a PDF (PRD F9, task 3.2) -->
     <!-- TODO review -->

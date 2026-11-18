@@ -54,6 +54,22 @@ Each question says: what was chosen for now, where (file or decision), and the o
   (pages photographed one after another come out in page order; Claude's suggestion); or by **file name** (for camera
   photos, nearly the same).
 
+### 12. Which email address should "Send feedback" write to? (task 5.5)
+- **Chosen for now:** none, so Settings doesn't show "Send feedback" yet. Everything else is built: it opens the
+  phone's email app with "PDF Banao feedback" as the subject and the app's and Android's versions under the message.
+- **Where:** `FEEDBACK_EMAIL` in `feature/settings/.../AboutThisApp.kt` (decision 032). Setting it shows the button.
+- **Other options:** your own address (it becomes public: anyone with the app can see it in their email app); a new
+  address only for the app (for example a new Gmail), which keeps your own private; or no feedback by email (people
+  can still review on Play Store).
+
+### 13. Is the new app icon right? (task 5.5)
+- **Chosen for now:** a white page with a small photo and "PDF" on it, on the app's blue, with the marigold of the app's
+  theme in the photo: it says "photos become a PDF" without words in any language. The splash screen shows the same.
+- **Where:** `app/src/main/res/drawable/ic_launcher_foreground.xml` (and `ic_launcher_monochrome.xml`, `ic_splash.xml`,
+  the blue in `values/ic_launcher_background.xml`); decision 032.
+- **Other options:** "PDF बनाओ" written on it (but small text is hard to read at icon size); a red background like many
+  PDF apps (stands out less among them); a camera on the page (but most PDFs are made from photos already taken).
+
 ## Answered
 
 ### 5. Should Delete on a PDF opened from elsewhere only take it off My PDFs? (task 3.4)

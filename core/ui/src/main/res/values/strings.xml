@@ -218,6 +218,31 @@
     <string name="settings_new_pdfs">New PDFs</string>
     <!-- Under "New PDFs" -->
     <string name="settings_new_pdfs_hint">Every new PDF starts with these. You can still change them for one PDF in Options.</string>
+    <!-- Settings: where the app saves files (PRD F18, decision 032). Folder names stay in English: they are real folder names. -->
+    <string name="settings_files">Where your files are saved</string>
+    <string name="settings_files_pdfs">PDFs: Documents › PDF Banao</string>
+    <string name="settings_files_photos">Photos made from PDFs: Pictures › PDF Banao</string>
+    <string name="settings_files_hint">They stay on your phone. You can also find them in your phone’s Files app.</string>
+    <!-- Opens the phone's Files app at Documents › PDF Banao -->
+    <string name="settings_open_folder">Open the folder</string>
+    <!-- Settings: about the app (PRD F18) -->
+    <string name="settings_about">About PDF Banao</string>
+    <!-- %1$s = the app's version, like 1.0.2 -->
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_text">Free, with no ads. Works without the internet. Your files stay on your phone.</string>
+    <!-- Opens the phone's email app with a new email to the app's maker -->
+    <string name="settings_feedback">Send feedback</string>
+    <!-- The new email's subject -->
+    <string name="settings_feedback_subject">PDF Banao feedback</string>
+    <!-- Under the new email's message, for the app's maker. %1$s = app version, %2$s = Android version. -->
+    <string name="settings_feedback_details" translatable="false">PDF Banao %1$s · Android %2$s</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <!-- The open-source licenses screen (decision 032) -->
+    <string name="licenses_intro">PDF Banao is made with these free libraries. Tap one to read its license.</string>
+    <!-- Under a library's name. %1$s = its version, %2$s = its license's name. -->
+    <string name="licenses_version_and_license">Version %1$s · %2$s</string>
+    <!-- When a license's full text isn't in the app. %1$s = a web address. -->
+    <string name="licenses_read_at">Read it at %1$s</string>
 
     <!-- Asked when Back would throw away the photos the user added (Arrange pages, ID card) -->
     <string name="leave_title">Leave without making the PDF?</string>
@@ -237,9 +262,9 @@
     <string name="library_sort_name">By name (A to Z)</string>
     <string name="library_sort_biggest">Biggest first</string>
     <!-- Shown while the list is empty -->
-    <string name="library_empty">No PDFs yet. The PDFs you make or open will show here.</string>
+    <string name="library_empty">No PDFs yet. Tap “Open a PDF” to find one on your phone, or make one from photos on the Home screen.</string>
     <!-- Shown when no name has the searched words. %1$s = what the user typed. -->
-    <string name="library_no_results">No PDF has “%1$s” in its name.</string>
+    <string name="library_no_results">No PDF has “%1$s” in its name. Check the spelling, or type fewer letters.</string>
 
     <!-- My PDFs: what can be done with a PDF (PRD F9, task 3.2) -->
     <!-- For TalkBack: the ⋮ button on a PDF's row. %1$s = the PDF's name. -->

@@ -16,6 +16,8 @@ import io.github.zav.pdfbanao.feature.create.navigation.navigateToDone
 import io.github.zav.pdfbanao.feature.create.navigation.navigateToIdCard
 import io.github.zav.pdfbanao.feature.library.navigation.libraryScreen
 import io.github.zav.pdfbanao.feature.library.navigation.navigateToLibrary
+import io.github.zav.pdfbanao.feature.settings.navigation.licensesScreen
+import io.github.zav.pdfbanao.feature.settings.navigation.navigateToLicenses
 import io.github.zav.pdfbanao.feature.settings.navigation.navigateToSettings
 import io.github.zav.pdfbanao.feature.settings.navigation.settingsScreen
 import io.github.zav.pdfbanao.feature.tools.PdfTool
@@ -62,7 +64,11 @@ fun PdfBanaoNavHost(
             onBack = navController::popBackStack,
             onPdfSave = navController::navigateToDone,
         )
-        settingsScreen(onBack = navController::popBackStack)
+        settingsScreen(
+            onBack = navController::popBackStack,
+            onLicensesOpen = navController::navigateToLicenses,
+        )
+        licensesScreen(onBack = navController::popBackStack)
         libraryScreen(
             onBack = navController::popBackStack,
             onPdfOpen = navController::navigateToViewer,

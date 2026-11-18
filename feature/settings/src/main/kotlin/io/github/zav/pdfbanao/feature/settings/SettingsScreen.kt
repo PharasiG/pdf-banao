@@ -1,5 +1,9 @@
 package io.github.zav.pdfbanao.feature.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import io.github.zav.pdfbanao.core.data.openPdfFolderIntent
 import io.github.zav.pdfbanao.core.model.AppLanguage
 import io.github.zav.pdfbanao.core.model.AppTheme
 import io.github.zav.pdfbanao.core.model.Margin
@@ -54,19 +60,51 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
+    onLicensesOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     // Ignores a second quick tap on the back arrow, which would otherwise close Home too.
     val goBack = dropUnlessResumed(block = onBack)
+    val openLicenses = dropUnlessResumed(block = onLicensesOpen)
+    val feedbackSubject = stringResource(R.string.settings_feedback_subject)
+    val feedbackDetails = stringResource(
+        R.string.settings_feedback_details,
+        state.versionName,
+        Build.VERSION.RELEASE,
+    )
     SettingsScreen(
         state = state,
         onEvent = { event ->
-            if (event == SettingsEvent.BackClick) goBack() else viewModel.onEvent(event)
+            when (event) {
+                SettingsEvent.BackClick -> goBack()
+
+                SettingsEvent.LicensesClick -> openLicenses()
+
+                SettingsEvent.OpenFolderClick -> context.startOrIgnore(openPdfFolderIntent())
+
+                SettingsEvent.FeedbackClick ->
+                    context.startOrIgnore(feedbackIntent(feedbackSubject, feedbackDetails))
+
+                else -> viewModel.onEvent(event)
+            }
         },
         modifier = modifier,
     )
+}
+
+/**
+ * The buttons are shown only when the phone has an app for them ([AboutThisApp]). If it is gone a
+ * moment later after all, nothing happens.
+ */
+private fun Context.startOrIgnore(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // Nothing else to try.
+    }
 }
 
 /**
@@ -108,6 +146,10 @@ fun SettingsScreen(
                 LookChoices(state = state, onEvent = onEvent)
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 NewPdfChoices(state = state, onEvent = onEvent)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                WhereFilesAreSaved(state = state, onEvent = onEvent)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                AboutTheApp(state = state, onEvent = onEvent)
             }
         }
     }
@@ -222,7 +264,7 @@ private fun <T> ChoiceGroup(
 }
 
 @Composable
-private fun SectionTitle(
+internal fun SectionTitle(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.titleLarge,
@@ -284,6 +326,13 @@ private val AppTheme.labelRes: Int
 @Composable
 private fun SettingsScreenPreview() {
     PdfBanaoTheme {
-        SettingsScreen(state = SettingsUiState(), onEvent = {})
+        SettingsScreen(
+            state = SettingsUiState(
+                versionName = "1.0.0",
+                canOpenPdfFolder = true,
+                canSendFeedback = true,
+            ),
+            onEvent = {},
+        )
     }
 }

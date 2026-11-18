@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Keeps the open-source licenses list when task 6.1 turns on resource shrinking: Settings reads it
+    by its name (AboutLibraries' withContext), which the shrinker can't see (decision 032).
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/aboutlibraries" />

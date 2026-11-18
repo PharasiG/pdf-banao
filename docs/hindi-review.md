@@ -147,8 +147,8 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 129 | Newest first | सबसे नई पहले | The order of the list, shown on the button that changes it |
 | 130 | By name (A to Z) | नाम से (A से Z) |  |
 | 131 | Biggest first | सबसे बड़ी पहले |  |
-| 132 | No PDFs yet. The PDFs you make or open will show here. | अभी कोई PDF नहीं है। आप जो PDF बनाएँगे या खोलेंगे, वे यहाँ दिखेंगी। | Shown while the list is empty |
-| 133 | No PDF has “[…]” in its name. | किसी PDF के नाम में “[…]” नहीं है। | Shown when no name has the searched words. […] = what the user typed. |
+| 132 | No PDFs yet. Tap “Open a PDF” to find one on your phone, or make one from photos on the Home screen. | अभी कोई PDF नहीं है। फ़ोन से PDF ढूँढने के लिए “PDF खोलें” दबाएँ, या होम स्क्रीन पर फ़ोटो से PDF बनाएँ। | Shown while the list is empty. Changed in task 5.5 |
+| 133 | No PDF has “[…]” in its name. Check the spelling, or type fewer letters. | किसी PDF के नाम में “[…]” नहीं है। स्पेलिंग जाँचें, या कम अक्षर लिखें। | Shown when no name has the searched words. […] = what the user typed. Changed in task 5.5 |
 | 134 | More for […] | […] के लिए और विकल्प | For TalkBack: the ⋮ button on a PDF's row. […] = the PDF's name. |
 | 135 | Change name | नाम बदलें | Menu item and dialog title (PRD §7: "Change name", not "Rename") |
 | 136 | Details | जानकारी | Menu item: the PDF's details |
@@ -278,3 +278,17 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 260 | You can also see it in your Gallery. | आप इसे अपनी गैलरी में भी देख सकते हैं। |  |
 | 261 | Share photos | फ़ोटो शेयर करें | Title of Android's share menu for the photos |
 | 262 | Photo of page [number] | पेज [number] की फ़ोटो | For TalkBack: a saved photo; a tap shows it big. [number] = its page number. |
+| 263 | Where your files are saved | आपकी फ़ाइलें कहाँ सेव होती हैं | Settings (task 5.5): heading |
+| 264 | PDFs: Documents › PDF Banao | PDF: Documents › PDF Banao | Folder names stay in English: they are real folder names |
+| 265 | Photos made from PDFs: Pictures › PDF Banao | PDF से बनी फ़ोटो: Pictures › PDF Banao |  |
+| 266 | They stay on your phone. You can also find them in your phone’s Files app. | ये आपके फ़ोन में ही रहती हैं। आप इन्हें फ़ोन के Files ऐप में भी देख सकते हैं। |  |
+| 267 | Open the folder | फ़ोल्डर खोलें | Opens the phone's Files app at Documents › PDF Banao |
+| 268 | About PDF Banao | PDF बनाओ के बारे में | Settings: heading |
+| 269 | Version […] | वर्ज़न […] | […] = the app's version, like 1.0.2 |
+| 270 | Free, with no ads. Works without the internet. Your files stay on your phone. | मुफ़्त, कोई विज्ञापन नहीं। बिना इंटरनेट के चलता है। आपकी फ़ाइलें आपके फ़ोन में ही रहती हैं। |  |
+| 271 | Send feedback | सुझाव भेजें | Opens the email app with a new email to the app's maker |
+| 272 | PDF Banao feedback | PDF बनाओ के लिए सुझाव | The new email's subject |
+| 273 | Open-source licenses | ओपन-सोर्स लाइसेंस | Settings, and the title of that screen |
+| 274 | PDF Banao is made with these free libraries. Tap one to read its license. | PDF बनाओ इन मुफ़्त लाइब्रेरी से बना है। किसी पर टैप करके उसका लाइसेंस पढ़ें। |  |
+| 275 | Version […1] · […2] | वर्ज़न […1] · […2] | Under a library's name. […1] = its version, […2] = its license's name |
+| 276 | Read it at […] | इसे […] पर पढ़ें | When the license's text isn't in the app. […] = a web address |

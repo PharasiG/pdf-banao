@@ -9,7 +9,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.zav.pdfbanao.core.data.SettingsRepository
@@ -37,7 +39,13 @@ class MainActivity : AppCompatActivity() {
     /** PDFs other apps opened with the app or shared with it, waiting to open in the viewer. */
     private val sharedPdfs = Channel<String>(Channel.UNLIMITED)
 
+    /** False until the settings file was read; the splash screen stays until then. */
+    @Volatile
+    private var isThemeRead = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The splash screen (decision 032), until the theme is known: only a few milliseconds.
+        installSplashScreen().setKeepOnScreenCondition { !isThemeRead }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // When the Activity comes back (after a turn of the phone, or after Android closed the app
@@ -47,10 +55,11 @@ class MainActivity : AppCompatActivity() {
         val sharedPhotoFlow = sharedPhotos.receiveAsFlow()
         val sharedPdfFlow = sharedPdfs.receiveAsFlow()
         setContent {
-            // Null for the moment it takes to read the settings file: then nothing is drawn yet,
-            // instead of drawing the wrong theme first.
+            // Null for the moment it takes to read the settings file: then nothing is drawn yet
+            // (the splash screen stays), instead of drawing the wrong theme first.
             val theme by settings.theme.collectAsStateWithLifecycle(initialValue = null)
             val chosen = theme ?: return@setContent
+            SideEffect { isThemeRead = true }
             val darkTheme = when (chosen) {
                 AppTheme.FollowPhone -> isSystemInDarkTheme()
                 AppTheme.Light -> false

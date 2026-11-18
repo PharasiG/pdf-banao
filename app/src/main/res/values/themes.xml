@@ -3,4 +3,13 @@
     <!-- Window theme only. Screen colours come from PdfBanaoTheme in :core:ui.
          AppCompat, because MainActivity is an AppCompatActivity (decision 015). -->
     <style name="Theme.PdfBanao" parent="Theme.AppCompat.Light.NoActionBar" />
+
+    <!-- The splash screen while the app starts (decision 032): the app icon on the app's
+         background, the same on Android 8-11 as on 12+. MainActivity then switches to
+         Theme.PdfBanao. -->
+    <style name="Theme.PdfBanao.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.PdfBanao</item>
+    </style>
 </resources>

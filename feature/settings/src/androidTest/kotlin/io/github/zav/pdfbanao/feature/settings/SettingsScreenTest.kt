@@ -96,6 +96,47 @@ class SettingsScreenTest {
         )
     }
 
+    // Where your files are saved, and About (decision 032)
+
+    @Test
+    fun theFoldersVersionAndButtonsShowAndSayWhatWasTapped() {
+        showScreen(
+            SettingsUiState(versionName = "1.2.3", canOpenPdfFolder = true, canSendFeedback = true),
+        )
+
+        composeTestRule.onNodeWithText(text(R.string.settings_files_pdfs)).performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.settings_files_photos)).performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_version, "1.2.3"))
+            .performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.settings_open_folder)).performScrollTo()
+            .performClick()
+        composeTestRule.onNodeWithText(text(R.string.settings_feedback)).performScrollTo()
+            .performClick()
+        composeTestRule.onNodeWithText(text(R.string.settings_licenses)).performScrollTo()
+            .performClick()
+
+        assertEquals(
+            listOf(
+                SettingsEvent.OpenFolderClick,
+                SettingsEvent.FeedbackClick,
+                SettingsEvent.LicensesClick,
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun buttonsThePhoneHasNoAppForAreNotShown() {
+        showScreen(SettingsUiState(canOpenPdfFolder = false, canSendFeedback = false))
+
+        composeTestRule.onNodeWithText(text(R.string.settings_licenses)).performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.settings_open_folder)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(text(R.string.settings_feedback)).assertDoesNotExist()
+    }
+
     @Test
     fun theBackArrowGoesBack() {
         showScreen(SettingsUiState())

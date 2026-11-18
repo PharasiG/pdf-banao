@@ -1,17 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder icon: a white page. The real icon comes in task 5.5. -->
+<!--
+    The app icon (task 5.5, decision 032): a page with a photo on it and "PDF" under it, so it says
+    "photos become a PDF" without words in any language. On the app's blue (ic_launcher_background),
+    with the marigold accent of the app's theme. Everything stays inside the 66 dp circle in the
+    middle, which every launcher shape keeps.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- The page, with its top right corner folded -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M38,30 L60,30 L70,40 L70,78 L38,78 Z" />
+        android:pathData="M37,27 L62,27 L72,37 L72,80 Q72,81 71,81 L37,81 Q36,81 36,80 L36,28 Q36,27 37,27 Z" />
     <path
-        android:fillColor="#FFCDD2"
-        android:pathData="M60,30 L60,40 L70,40 Z" />
+        android:fillColor="#B6C4FF"
+        android:pathData="M62,27 L62,36 Q62,37 63,37 L72,37 Z" />
+    <!-- The photo: marigold, with a blue hill and a white sun -->
     <path
-        android:fillColor="#C62828"
-        android:pathData="M44,50 h20 v3 h-20 Z M44,58 h20 v3 h-20 Z M44,66 h14 v3 h-14 Z" />
+        android:fillColor="#F29D38"
+        android:pathData="M43,35 L60,35 Q62,35 62,37 L62,51 Q62,53 60,53 L44,53 Q42,53 42,51 L42,36 Q42,35 43,35 Z" />
+    <path
+        android:fillColor="#005CBB"
+        android:pathData="M42,51 L49,42.5 L53.5,47.5 L56.5,44.5 L62,50.5 L62,51 Q62,53 60,53 L44,53 Q42,53 42,51 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M55.2,39.6 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+    <!-- "PDF" -->
+    <path
+        android:fillColor="#005CBB"
+        android:fillType="evenOdd"
+        android:pathData="M41,59 L45.6,59 A3.9,3.9 0 0 1 45.6,66.8 L43.8,66.8 L43.8,74 L41,74 Z M43.8,61.5 L45.4,61.5 A1.4,1.4 0 0 1 45.4,64.3 L43.8,64.3 Z" />
+    <path
+        android:fillColor="#005CBB"
+        android:fillType="evenOdd"
+        android:pathData="M50.6,59 L53.6,59 A5.4,7.5 0 0 1 53.6,74 L50.6,74 Z M53.4,61.6 L53.6,61.6 A2.6,4.9 0 0 1 53.6,71.4 L53.4,71.4 Z" />
+    <path
+        android:fillColor="#005CBB"
+        android:pathData="M61,59 L67.4,59 L67.4,61.7 L63.8,61.7 L63.8,65.2 L66.6,65.2 L66.6,67.9 L63.8,67.9 L63.8,74 L61,74 Z" />
 </vector>

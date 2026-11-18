@@ -105,6 +105,9 @@ the phone or switching apps mid-job, 100 photos. Waiting for the owner's own che
   *18 Nov 2026: three messages now say what to do (not a PDF, too big for the phone, locked in a tool); a full phone
   says "Phone storage is full" in every case tried on a filled emulator (decision 031).*
 - [ ] **5.5 First-run touches.** App icon, splash, empty states with helpful text ("No PDFs yet. Tap 'Photos to PDF' to make your first one."). Finish Settings: About, open-source licenses, "Where files are saved", Send feedback (email).
+  *18 Nov 2026: icon, splash, empty states, Settings' "Where your files are saved", About and open-source licenses
+  done (decision 032). Send feedback is built but hidden until the owner chooses its address (QUESTIONS.md 12);
+  then 5.5 is ticked.*
 
 ### Milestone 6 — Release on Play Store
 - [ ] **6.1 Release build.** R8 + resource shrinking, PdfBox ProGuard rules, Baseline Profile, App Bundle. Test the **release** build fully. App download size < 10 MB.
