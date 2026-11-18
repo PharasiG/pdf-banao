@@ -61,6 +61,8 @@ Each question says: what was chosen for now, where (file or decision), and the o
 - **Other options:** your own address (it becomes public: anyone with the app can see it in their email app); a new
   address only for the app (for example a new Gmail), which keeps your own private; or no feedback by email (people
   can still review on Play Store).
+- **Owner (18 Nov 2026):** leave it for now; ask again later, with the other open questions. Needed before release
+  (Milestone 6), and before task 5.5 is ticked.
 
 ### 13. Is the new app icon right? (task 5.5)
 - **Chosen for now:** a white page with a small photo and "PDF" on it, on the app's blue, with the marigold of the app's
