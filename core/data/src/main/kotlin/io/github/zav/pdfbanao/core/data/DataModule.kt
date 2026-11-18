@@ -99,6 +99,8 @@ internal object JobRunnerModule {
             // Lives as long as the app. SupervisorJob: one failed job doesn't stop the others.
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             logError = { error -> if (isDebugBuild) Log.e(TAG, "A job failed", error) },
+            // The app's own folder is on the same storage as Documents and Pictures.
+            isStorageLow = { isStorageLow(context.filesDir) },
         )
     }
 

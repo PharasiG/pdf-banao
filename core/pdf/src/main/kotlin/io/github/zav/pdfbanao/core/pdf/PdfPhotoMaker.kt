@@ -11,6 +11,7 @@ import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PhotoQuality
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -108,17 +109,27 @@ internal class RendererPdfPhotoMaker @Inject constructor(
     ) {
         val size = redrawSize(page.width.toFloat(), page.height.toFloat(), quality.dotsPerInch)
         val bitmap = createBitmap(size.width, size.height)
-        try {
+        // The JPEG is made in memory first: written straight to the file, Android hides why it
+        // failed (a full phone) and only says it didn't work. The file's own write says why
+        // (decision 031).
+        val jpeg = try {
             // PDF pages can be see-through: paper is white.
             bitmap.eraseColor(Color.WHITE)
             page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            file.outputStream().buffered().use {
+            ByteArrayOutputStream(JPEG_BUFFER_BYTES).use {
                 if (!bitmap.compress(Bitmap.CompressFormat.JPEG, quality.jpegQuality, it)) {
                     throw IOException("Could not make the JPEG")
                 }
+                it.toByteArray()
             }
         } finally {
             bitmap.recycle()
         }
+        file.writeBytes(jpeg)
+    }
+
+    private companion object {
+        /** A Normal photo's JPEG is a few hundred kB, a High one about 2 MB. The buffer grows. */
+        const val JPEG_BUFFER_BYTES = 512 * 1024
     }
 }

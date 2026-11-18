@@ -147,7 +147,7 @@
     <string name="error_storage_full">Phone storage is full. Delete some files and try again.</string>
     <string name="error_file_not_found">A file could not be opened. It may have been moved or deleted. Please pick it again.</string>
     <string name="error_unreadable_photo">A photo could not be read. It may be damaged. Please pick a different photo.</string>
-    <string name="error_too_large_for_phone">Your phone ran out of memory. Please try again with fewer pages.</string>
+    <string name="error_too_large_for_phone">This is too big for your phone. Close other apps and try again, or use fewer pages.</string>
     <!-- %1$s = the size limit, %2$s = the smallest the PDF can be. Example: 200 kB and 260 kB -->
     <string name="error_target_size_not_reached">Could not reach %1$s. Smallest possible: %2$s. Choose a bigger size limit, Black &amp; white, or fewer pages.</string>
     <!-- Make PDF smaller could not reach the size. %1$s = the size asked for, %2$s = the smallest it got. -->
@@ -156,11 +156,12 @@
     <string name="error_not_made_smaller_try_much">This PDF can’t be made smaller this way. Try “Much smaller”.</string>
     <!-- Make PDF smaller could not make the PDF smaller at all -->
     <string name="error_not_made_smaller">This PDF is already as small as it can be. You can use it as it is.</string>
-    <string name="error_pdf_locked">This PDF is locked with a password. Type its password to open it.</string>
+    <!-- Shown in a tool, where no password can be typed. The viewer asks for the password itself. -->
+    <string name="error_pdf_locked">This PDF is locked with a password. First remove its password with “Remove password”.</string>
     <string name="error_wrong_password">That password isn’t right. Please check it and try again.</string>
     <!-- Lock with password: PDF passwords can't have some characters, like Urdu letters mixed with English ones -->
     <string name="error_password_not_usable">This password can’t be used for a PDF. Please choose another one.</string>
-    <string name="error_not_a_pdf">This file can’t be opened. It may be damaged, or it may not be a PDF.</string>
+    <string name="error_not_a_pdf">This file can’t be opened. It may be damaged, or it may not be a PDF. Ask for the PDF again, or pick another one.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
 
     <!-- Tool names, used on Home and later on the Tools screen -->

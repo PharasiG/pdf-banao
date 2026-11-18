@@ -3,6 +3,7 @@ package io.github.zav.pdfbanao.core.data
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.JobProgress
 import java.io.FileNotFoundException
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -18,9 +19,13 @@ import org.junit.Test
 class JobRunnerTest {
     private val loggedErrors = mutableListOf<Throwable>()
 
-    private fun TestScope.jobRunner() = JobRunner(backgroundScope, logError = {
-        loggedErrors += it
-    })
+    private var isStorageLow = false
+
+    private fun TestScope.jobRunner() = JobRunner(
+        backgroundScope,
+        logError = { loggedErrors += it },
+        isStorageLow = { isStorageLow },
+    )
 
     // Long jobs keep the app running (decision 021)
 
@@ -191,6 +196,26 @@ class JobRunnerTest {
         runCurrent()
 
         assertEquals(JobStatus.Failed(AppError.TooLargeForPhone), job.status.value)
+    }
+
+    @Test
+    fun aFileErrorOnANearlyFullPhoneIsStorageFull() = runTest {
+        // For example MediaStore saying only "Android did not make the new file" (decision 031).
+        isStorageLow = true
+        val job = jobRunner().start { throw IOException("Android did not make the new file") }
+
+        runCurrent()
+
+        assertEquals(JobStatus.Failed(AppError.StorageFull), job.status.value)
+    }
+
+    @Test
+    fun aFileErrorWithSpaceLeftIsSomethingWentWrong() = runTest {
+        val job = jobRunner().start { throw IOException("Android did not make the new file") }
+
+        runCurrent()
+
+        assertEquals(JobStatus.Failed(AppError.Unknown), job.status.value)
     }
 
     @Test

@@ -101,7 +101,9 @@ the phone or switching apps mid-job, 100 photos. Waiting for the owner's own che
   freeze in the jobs; fixed: on Android 8.0/8.1 one locked PDF broke every PDF until a restart; on Android 8–9 turning
   off the storage permission emptied My PDFs; a refused permission lost the typed name. Question 11 asks about the
   photo order from Android's older file picker.*
-- [ ] **5.4 Error messages.** Every `AppError` has a simple message that says what to do next. Test storage-full and wrong-password cases.
+- [x] **5.4 Error messages.** Every `AppError` has a simple message that says what to do next. Test storage-full and wrong-password cases.
+  *18 Nov 2026: three messages now say what to do (not a PDF, too big for the phone, locked in a tool); a full phone
+  says "Phone storage is full" in every case tried on a filled emulator (decision 031).*
 - [ ] **5.5 First-run touches.** App icon, splash, empty states with helpful text ("No PDFs yet. Tap 'Photos to PDF' to make your first one."). Finish Settings: About, open-source licenses, "Where files are saved", Send feedback (email).
 
 ### Milestone 6 — Release on Play Store

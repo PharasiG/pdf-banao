@@ -4,9 +4,12 @@ import io.github.zav.pdfbanao.core.image.UnreadablePhotoException
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
 import io.github.zav.pdfbanao.core.pdf.PdfPasswordNotUsableException
+import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
 import java.io.FileNotFoundException
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppErrorsTest {
@@ -94,6 +97,44 @@ class AppErrorsTest {
     }
 
     @Test
+    fun aFullPhoneSaidOnlyInWordsIsStorageFull() {
+        assertEquals(AppError.StorageFull, IOException("No space left on device").toAppError())
+    }
+
+    @Test
+    fun aFullDatabaseIsStorageFull() {
+        // What Android's database (My PDFs, MediaStore) says when the phone is full.
+        val error = IllegalStateException("database or disk is full (code 13 SQLITE_FULL)")
+
+        assertEquals(AppError.StorageFull, error.toAppError())
+    }
+
+    @Test
+    fun aFileErrorThatDoesntSayWhyIsStorageFullOnlyOnANearlyFullPhone() {
+        val error = IOException("Android did not make the new file")
+
+        assertEquals(AppError.StorageFull, error.toAppError(isStorageLow = { true }))
+        assertEquals(AppError.Unknown, error.toAppError(isStorageLow = { false }))
+        // Other problems keep their own message, even on a nearly full phone.
+        assertEquals(AppError.Unknown, IllegalStateException().toAppError(isStorageLow = { true }))
+        assertEquals(
+            AppError.NotAPdf,
+            UnreadablePdfException(IOException("bad")).toAppError(isStorageLow = { true }),
+        )
+    }
+
+    @Test
+    fun aPhoneIsNearlyFullTheWayAndroidSaysIt() {
+        // Less than 5% free, or less than 500 MB on a big phone.
+        assertTrue(isStorageLow(freeBytes = 150 * MB, totalBytes = 4_000 * MB))
+        assertFalse(isStorageLow(freeBytes = 250 * MB, totalBytes = 4_000 * MB))
+        assertTrue(isStorageLow(freeBytes = 450 * MB, totalBytes = 64_000 * MB))
+        assertFalse(isStorageLow(freeBytes = 600 * MB, totalBytes = 64_000 * MB))
+        // Size unknown: not "full".
+        assertFalse(isStorageLow(freeBytes = 0, totalBytes = 0))
+    }
+
+    @Test
     fun outOfMemoryIsTooLargeForPhone() {
         assertEquals(AppError.TooLargeForPhone, OutOfMemoryError().toAppError())
     }
@@ -102,5 +143,9 @@ class AppErrorsTest {
     fun anythingElseIsUnknown() {
         assertEquals(AppError.Unknown, IOException("Something odd").toAppError())
         assertEquals(AppError.Unknown, IllegalStateException().toAppError())
+    }
+
+    private companion object {
+        const val MB = 1024L * 1024
     }
 }

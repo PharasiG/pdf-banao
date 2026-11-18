@@ -26,10 +26,13 @@ import kotlinx.coroutines.sync.withLock
  *
  * @param logError called with the real error when a job fails. The app logs it in debug builds
  *   only (ARCHITECTURE §7). The user sees a simple [AppError] instead.
+ * @param isStorageLow true if the phone is nearly full now. Asked only when a job fails with a
+ *   file error that doesn't say why: it is then told as [AppError.StorageFull] (decision 031).
  */
 class JobRunner(
     private val scope: CoroutineScope,
     private val logError: (Throwable) -> Unit = {},
+    private val isStorageLow: () -> Boolean = { false },
 ) {
     private val oneAtATime = Mutex()
 
@@ -88,7 +91,7 @@ class JobRunner(
 
         is Exception, is OutOfMemoryError -> {
             logError(error)
-            JobStatus.Failed(error.toAppError())
+            JobStatus.Failed(error.toAppError(isStorageLow))
         }
 
         else -> throw error

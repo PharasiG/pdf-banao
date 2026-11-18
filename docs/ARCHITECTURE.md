@@ -230,6 +230,8 @@ On opening My PDFs, quietly check each URI still exists; remove rows whose file 
   `StorageFull`, `FileNotFound`, `UnreadablePhoto`, `WrongPassword`, `FileLocked`, `NotAPdf`, `TooLargeForPhone`, `TargetSizeNotReached(smallestBytes)`, `NotMadeSmaller`, `ScannerUnavailable`, `Unknown`.
   For jobs run by `JobRunner`, this happens in one place (`toAppError()` in `:core:data`), so ViewModels get the `AppError` ready-made (decision 006).
 - Each `AppError` maps to one simple message in `strings.xml` that says what to do next (`AppError.messageRes` in `:core:ui`).
+- A full phone is `StorageFull`: ENOSPC / "No space left on device" / SQLITE_FULL anywhere in the error, or a file error that
+  doesn't say why while the phone is nearly full (< 5% free, at most 500 MB; decision 031).
 - Never show raw exception text to users. Log it with `Log.e` in debug builds only.
 
 ---

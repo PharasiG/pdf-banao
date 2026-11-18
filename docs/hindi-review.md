@@ -100,15 +100,15 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 82 | Phone storage is full. Delete some files and try again. | फ़ोन की मेमोरी भरी है। कुछ फ़ाइलें हटाकर फिर कोशिश करें। | Problems (docs/ARCHITECTURE.md §7). Each one says what to do next. |
 | 83 | A file could not be opened. It may have been moved or deleted. Please pick it again. | एक फ़ाइल नहीं खुल सकी। हो सकता है वह हटा दी गई हो या कहीं और रख दी गई हो। कृपया उसे फिर से चुनें। |  |
 | 84 | A photo could not be read. It may be damaged. Please pick a different photo. | एक फ़ोटो पढ़ी नहीं जा सकी। हो सकता है वह खराब हो। कृपया कोई दूसरी फ़ोटो चुनें। |  |
-| 85 | Your phone ran out of memory. Please try again with fewer pages. | आपके फ़ोन की मेमोरी कम पड़ गई। कृपया कम पेज के साथ फिर से कोशिश करें। |  |
+| 85 | This is too big for your phone. Close other apps and try again, or use fewer pages. | यह आपके फ़ोन के लिए बहुत बड़ा है। दूसरे ऐप बंद करके फिर से कोशिश करें, या कम पेज लें। | Changed in task 5.4 |
 | 86 | Could not reach [… 1]. Smallest possible: [… 2]. Choose a bigger size limit, Black & white, or fewer pages. | [… 1] तक छोटा नहीं हो सका। सबसे छोटा: [… 2]। बड़ी सीमा चुनें, काला-सफ़ेद चुनें, या कम पेज लें। | [… 1] = the size limit, [… 2] = the smallest the PDF can be. Example: 200 kB and 260 kB |
 | 87 | Could not reach [… 1]. Smallest possible: [… 2]. Choose a bigger size. | [… 1] तक छोटा नहीं हो सका। सबसे छोटा: [… 2]। बड़ा साइज़ चुनें। | Make PDF smaller could not reach the size. [… 1] = the size asked for, [… 2] = the smallest it got. |
 | 88 | This PDF can’t be made smaller this way. Try “Much smaller”. | इस तरीके से यह PDF छोटी नहीं हो सकती। “बहुत छोटा” आज़माएँ। | Make PDF smaller could not make the PDF smaller with "Less smaller" or "Medium" |
 | 89 | This PDF is already as small as it can be. You can use it as it is. | यह PDF पहले से ही जितनी हो सकती है उतनी छोटी है। आप इसे ऐसे ही इस्तेमाल कर सकते हैं। | Make PDF smaller could not make the PDF smaller at all |
-| 90 | This PDF is locked with a password. Type its password to open it. | यह PDF पासवर्ड से लॉक है। खोलने के लिए इसका पासवर्ड लिखें। |  |
+| 90 | This PDF is locked with a password. First remove its password with “Remove password”. | यह PDF पासवर्ड से लॉक है। पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ। | Changed in task 5.4; shown in a tool |
 | 91 | That password isn’t right. Please check it and try again. | यह पासवर्ड सही नहीं है। जाँचकर फिर से कोशिश करें। |  |
 | 92 | This password can’t be used for a PDF. Please choose another one. | यह पासवर्ड PDF के लिए इस्तेमाल नहीं हो सकता। कृपया कोई दूसरा पासवर्ड चुनें। | Lock with password: PDF passwords can't have some characters, like Urdu letters mixed with English ones |
-| 93 | This file can’t be opened. It may be damaged, or it may not be a PDF. | यह फ़ाइल नहीं खुल सकती। हो सकता है यह खराब हो, या PDF न हो। |  |
+| 93 | This file can’t be opened. It may be damaged, or it may not be a PDF. Ask for the PDF again, or pick another one. | यह फ़ाइल नहीं खुल सकती। हो सकता है यह खराब हो, या PDF न हो। PDF फिर से मँगवाएँ, या कोई दूसरी चुनें। | Changed in task 5.4 |
 | 94 | Something went wrong. Please try again. | कुछ गड़बड़ हुई। फिर से कोशिश करें। |  |
 | 95 | ID card | ID कार्ड | Tool names, used on Home and later on the Tools screen |
 | 96 | Make PDF smaller | PDF छोटा करें |  |

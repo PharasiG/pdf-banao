@@ -215,7 +215,7 @@
     <!-- TODO review -->
     <string name="error_unreadable_photo">एक फ़ोटो पढ़ी नहीं जा सकी। हो सकता है वह खराब हो। कृपया कोई दूसरी फ़ोटो चुनें।</string>
     <!-- TODO review -->
-    <string name="error_too_large_for_phone">आपके फ़ोन की मेमोरी कम पड़ गई। कृपया कम पेज के साथ फिर से कोशिश करें।</string>
+    <string name="error_too_large_for_phone">यह आपके फ़ोन के लिए बहुत बड़ा है। दूसरे ऐप बंद करके फिर से कोशिश करें, या कम पेज लें।</string>
     <!-- %1$s = the size limit, %2$s = the smallest the PDF can be -->
     <!-- TODO review -->
     <string name="error_target_size_not_reached">%1$s तक छोटा नहीं हो सका। सबसे छोटा: %2$s। बड़ी सीमा चुनें, काला-सफ़ेद चुनें, या कम पेज लें।</string>
@@ -226,13 +226,13 @@
     <!-- TODO review -->
     <string name="error_not_made_smaller">यह PDF पहले से ही जितनी हो सकती है उतनी छोटी है। आप इसे ऐसे ही इस्तेमाल कर सकते हैं।</string>
     <!-- TODO review -->
-    <string name="error_pdf_locked">यह PDF पासवर्ड से लॉक है। खोलने के लिए इसका पासवर्ड लिखें।</string>
+    <string name="error_pdf_locked">यह PDF पासवर्ड से लॉक है। पहले “पासवर्ड हटाएँ” से इसका पासवर्ड हटाएँ।</string>
     <!-- TODO review -->
     <string name="error_wrong_password">यह पासवर्ड सही नहीं है। जाँचकर फिर से कोशिश करें।</string>
     <!-- TODO review -->
     <string name="error_password_not_usable">यह पासवर्ड PDF के लिए इस्तेमाल नहीं हो सकता। कृपया कोई दूसरा पासवर्ड चुनें।</string>
     <!-- TODO review -->
-    <string name="error_not_a_pdf">यह फ़ाइल नहीं खुल सकती। हो सकता है यह खराब हो, या PDF न हो।</string>
+    <string name="error_not_a_pdf">यह फ़ाइल नहीं खुल सकती। हो सकता है यह खराब हो, या PDF न हो। PDF फिर से मँगवाएँ, या कोई दूसरी चुनें।</string>
     <!-- TODO review (from PRD §7) -->
     <string name="error_unknown">कुछ गड़बड़ हुई। फिर से कोशिश करें।</string>
 
