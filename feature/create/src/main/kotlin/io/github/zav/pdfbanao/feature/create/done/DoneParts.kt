@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zav.pdfbanao.core.data.WhatsAppApp
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.AppIcon
 import io.github.zav.pdfbanao.core.ui.text.message
 
 // The buttons and notes of the Done screen.
@@ -56,6 +57,7 @@ internal fun DoneActions(
                 icon = R.drawable.ic_chat,
                 onClick = { onEvent(DoneEvent.WhatsAppClick(app)) },
                 kind = DoneButtonKind.Main,
+                appPackage = app.packageName,
             )
         }
         DoneButton(
@@ -108,7 +110,10 @@ private enum class DoneButtonKind {
     Other,
 }
 
-/** A full-width button with an icon and a label (PRD §3: always icon plus text). */
+/**
+ * A full-width button with an icon and a label (PRD §3: always icon plus text). With [appPackage],
+ * the icon is that app's own icon (WhatsApp's, decision 033), and [icon] only if it can't be read.
+ */
 @Composable
 private fun DoneButton(
     label: String,
@@ -117,13 +122,18 @@ private fun DoneButton(
     modifier: Modifier = Modifier,
     kind: DoneButtonKind = DoneButtonKind.Other,
     enabled: Boolean = true,
+    appPackage: String? = null,
 ) {
     val buttonModifier = modifier
         .fillMaxWidth()
         .heightIn(min = 56.dp)
     val content: @Composable RowScope.() -> Unit = {
         // Decoration: the label says what the button does.
-        Icon(painter = painterResource(icon), contentDescription = null)
+        if (appPackage != null) {
+            AppIcon(packageName = appPackage, fallback = icon)
+        } else {
+            Icon(painter = painterResource(icon), contentDescription = null)
+        }
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(
             text = label,

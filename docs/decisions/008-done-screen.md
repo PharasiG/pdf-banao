@@ -39,7 +39,8 @@ someone who wants to scan next). It's in `docs/QUESTIONS.md`.
   not a link (PRD F6). If WhatsApp was removed in the meantime, Android's share menu opens instead.
 - **WhatsApp Business**: shop owners (Ramesh in PRD §2) often have both apps. If both are on the phone, there are
   two buttons, "Share on WhatsApp" and "Share on WhatsApp Business". It's in `docs/QUESTIONS.md`.
-- The WhatsApp buttons use a chat-bubble icon, not WhatsApp's logo, which belongs to WhatsApp.
+- The WhatsApp buttons use a chat-bubble icon, not WhatsApp's logo, which belongs to WhatsApp. (Changed on 27 Nov
+  2026: they show WhatsApp's own icon from the phone, decision 033.)
 - **Share** opens Android's share menu, titled "Share PDF".
 - **Open** opens the PDF in a PDF viewer app. If the phone has none, a note says so and suggests Share.
   Task 3.3/3.4 brings the app's own viewer.

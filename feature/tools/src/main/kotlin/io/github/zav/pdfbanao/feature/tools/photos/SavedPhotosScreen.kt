@@ -63,6 +63,7 @@ import io.github.zav.pdfbanao.core.data.openPhotoIntent
 import io.github.zav.pdfbanao.core.data.sharePhotosIntent
 import io.github.zav.pdfbanao.core.data.sharePhotosWithAppIntent
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.AppIcon
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import io.github.zav.pdfbanao.feature.tools.A4_SHAPE
@@ -247,6 +248,7 @@ private fun Top(
                 icon = R.drawable.ic_chat,
                 onClick = { onEvent(SavedPhotosEvent.WhatsAppClick(app)) },
                 kind = ButtonKind.Main,
+                appPackage = app.packageName,
             )
         }
         BigButton(
@@ -273,13 +275,17 @@ private val WhatsAppApp.labelRes: Int
 /** How strong a button looks, like the Done screen's. */
 private enum class ButtonKind { Main, Second, Other }
 
-/** A full-width button with an icon (if any) and a label. */
+/**
+ * A full-width button with an icon (if any) and a label. With [appPackage], the icon is that app's
+ * own icon (WhatsApp's, decision 033), and [icon] only if it can't be read.
+ */
 @Composable
 private fun BigButton(
     label: String,
     @DrawableRes icon: Int?,
     onClick: () -> Unit,
     kind: ButtonKind,
+    appPackage: String? = null,
 ) {
     val modifier = Modifier
         .fillMaxWidth()
@@ -287,7 +293,11 @@ private fun BigButton(
     val content: @Composable RowScope.() -> Unit = {
         if (icon != null) {
             // Decoration: the label says what the button does.
-            Icon(painter = painterResource(icon), contentDescription = null)
+            if (appPackage != null) {
+                AppIcon(packageName = appPackage, fallback = icon)
+            } else {
+                Icon(painter = painterResource(icon), contentDescription = null)
+            }
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
         Text(
