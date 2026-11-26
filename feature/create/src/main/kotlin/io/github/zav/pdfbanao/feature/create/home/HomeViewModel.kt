@@ -62,6 +62,7 @@ enum class HomeButton {
     MakeSmaller,
     Join,
     TakeOutPages,
+    RemovePages,
     ArrangePages,
     PdfToPhotos,
     Lock,
@@ -176,7 +177,8 @@ class HomeViewModel @Inject constructor(
             // The Tools grid (Milestone 4). Every button is named here, so a new one can't be
             // forgotten: the app doesn't build until it does something.
             HomeButton.MakeSmaller, HomeButton.Join, HomeButton.TakeOutPages,
-            HomeButton.ArrangePages, HomeButton.PdfToPhotos, HomeButton.Lock, HomeButton.Unlock,
+            HomeButton.RemovePages, HomeButton.ArrangePages, HomeButton.PdfToPhotos,
+            HomeButton.Lock, HomeButton.Unlock,
             -> _state.update { it.copy(openTool = button) }
         }
     }

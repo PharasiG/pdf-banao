@@ -389,6 +389,7 @@ private val tools = ToolLook.entries.map { look ->
         ToolLook.Join -> HomeButton.Join
         ToolLook.ArrangePages -> HomeButton.ArrangePages
         ToolLook.TakeOutPages -> HomeButton.TakeOutPages
+        ToolLook.RemovePages -> HomeButton.RemovePages
         ToolLook.PdfToPhotos -> HomeButton.PdfToPhotos
         ToolLook.Lock -> HomeButton.Lock
         ToolLook.Unlock -> HomeButton.Unlock

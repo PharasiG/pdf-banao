@@ -40,11 +40,22 @@ internal class WorkFolderArrangePdfPages @Inject constructor(
         document: PdfDocumentInfo,
         pages: List<ArrangedPage>,
         onProgress: (JobProgress) -> Unit,
+    ): PdfDocumentInfo = arrange(document, pages, ARRANGED_ENDING, onProgress)
+
+    /**
+     * The same as [arrange], with the new PDF named after [document] plus [nameEnding], like
+     * "Bills_pages_removed.pdf" ([RemovePages] uses it).
+     */
+    suspend fun arrange(
+        document: PdfDocumentInfo,
+        pages: List<ArrangedPage>,
+        nameEnding: String,
+        onProgress: (JobProgress) -> Unit,
     ): PdfDocumentInfo {
         require(pages.isNotEmpty()) { "A PDF needs a page" }
         // Photos are made like "Photos to PDF" with the user's defaults, but never squeezed to a size.
         val photoOptions = settings.defaultPdfOptions.first().copy(targetSizeBytes = null)
-        return saver.makeAndSave(arrangedName(document)) { folder ->
+        return saver.makeAndSave(nameAfter(document, nameEnding)) { folder ->
             val file = File(folder, ARRANGED_FILE_NAME)
             file.outputStream().buffered().use {
                 arranger.arrange(document.uri, pages, photoOptions, it, folder, onProgress)
@@ -54,12 +65,15 @@ internal class WorkFolderArrangePdfPages @Inject constructor(
     }
 
     /** "Bills_arranged" after the PDF, or a dated name if its name has nothing usable. */
-    private fun arrangedName(document: PdfDocumentInfo): String {
+    private fun nameAfter(
+        document: PdfDocumentInfo,
+        ending: String,
+    ): String {
         val base = PdfNames.clean(document.name.withoutPdfEnding())
         return if (base.isEmpty()) {
             PdfNames.defaultName(LocalDateTime.now(clock))
         } else {
-            PdfNames.clean(base + ARRANGED_ENDING)
+            PdfNames.clean(base + ending)
         }
     }
 

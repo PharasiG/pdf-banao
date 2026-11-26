@@ -175,6 +175,8 @@
     <string name="tool_make_smaller">Make PDF smaller</string>
     <string name="tool_join">Join PDFs</string>
     <string name="tool_take_out_pages">Take out pages</string>
+    <!-- A new PDF without the pages the user taps (task 5b.4, PRD §7: not "Delete pages") -->
+    <string name="tool_remove_pages">Remove pages</string>
     <string name="tool_arrange_pages">Arrange PDF pages</string>
     <string name="tool_pdf_to_photos">PDF to photos</string>
     <string name="tool_lock">Lock with password</string>
@@ -450,6 +452,23 @@
     <!-- For TalkBack: the − and + buttons -->
     <string name="take_out_fewer_pages">Fewer pages in each PDF</string>
     <string name="take_out_more_pages">More pages in each PDF</string>
+
+    <!-- Remove pages (task 5b.4). The title is "tool_remove_pages". Help text above the pages. -->
+    <string name="remove_pages_hint">Tap the pages you want to remove. A new PDF is saved without them.</string>
+    <!-- Instead of the help text, when every page is tapped -->
+    <string name="remove_pages_all_chosen">A PDF needs at least one page. Tap a page again to keep it.</string>
+    <!-- The big button, greyed until a page is tapped -->
+    <string name="remove_pages_save_none">Save new PDF</string>
+    <!-- The big button. %1$d = how many pages are removed. -->
+    <plurals name="remove_pages_save">
+        <item quantity="one">Save PDF without %1$d page</item>
+        <item quantity="other">Save PDF without %1$d pages</item>
+    </plurals>
+    <!-- Progress screen title -->
+    <string name="remove_pages_working">Removing pages…</string>
+    <!-- For TalkBack, after "Page 3": whether the page goes or stays -->
+    <string name="page_will_be_removed">Will be removed</string>
+    <string name="page_will_be_kept">Will be kept</string>
 
     <!-- After a tool made several PDFs. %1$d = how many. -->
     <plurals name="saved_pdfs_title">

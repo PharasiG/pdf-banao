@@ -295,3 +295,11 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 277 | Putting your photos in order… | आपकी फ़ोटो क्रम से लगाई जा रही हैं… | Shown for a moment on phones with Android's older file picker, while the picked photos are put in the order they were taken (added 27 Nov 2026) |
 | 278 | See PDF | PDF देखें | Done screen button: opens the PDF in the app's viewer. It was "Open" / "खोलें" (added 27 Nov 2026) |
 | 279 | First page of your PDF | आपकी PDF का पहला पेज | TalkBack only: the small picture of the first page at the top of the Done screen (added 27 Nov 2026) |
+| 280 | Remove pages | पेज हटाएँ | Home tool and its screen title (task 5b.4) (added 27 Nov 2026) |
+| 281 | Tap the pages you want to remove. A new PDF is saved without them. | जो पेज हटाने हैं, उन पर टैप करें। उनके बिना एक नई PDF सेव होगी। | Remove pages: help text above the pages (added 27 Nov 2026) |
+| 282 | A PDF needs at least one page. Tap a page again to keep it. | PDF में कम से कम एक पेज होना चाहिए। जो पेज रखना है, उस पर फिर से टैप करें। | Remove pages: shown when every page is tapped (added 27 Nov 2026) |
+| 283 | Save new PDF | नई PDF सेव करें | Remove pages: the big button before a page is tapped (greyed) (added 27 Nov 2026) |
+| 284 | (1) Save PDF without %d page<br>(2+) Save PDF without %d pages | (1) %d पेज हटाकर PDF सेव करें<br>(2+) %d पेज हटाकर PDF सेव करें | Remove pages: the big button. %d = pages removed (added 27 Nov 2026) |
+| 285 | Removing pages… | पेज हटाए जा रहे हैं… | Progress screen title (added 27 Nov 2026) |
+| 286 | Will be removed | हट जाएगा | TalkBack only, after "Page 3": a tapped page in Remove pages (added 27 Nov 2026) |
+| 287 | Will be kept | रहेगा | TalkBack only, after "Page 3": a page not tapped in Remove pages (added 27 Nov 2026) |

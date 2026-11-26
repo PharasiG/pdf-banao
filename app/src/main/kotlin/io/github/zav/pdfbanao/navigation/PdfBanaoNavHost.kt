@@ -102,6 +102,8 @@ private fun HomeButton.pdfTool(): PdfTool? = when (this) {
 
     HomeButton.TakeOutPages -> PdfTool.TakeOutPages
 
+    HomeButton.RemovePages -> PdfTool.RemovePages
+
     HomeButton.ArrangePages -> PdfTool.ArrangePages
 
     HomeButton.PdfToPhotos -> PdfTool.PdfToPhotos

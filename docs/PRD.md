@@ -205,6 +205,8 @@ Settings (top-right icon)
 ### F13 — Split / Take out pages
 - Show page thumbnails; user taps pages to select.
 - Options: "Save selected pages as new PDF", "Make each page a separate PDF", "Split every N pages".
+- **Remove pages** (its own tool, added 27 Nov 2026): tap the pages to remove; a tapped page fades with a red cross;
+  "Save PDF without 2 pages" saves a new PDF without them. Every page can't be removed.
 
 ### F14 — Arrange pages of a PDF
 - Same screen design as F3 but for an existing PDF: reorder, rotate, delete, add pages from photos.

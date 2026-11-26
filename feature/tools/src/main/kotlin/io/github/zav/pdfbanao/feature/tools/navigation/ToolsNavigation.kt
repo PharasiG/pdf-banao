@@ -16,6 +16,7 @@ import io.github.zav.pdfbanao.feature.tools.lock.UnlockRoute
 import io.github.zav.pdfbanao.feature.tools.photos.PdfToPhotosRoute
 import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
+import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerRoute
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesRoute
@@ -42,6 +43,12 @@ data class JoinDestination(
 /** Navigation address of Take out pages (PRD F13), with the PDF's id in My PDFs. */
 @Serializable
 data class TakeOutPagesDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Remove pages (task 5b.4), with the PDF's id in My PDFs. */
+@Serializable
+data class RemovePagesDestination(
     val documentId: Long,
 )
 
@@ -155,20 +162,7 @@ fun NavGraphBuilder.toolScreens(
             onPdfsSave = showSaved,
         )
     }
-    composable<TakeOutPagesDestination> { backStackEntry ->
-        TakeOutPagesRoute(
-            documentId = backStackEntry.toRoute<TakeOutPagesDestination>().documentId,
-            onBack = navController::popBackStack,
-            onPdfsSave = showSaved,
-        )
-    }
-    composable<ArrangePdfDestination> { backStackEntry ->
-        ArrangePdfRoute(
-            documentId = backStackEntry.toRoute<ArrangePdfDestination>().documentId,
-            onBack = navController::popBackStack,
-            onPdfsSave = showSaved,
-        )
-    }
+    pageToolScreens(navController, showSaved)
     composable<MakeSmallerDestination> { backStackEntry ->
         MakeSmallerRoute(
             documentId = backStackEntry.toRoute<MakeSmallerDestination>().documentId,
@@ -183,6 +177,34 @@ fun NavGraphBuilder.toolScreens(
             documentIds = backStackEntry.toRoute<SavedPdfsDestination>().documentIds,
             onPdfOpen = onPdfOpen,
             onDone = onHome,
+        )
+    }
+}
+
+/** The tools that work on a PDF's pages: Take out pages, Remove pages and Arrange PDF pages. */
+private fun NavGraphBuilder.pageToolScreens(
+    navController: NavController,
+    showSaved: (documentIds: List<Long>) -> Unit,
+) {
+    composable<TakeOutPagesDestination> { backStackEntry ->
+        TakeOutPagesRoute(
+            documentId = backStackEntry.toRoute<TakeOutPagesDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
+    composable<RemovePagesDestination> { backStackEntry ->
+        RemovePagesRoute(
+            documentId = backStackEntry.toRoute<RemovePagesDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
+    composable<ArrangePdfDestination> { backStackEntry ->
+        ArrangePdfRoute(
+            documentId = backStackEntry.toRoute<ArrangePdfDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
         )
     }
 }
@@ -263,6 +285,7 @@ private fun NavController.goOnWith(
     when (picking.tool) {
         PdfTool.Join -> navigate(JoinDestination(documentIds))
         PdfTool.TakeOutPages -> navigate(TakeOutPagesDestination(documentIds.single()))
+        PdfTool.RemovePages -> navigate(RemovePagesDestination(documentIds.single()))
         PdfTool.ArrangePages -> navigate(ArrangePdfDestination(documentIds.single()))
         PdfTool.MakeSmaller -> navigate(MakeSmallerDestination(documentIds.single()))
         PdfTool.Lock -> navigate(LockDestination(documentIds.single()))

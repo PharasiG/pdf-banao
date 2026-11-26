@@ -93,6 +93,7 @@ class HomeScreenTest {
             R.string.tool_join to HomeButton.Join,
             R.string.tool_arrange_pages to HomeButton.ArrangePages,
             R.string.tool_take_out_pages to HomeButton.TakeOutPages,
+            R.string.tool_remove_pages to HomeButton.RemovePages,
             R.string.tool_pdf_to_photos to HomeButton.PdfToPhotos,
             R.string.tool_lock to HomeButton.Lock,
             R.string.tool_unlock to HomeButton.Unlock,

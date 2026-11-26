@@ -90,6 +90,36 @@ class WorkFolderArrangePdfPagesTest {
         assertNull(saver.name)
     }
 
+    // Remove pages (task 5b.4) arranges the pages that stay.
+
+    private val removePages: RemovePages
+        get() = ArrangerRemovePages(
+            WorkFolderArrangePdfPages(saver, arranger, FakeSettings(defaults), clock),
+        )
+
+    @Test
+    fun removePagesKeepsTheOtherPagesInOrderAsTheyAre() = runTest {
+        val five = pdf(3, "Bills.pdf", pageCount = 5)
+
+        val made = removePages.remove(five, setOf(1, 3)) {}
+
+        assertEquals(listOf(0, 2, 4).map { ArrangedPage.FromPdf(it) }, arranger.pages)
+        assertEquals("Bills_pages_removed", saver.name)
+        assertEquals("Bills_pages_removed.pdf", made.name)
+        assertEquals(3, saver.made?.pageCount)
+    }
+
+    @Test
+    fun removePagesNeedsAPageToRemoveAndAPageToKeep() = runTest {
+        val two = pdf(4, "Bills.pdf", pageCount = 2)
+        listOf(emptySet(), setOf(0, 1), setOf(2), setOf(-1)).forEach { pages ->
+            val error = runCatching { removePages.remove(two, pages) {} }.exceptionOrNull()
+
+            assertTrue("$pages", error is IllegalArgumentException)
+        }
+        assertNull(saver.name)
+    }
+
     private fun pdf(
         id: Long,
         name: String,

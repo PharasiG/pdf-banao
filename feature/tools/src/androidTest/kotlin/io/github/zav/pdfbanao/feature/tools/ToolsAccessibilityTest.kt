@@ -32,6 +32,8 @@ import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosScreen
 import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosUiState
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsScreen
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsUiState
+import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesScreen
+import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesUiState
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsScreen
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsUiState
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerScreen
@@ -122,6 +124,26 @@ class ToolsAccessibilityTest {
                 ),
                 isLoading = false,
             ),
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    @Test
+    fun removePages() = tool { job, snackbar ->
+        RemovePagesScreen(
+            state = RemovePagesUiState(document = bills, chosenPages = setOf(1)),
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    @Test
+    fun removePagesEveryPageTapped() = tool { job, snackbar ->
+        RemovePagesScreen(
+            state = RemovePagesUiState(document = bills, chosenPages = setOf(0, 1, 2, 3)),
             job = job,
             snackbarHostState = snackbar,
             onEvent = {},

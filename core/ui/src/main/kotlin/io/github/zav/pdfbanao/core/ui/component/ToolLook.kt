@@ -20,6 +20,7 @@ enum class ToolLook(
     Join(R.string.tool_join, R.drawable.ic_library_add, ToolKind.Join),
     ArrangePages(R.string.tool_arrange_pages, R.drawable.ic_swap_vert, ToolKind.Arrange),
     TakeOutPages(R.string.tool_take_out_pages, R.drawable.ic_content_cut, ToolKind.TakeOut),
+    RemovePages(R.string.tool_remove_pages, R.drawable.ic_delete, ToolKind.Remove),
     PdfToPhotos(R.string.tool_pdf_to_photos, R.drawable.ic_image, ToolKind.ToPhotos),
     Lock(R.string.tool_lock, R.drawable.ic_lock, ToolKind.Password),
     Unlock(R.string.tool_unlock, R.drawable.ic_lock_open, ToolKind.Password),

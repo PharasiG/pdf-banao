@@ -180,6 +180,7 @@ class HomeViewModelTest {
             HomeButton.MakeSmaller,
             HomeButton.Join,
             HomeButton.TakeOutPages,
+            HomeButton.RemovePages,
             HomeButton.ArrangePages,
             HomeButton.PdfToPhotos,
             HomeButton.Lock,

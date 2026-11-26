@@ -45,6 +45,9 @@ internal interface ToolBindings {
     fun arrangePdfPages(arrangePdfPages: WorkFolderArrangePdfPages): ArrangePdfPages
 
     @Binds
+    fun removePages(removePages: ArrangerRemovePages): RemovePages
+
+    @Binds
     fun makePdfSmaller(makePdfSmaller: WorkFolderMakePdfSmaller): MakePdfSmaller
 
     @Binds

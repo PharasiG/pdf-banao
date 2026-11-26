@@ -252,6 +252,8 @@
     <!-- TODO review (from PRD §7) -->
     <string name="tool_take_out_pages">पेज अलग करें</string>
     <!-- TODO review -->
+    <string name="tool_remove_pages">पेज हटाएँ</string>
+    <!-- TODO review -->
     <string name="tool_arrange_pages">PDF के पेज ठीक करें</string>
     <!-- TODO review -->
     <string name="tool_pdf_to_photos">PDF से फ़ोटो</string>
@@ -553,6 +555,25 @@
     <string name="take_out_fewer_pages">हर PDF में कम पेज</string>
     <!-- TODO review -->
     <string name="take_out_more_pages">हर PDF में ज़्यादा पेज</string>
+
+    <!-- Remove pages -->
+    <!-- TODO review -->
+    <string name="remove_pages_hint">जो पेज हटाने हैं, उन पर टैप करें। उनके बिना एक नई PDF सेव होगी।</string>
+    <!-- TODO review -->
+    <string name="remove_pages_all_chosen">PDF में कम से कम एक पेज होना चाहिए। जो पेज रखना है, उस पर फिर से टैप करें।</string>
+    <!-- TODO review -->
+    <string name="remove_pages_save_none">नई PDF सेव करें</string>
+    <!-- TODO review -->
+    <plurals name="remove_pages_save">
+        <item quantity="one">%1$d पेज हटाकर PDF सेव करें</item>
+        <item quantity="other">%1$d पेज हटाकर PDF सेव करें</item>
+    </plurals>
+    <!-- TODO review -->
+    <string name="remove_pages_working">पेज हटाए जा रहे हैं…</string>
+    <!-- TODO review -->
+    <string name="page_will_be_removed">हट जाएगा</string>
+    <!-- TODO review -->
+    <string name="page_will_be_kept">रहेगा</string>
 
     <!-- TODO review -->
     <plurals name="saved_pdfs_title">

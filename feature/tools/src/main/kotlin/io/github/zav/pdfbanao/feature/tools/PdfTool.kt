@@ -6,7 +6,7 @@ import io.github.zav.pdfbanao.core.ui.R
 import kotlinx.serialization.Serializable
 
 /**
- * The tools that work on PDFs (PRD F11–F16, Home's Tools grid). Each one follows the same steps
+ * The tools that work on PDFs (PRD F11–F16 and Remove pages, Home's Tools grid). Each one follows the same steps
  * (PRD §5): pick the PDF(s) → simple options → a big start button → progress → Done.
  *
  * @property title the tool's name, as on its Home tile and in its screens' top bar.
@@ -31,6 +31,7 @@ enum class PdfTool(
     MakeSmaller(R.string.tool_make_smaller),
     Join(R.string.tool_join, minPdfs = 2),
     TakeOutPages(R.string.tool_take_out_pages),
+    RemovePages(R.string.tool_remove_pages),
     ArrangePages(R.string.tool_arrange_pages),
     PdfToPhotos(R.string.tool_pdf_to_photos),
     Lock(R.string.tool_lock, refusedNote = R.string.pick_already_locked),
