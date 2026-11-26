@@ -169,7 +169,8 @@ Settings (top-right icon)
 ### F7 — Receive photos from other apps
 - PDF Banao appears in the Android share menu for images (single and multiple).
 - Shared photos open directly in "Arrange pages".
-- Also: PDF Banao appears in share menu for PDFs → opens a small menu: View, Make smaller, Join with…, Lock.
+- Also: PDF Banao appears in share menu for PDFs → opens it in the viewer, whose **Tools** button has the tools
+  (when the PDF can be kept in My PDFs; decision 036, question 14).
 
 ### F8 — ID card mode
 - Step 1: front side (gallery or scan). Step 2: back side.
@@ -190,7 +191,8 @@ Settings (top-right icon)
 - Smooth scroll, pinch zoom, "page 3 of 12" indicator, jump to page.
 - Opens password-locked PDFs after asking for the password.
 - Registered as an app that can open PDFs ("Open with PDF Banao").
-- Action bar: Share, and a "Tools" button for quick actions on this file.
+- Action bar: Share, and a "Tools" button for quick actions on this file: "Tools for this PDF" lists the PDF tools
+  with their Home colours and opens one straight on this PDF (built 27 Nov 2026, decision 036).
 
 ### F11 — Make PDF smaller
 - Choices: **Less smaller (best quality)**, **Medium**, **Much smaller**, or **Under a size**: 100 KB / 200 KB / 500 KB / 1 MB / custom.

@@ -32,6 +32,15 @@ Each question says: what was chosen for now, where (file or decision), and the o
   only for the app (in chat). Until the address is set, the button stays hidden: with no address it would open an
   email with nobody to send it to.
 
+### 14. Tools for a PDF opened from WhatsApp (task 5b.5)
+- **Chosen for now:** the viewer's new **Tools** button shows only for PDFs in My PDFs. A PDF opened from WhatsApp
+  (or the Files app) usually isn't kept there (question 6), so it has no Tools button; people can still use Home →
+  the tool → "Pick from your phone".
+- **Where:** `ViewerUiState.tools` in `feature/viewer` (decision 036).
+- **Other options:** let the tools work on such a PDF while it is open, without keeping it in My PDFs (the new PDF the
+  tool makes is saved and kept as usual; about a day of work, because every tool now finds its PDF in My PDFs); or
+  keep a copy of every PDF opened from another app (you said no to this in question 6).
+
 ## Answered
 
 ### 11. In which order should photos come from Android's older file picker? (task 5.3)

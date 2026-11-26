@@ -117,6 +117,17 @@ fun NavController.navigateToTool(tool: PdfTool) {
 }
 
 /**
+ * Opens [tool] straight on the PDF [documentId] in My PDFs, without the pick step: the viewer's
+ * "Tools for this PDF" (task 5b.5). Back returns to the screen below.
+ */
+fun NavController.navigateToTool(
+    tool: PdfTool,
+    documentId: Long,
+) {
+    openTool(tool, listOf(documentId))
+}
+
+/**
  * Adds every tool's screens to the app's navigation map: the "pick your PDF" step and each built
  * tool (decision 021).
  *
@@ -282,7 +293,15 @@ private fun NavController.goOnWith(
         popBackStack()
         return
     }
-    when (picking.tool) {
+    openTool(picking.tool, documentIds)
+}
+
+/** Opens [tool]'s own screen with the PDFs [documentIds] (one, except for Join). */
+private fun NavController.openTool(
+    tool: PdfTool,
+    documentIds: List<Long>,
+) {
+    when (tool) {
         PdfTool.Join -> navigate(JoinDestination(documentIds))
         PdfTool.TakeOutPages -> navigate(TakeOutPagesDestination(documentIds.single()))
         PdfTool.RemovePages -> navigate(RemovePagesDestination(documentIds.single()))

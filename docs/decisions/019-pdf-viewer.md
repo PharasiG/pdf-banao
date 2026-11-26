@@ -16,7 +16,7 @@ one under the other, and a big **"Page 2 of 3"** button at the bottom.
 - **Locked PDFs:** "This PDF is locked. Type its password to open it." with a password field, **Show/Hide**, and Open.
   A wrong password says "That password isn't right." in the same dialog. Cancel (or Back) leaves the viewer.
 - A file that isn't a PDF, or is damaged: "This file can't be opened. It may not be a PDF, or it may be damaged."
-- The PRD's **Tools** button (quick actions on this file) waits for the tools themselves (Milestone 4): an empty button
+- (Built on 27 Nov 2026: decision 036.) The PRD's **Tools** button (quick actions on this file) waits for the tools themselves (Milestone 4): an empty button
   now would only confuse.
 
 ## How

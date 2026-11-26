@@ -355,6 +355,8 @@
     <string name="viewer_go_to_page">Go to page</string>
     <!-- The box in "Go to page" -->
     <string name="viewer_page_number">Page number</string>
+    <!-- Title of the list the viewer's "Tools" button opens (task 5b.5). The button itself is "home_tools". -->
+    <string name="viewer_tools_title">Tools for this PDF</string>
     <!-- Under the box. %1$d = how many pages the PDF has. -->
     <string name="viewer_page_range">From 1 to %1$d</string>
     <!-- Button that goes to the typed page -->

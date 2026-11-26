@@ -26,10 +26,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import io.github.zav.pdfbanao.core.data.sharePdfIntent
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.text.message
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
@@ -37,6 +40,7 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 /**
  * The viewer with its ViewModel, for the PDF at [uri] named [name] (PRD F10).
  *
+ * @param onToolOpen opens a tool from "Tools for this PDF" on the PDF, by its id in My PDFs.
  * @param isFromAnotherApp true for a PDF another app sent ("Open with PDF Banao" or Share): its
  *   [name] is empty and is looked up.
  */
@@ -45,6 +49,7 @@ fun ViewerRoute(
     uri: String,
     name: String,
     onBack: () -> Unit,
+    onToolOpen: (tool: ToolLook, documentId: Long) -> Unit,
     modifier: Modifier = Modifier,
     isFromAnotherApp: Boolean = false,
     viewModel: ViewerViewModel = hiltViewModel<ViewerViewModel, ViewerViewModel.Factory> {
@@ -55,7 +60,14 @@ fun ViewerRoute(
     val context = LocalContext.current
     // Ignores a second quick tap on the back arrow, which would otherwise close the screen below.
     val goBack = dropUnlessResumed(block = onBack)
+    val lifecycleOwner = LocalLifecycleOwner.current
     val shareTitle = stringResource(R.string.share_pdf_title)
+    // Like Back, a second quick tap mustn't open the tool twice.
+    val openTool = { tool: ToolLook, documentId: Long ->
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            onToolOpen(tool, documentId)
+        }
+    }
     ViewerScreen(
         state = state,
         pageLoader = viewModel::pagePicture,
@@ -69,6 +81,11 @@ fun ViewerRoute(
                     // Android's share menu is always there; nothing else to try.
                 }
 
+                is ViewerEvent.ToolClick -> {
+                    viewModel.onEvent(event)
+                    state.document?.let { openTool(event.tool, it.id) }
+                }
+
                 else -> viewModel.onEvent(event)
             }
         },
@@ -79,7 +96,8 @@ fun ViewerRoute(
 /**
  * The viewer (PRD F10): the PDF's pages one under the other, each one zoomed with two fingers or a
  * double tap, and "Page 3 of 12" at the bottom, which opens "Go to page". The top bar has the
- * PDF's name and Share. A locked PDF first asks for its password.
+ * PDF's name, Tools (for a PDF in My PDFs: "Tools for this PDF", task 5b.5) and Share. A locked PDF
+ * first asks for its password.
  * No logic here: it only shows [state], asks [pageLoader] for pages, and sends [ViewerEvent]s.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,6 +109,7 @@ fun ViewerScreen(
     modifier: Modifier = Modifier,
 ) {
     ViewerDialogs(state = state, onEvent = onEvent)
+    if (state.showTools) ToolsSheet(tools = state.tools, onEvent = onEvent)
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -111,6 +130,9 @@ fun ViewerScreen(
                     }
                 },
                 actions = {
+                    if (state.tools.isNotEmpty()) {
+                        ToolsButton(onClick = { onEvent(ViewerEvent.ToolsClick) })
+                    }
                     IconButton(onClick = { onEvent(ViewerEvent.ShareClick) }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_share),

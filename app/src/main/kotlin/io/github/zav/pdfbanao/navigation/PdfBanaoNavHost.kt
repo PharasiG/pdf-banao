@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
 import io.github.zav.pdfbanao.feature.create.home.HomeButton
 import io.github.zav.pdfbanao.feature.create.navigation.HomeDestination
 import io.github.zav.pdfbanao.feature.create.navigation.arrangePagesScreen
@@ -73,7 +74,12 @@ fun PdfBanaoNavHost(
             onBack = navController::popBackStack,
             onPdfOpen = navController::navigateToViewer,
         )
-        viewerScreen(onBack = navController::popBackStack)
+        viewerScreen(
+            onBack = navController::popBackStack,
+            onToolOpen = { tool, documentId ->
+                tool.pdfTool()?.let { navController.navigateToTool(it, documentId) }
+            },
+        )
         toolScreens(
             navController = navController,
             onPdfSave = navController::navigateToDone,
@@ -92,6 +98,19 @@ fun PdfBanaoNavHost(
     LaunchedEffect(sharedPdfs) {
         sharedPdfs.collect(navController::navigateToViewerFromAnotherApp)
     }
+}
+
+/** The PDF tool a tool's look stands for, or null for one that isn't a PDF tool (ID card). */
+private fun ToolLook.pdfTool(): PdfTool? = when (this) {
+    ToolLook.MakeSmaller -> PdfTool.MakeSmaller
+    ToolLook.Join -> PdfTool.Join
+    ToolLook.ArrangePages -> PdfTool.ArrangePages
+    ToolLook.TakeOutPages -> PdfTool.TakeOutPages
+    ToolLook.RemovePages -> PdfTool.RemovePages
+    ToolLook.PdfToPhotos -> PdfTool.PdfToPhotos
+    ToolLook.Lock -> PdfTool.Lock
+    ToolLook.Unlock -> PdfTool.Unlock
+    ToolLook.IdCard -> null
 }
 
 /** The tool a Home tile opens, or null for a tile that isn't a PDF tool. */

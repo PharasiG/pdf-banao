@@ -1,0 +1,124 @@
+package io.github.zav.pdfbanao.feature.viewer
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.SheetDragHandle
+import io.github.zav.pdfbanao.core.ui.component.ToolIcon
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
+
+// The viewer's Tools button and its list of tools for this PDF (PRD F10, task 5b.5).
+
+/**
+ * The tools that work on [document], in Home's order (decision 036). A locked PDF can only have
+ * its password removed; the others work only on PDFs without one (`PdfTool.canUse`).
+ */
+internal fun toolsFor(document: PdfDocumentInfo): List<ToolLook> = if (document.isLocked) {
+    listOf(ToolLook.Unlock)
+} else {
+    listOf(
+        ToolLook.MakeSmaller,
+        ToolLook.Join,
+        ToolLook.ArrangePages,
+        ToolLook.TakeOutPages,
+        ToolLook.RemovePages,
+        ToolLook.PdfToPhotos,
+        ToolLook.Lock,
+    )
+}
+
+/** "Tools" in the top bar: a picture and the word, like Options on the tool screens. */
+@Composable
+internal fun ToolsButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(painter = painterResource(R.drawable.ic_handyman), contentDescription = null)
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.home_tools))
+    }
+}
+
+/**
+ * "Tools for this PDF": one big row per tool, with its coloured icon and its name, like Home's
+ * tiles. A tap opens that tool on this PDF.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ToolsSheet(
+    tools: List<ToolLook>,
+    onEvent: (ViewerEvent) -> Unit,
+) {
+    ModalBottomSheet(
+        // 48 dp wide: a tap target too (task 5.2).
+        dragHandle = { SheetDragHandle() },
+        onDismissRequest = { onEvent(ViewerEvent.ToolsDismiss) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        // Scrolls on a small phone with big text.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 16.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.viewer_tools_title),
+                modifier = Modifier
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .semantics { heading() },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            tools.forEach { tool ->
+                ToolRow(tool = tool, onClick = { onEvent(ViewerEvent.ToolClick(tool)) })
+            }
+        }
+    }
+}
+
+/** One tool: its coloured icon and its name. The whole row is one button. */
+@Composable
+private fun ToolRow(
+    tool: ToolLook,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToolIcon(tool)
+        Text(text = stringResource(tool.label), style = MaterialTheme.typography.titleMedium)
+    }
+}

@@ -13,11 +13,12 @@ import io.github.zav.pdfbanao.core.pdf.OpenedPdf
 import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
 import io.github.zav.pdfbanao.core.pdf.PdfRendererService
 import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
 import java.io.IOException
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -202,6 +203,86 @@ class ViewerViewModelTest {
         assertEquals(AppError.NotAPdf, state.problem)
     }
 
+    // The Tools button (task 5b.5)
+
+    @Test
+    fun aPdfInMyPdfsOffersItsTools() = runTest {
+        documents.all.value = listOf(pdfInList("Bills.pdf"))
+
+        val state = viewModel().state.value
+
+        assertEquals(pdfInList("Bills.pdf"), state.document)
+        assertEquals(
+            listOf(
+                ToolLook.MakeSmaller,
+                ToolLook.Join,
+                ToolLook.ArrangePages,
+                ToolLook.TakeOutPages,
+                ToolLook.RemovePages,
+                ToolLook.PdfToPhotos,
+                ToolLook.Lock,
+            ),
+            state.tools,
+        )
+    }
+
+    @Test
+    fun aLockedPdfOffersOnlyRemovePassword() = runTest {
+        documents.all.value = listOf(pdfInList("Bank.pdf").copy(isLocked = true))
+        renderer.password = "test123"
+        val viewModel = viewModel()
+        assertTrue("no tools before it is open", viewModel.state.value.tools.isEmpty())
+
+        viewModel.onEvent(ViewerEvent.PasswordConfirm("test123"))
+        runCurrent()
+
+        assertEquals(listOf(ToolLook.Unlock), viewModel.state.value.tools)
+    }
+
+    @Test
+    fun aPdfNotInMyPdfsOffersNoTools() = runTest {
+        files.state = PdfFileState("Letter.pdf", 50_000)
+        val viewModel = viewModel(name = "", isFromAnotherApp = true)
+
+        viewModel.onEvent(ViewerEvent.ToolsClick)
+        runCurrent()
+
+        assertNull(viewModel.state.value.document)
+        assertTrue(viewModel.state.value.tools.isEmpty())
+        assertFalse(viewModel.state.value.showTools)
+    }
+
+    @Test
+    fun aPdfFromAnotherAppKeptUnderAnotherAddressStillOffersTools() = runTest {
+        // The same file was already in My PDFs with the app's own address (decision 020).
+        val same = pdfInList("Ration card.pdf").copy(id = 9, uri = "content://media/file/9")
+        documents.addedPdf = same
+        documents.all.value = listOf(same)
+
+        val viewModel = viewModel(name = "", isFromAnotherApp = true)
+
+        assertEquals(same, viewModel.state.value.document)
+        assertTrue(viewModel.state.value.tools.isNotEmpty())
+    }
+
+    @Test
+    fun theToolsOpenAndCloseAndATapClosesThem() = runTest {
+        documents.all.value = listOf(pdfInList("Bills.pdf"))
+        val viewModel = viewModel()
+
+        viewModel.onEvent(ViewerEvent.ToolsClick)
+        runCurrent()
+        assertTrue(viewModel.state.value.showTools)
+        viewModel.onEvent(ViewerEvent.ToolsDismiss)
+        runCurrent()
+        assertFalse(viewModel.state.value.showTools)
+        viewModel.onEvent(ViewerEvent.ToolsClick)
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.RemovePages))
+        runCurrent()
+
+        assertFalse(viewModel.state.value.showTools)
+    }
+
     @Test
     fun leavingClosesThePdf() = runTest {
         val viewModel = viewModel()
@@ -235,7 +316,10 @@ class ViewerViewModelTest {
             return addedPdf
         }
 
-        override fun observeAll(): Flow<List<PdfDocumentInfo>> = emptyFlow()
+        /** My PDFs: empty unless a test fills it. */
+        val all = MutableStateFlow<List<PdfDocumentInfo>>(emptyList())
+
+        override fun observeAll(): Flow<List<PdfDocumentInfo>> = all
 
         override suspend fun get(id: Long): PdfDocumentInfo? = error("Not used by these tests")
 

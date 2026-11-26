@@ -4,6 +4,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
 import io.github.zav.pdfbanao.feature.viewer.ViewerRoute
 import kotlinx.serialization.Serializable
 
@@ -38,14 +39,23 @@ fun NavController.navigateToViewerFromAnotherApp(uri: String) {
     navigate(ViewerDestination(uri, name = "", isFromAnotherApp = true))
 }
 
-/** Adds the viewer to the app's navigation map. */
-fun NavGraphBuilder.viewerScreen(onBack: () -> Unit) {
+/**
+ * Adds the viewer to the app's navigation map.
+ *
+ * @param onToolOpen opens a tool from the viewer's "Tools for this PDF" on the PDF, by its id in
+ *   My PDFs (task 5b.5).
+ */
+fun NavGraphBuilder.viewerScreen(
+    onBack: () -> Unit,
+    onToolOpen: (tool: ToolLook, documentId: Long) -> Unit,
+) {
     composable<ViewerDestination> { backStackEntry ->
         val destination = backStackEntry.toRoute<ViewerDestination>()
         ViewerRoute(
             uri = destination.uri,
             name = destination.name,
             onBack = onBack,
+            onToolOpen = onToolOpen,
             isFromAnotherApp = destination.isFromAnotherApp,
         )
     }

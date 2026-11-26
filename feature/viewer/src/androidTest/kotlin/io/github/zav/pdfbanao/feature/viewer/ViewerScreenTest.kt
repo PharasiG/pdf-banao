@@ -13,12 +13,16 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.AppError
+import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -72,6 +76,49 @@ class ViewerScreenTest {
             .performClick()
 
         assertEquals(listOf(ViewerEvent.GoToPageClick), events)
+    }
+
+    // The Tools button (task 5b.5)
+
+    private val bills = PdfDocumentInfo(
+        id = 4,
+        uri = "content://test/4",
+        name = "Bills.pdf",
+        sizeBytes = 245_000,
+        pageCount = 12,
+        createdAt = Instant.parse("2026-11-27T10:30:00Z"),
+        isLocked = false,
+    )
+
+    @Test
+    fun aPdfInMyPdfsHasAToolsButton() {
+        showScreen(open.copy(document = bills))
+
+        composeTestRule.onNodeWithText(text(R.string.home_tools)).assertIsDisplayed().performClick()
+
+        assertEquals(listOf(ViewerEvent.ToolsClick), events)
+    }
+
+    @Test
+    fun withoutAPdfInMyPdfsThereIsNoToolsButton() {
+        showScreen(open)
+
+        composeTestRule.onNodeWithText(text(R.string.home_tools)).assertDoesNotExist()
+    }
+
+    @Test
+    fun theToolsListShowsEachToolAndATapOpensIt() {
+        showScreen(open.copy(document = bills, showTools = true))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_tools_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            text(R.string.tool_lock),
+        ).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.tool_remove_pages))
+            .performScrollTo()
+            .performClick()
+
+        assertEquals(ViewerEvent.ToolClick(ToolLook.RemovePages), events.last())
     }
 
     @Test

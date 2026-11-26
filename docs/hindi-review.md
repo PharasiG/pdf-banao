@@ -303,3 +303,4 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 285 | Removing pages… | पेज हटाए जा रहे हैं… | Progress screen title (added 27 Nov 2026) |
 | 286 | Will be removed | हट जाएगा | TalkBack only, after "Page 3": a tapped page in Remove pages (added 27 Nov 2026) |
 | 287 | Will be kept | रहेगा | TalkBack only, after "Page 3": a page not tapped in Remove pages (added 27 Nov 2026) |
+| 288 | Tools for this PDF | इस PDF के लिए टूल | PDF viewer: title of the list the Tools button opens (added 27 Nov 2026) |

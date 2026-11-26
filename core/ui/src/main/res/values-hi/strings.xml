@@ -445,6 +445,8 @@
     <!-- TODO review -->
     <string name="viewer_page_number">पेज नंबर</string>
     <!-- TODO review -->
+    <string name="viewer_tools_title">इस PDF के लिए टूल</string>
+    <!-- TODO review -->
     <string name="viewer_page_range">1 से %1$d तक</string>
     <!-- TODO review -->
     <string name="viewer_go">जाएँ</string>

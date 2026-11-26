@@ -122,7 +122,8 @@ library bigger than the whole app). One commit per task, in this order; each tas
   together. Light and dark, every icon at least 3 : 1 on its circle. Decision 034.
 - [x] **5b.4 Remove pages.** Its own tool: tap the pages to remove, save a new PDF without them (PRD F13).
   Decision 035.
-- [ ] **5b.5 Tools in the PDF viewer.** A "Tools" button in the viewer opens the tools for that PDF (PRD F10).
+- [x] **5b.5 Tools in the PDF viewer.** A "Tools" button in the viewer opens the tools for that PDF (PRD F10).
+  Decision 036; question 14 (PDFs from WhatsApp).
 - [ ] **5b.6 Make photo smaller.** Pick a photo → under 20/50/100/200 KB → JPG in Pictures/PDF Banao; Options: exact
   size and crop; a signature mode for forms (PRD F19).
 - [ ] **5b.7 Sign a PDF.** Draw a signature once, place it on a page, save a new PDF (PRD F20).

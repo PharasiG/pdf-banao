@@ -31,7 +31,7 @@ same way shared photos open on Arrange pages (decision 013). Back goes to that s
 - **No "Change name"** for them: renaming another app's file can break that app (WhatsApp, a bank app) and isn't
   possible for many of them. Share, Save as and Details work as for the app's own PDFs. Details says "Added on 14 Nov
   2026" and no folder.
-- **The PRD's quick tools menu** (share-in "with quick tools menu", and the viewer's Tools button) waits for the tools
+- (Built on 27 Nov 2026: decision 036.) **The PRD's quick tools menu** (share-in "with quick tools menu", and the viewer's Tools button) waits for the tools
   (Milestone 4), as in decision 019.
 - Several PDFs shared at once aren't taken yet: that is for Join PDFs (Milestone 4).
 
