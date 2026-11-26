@@ -109,6 +109,28 @@ the phone or switching apps mid-job, 100 photos. Waiting for the owner's own che
   done (decision 032). Send feedback is built but hidden until the owner chooses its address (QUESTIONS.md 12);
   then 5.5 is ticked.*
 
+### Milestone 5b — The owner's tweaks (approved 27 Nov 2026)
+The owner asked for six things (a WhatsApp icon, a clearer "Open", Remove pages, ideas from iLovePDF and similar
+apps, colourful tool icons, more photo and PDF tools). They were researched with options and mock-ups, and the owner
+approved every pick ("all your picks"). Not doing: Word/Excel/PowerPoint to PDF (PRD §4.3: needs the internet or a
+library bigger than the whole app). One commit per task, in this order; each task's decision record has the reasons.
+- [x] **5b.1 WhatsApp's own icon** on the Share on WhatsApp buttons, read from the phone (no WhatsApp: no button, as
+  before). Decision 033.
+- [x] **5b.2 See PDF.** The Done screen shows the first page with a tick (tap to open); "Open" becomes "See PDF".
+  Decision 033.
+- [ ] **5b.3 A colour for each kind of tool** on Home (same job, same colour), a clearer Join icon, page tools
+  together. Light and dark, every icon at least 3 : 1 on its circle.
+- [ ] **5b.4 Remove pages.** Its own tool: tap the pages to remove, save a new PDF without them (PRD F13).
+- [ ] **5b.5 Tools in the PDF viewer.** A "Tools" button in the viewer opens the tools for that PDF (PRD F10).
+- [ ] **5b.6 Make photo smaller.** Pick a photo → under 20/50/100/200 KB → JPG in Pictures/PDF Banao; Options: exact
+  size and crop; a signature mode for forms (PRD F19).
+- [ ] **5b.7 Sign a PDF.** Draw a signature once, place it on a page, save a new PDF (PRD F20).
+- [ ] **5b.8 Write on copies.** "For SBI KYC only, 27-11-2026" across every page, also in Hindi (PRD F21).
+- [ ] **5b.9 Add page numbers.** "1, 2, 3…" at the bottom of every page (PRD F22).
+
+**Milestone check:** each new tool works on a 50-page PDF on the low-end emulator; the Done screen with WhatsApp's
+icon on a real phone with WhatsApp.
+
 ### Milestone 6 — Release on Play Store
 - [ ] **6.1 Release build.** R8 + resource shrinking, PdfBox ProGuard rules, Baseline Profile, App Bundle. Test the **release** build fully. App download size < 10 MB.
 - [ ] **6.2 Privacy policy.** Simple page on GitHub Pages ("We collect nothing. Files stay on your phone."). Link it in Settings.
@@ -118,10 +140,7 @@ the phone or switching apps mid-job, 100 photos. Waiting for the owner's own che
 - [ ] **6.6 Production launch.** Staged rollout (20% → 50% → 100%), watch Android vitals for crashes.
 
 ### After launch (v1.x backlog — pick based on reviews)
+Page numbers, watermark text ("Write on copies"), signature and "Make photo smaller" moved to Milestone 5b.
 - [ ] More languages (Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia)
-- [ ] Add page numbers
-- [ ] Add watermark text
-- [ ] Add signature
 - [ ] Copy text from scanned PDFs (OCR with ML Kit — Devanagari + Latin)
-- [ ] Photo tools: make a photo smaller / resize (for portals asking for a JPG under X KB)
 - [ ] Home-screen shortcuts

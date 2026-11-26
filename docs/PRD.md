@@ -63,20 +63,22 @@ Indian smartphone users, age 25–60. Many are not "tech" people. The owner's ya
 | F10 | **PDF viewer** + "Open with PDF Banao" | Check the PDF before sending |
 | F11 | **Make PDF smaller** (with target size like "under 200 KB") | Govt/exam/job portals have size limits |
 | F12 | **Join PDFs** (merge) | Common need |
-| F13 | **Split / Take out pages** | Send only needed pages |
+| F13 | **Split / Take out pages**, **Remove pages** | Send only needed pages; drop the pages you don't want |
 | F14 | **Arrange pages of a PDF** (reorder, rotate, delete) | Fix a PDF received from someone |
 | F15 | **Lock / Unlock PDF** (password) | Bank and personal documents |
 | F16 | **PDF to photos** | Send a page as image on WhatsApp |
 | F17 | **Languages:** English + Hindi | Main audience |
 | F18 | **Settings** (language, theme, default quality, default page size, save folder info) | Basic control |
+| F19 | **Make photo smaller** (under 20/50/100/200 KB, exact size, signature for forms) | Exam, job and govt forms ask for small JPGs |
+| F20 | **Sign a PDF** (draw once, place on a page) | Forms and offer letters need a signature |
+| F21 | **Write on copies** ("For SBI KYC only" across every page) | Stops misuse of Aadhaar/PAN copies |
+| F22 | **Add page numbers** | Long documents for offices and courts |
+
+F19–F22 and "Remove pages" were added with the owner on 27 Nov 2026 (ROADMAP Milestone 5b).
 
 ### 4.2 After launch (v1.x) — nice to have
 - More languages: Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia
-- Add page numbers
-- Add watermark text
-- Add signature (draw once, place on page)
 - Copy text from scanned PDF (OCR — ML Kit supports Devanagari and Latin)
-- Photo tools (make photo smaller / resize — for portals that need a JPG under X KB)
 - Home-screen shortcuts ("Scan", "Photos to PDF")
 
 ### 4.3 Not doing (non-goals)
@@ -237,6 +239,9 @@ Settings (top-right icon)
 | Compress | Make PDF smaller | PDF छोटा करें |
 | Merge | Join PDFs | PDF जोड़ें |
 | Split / Extract | Take out pages | पेज अलग करें |
+| Delete pages | Remove pages | पेज हटाएँ |
+| Compress / resize image | Make photo smaller | फ़ोटो छोटा करें |
+| Watermark | Write on copies | कॉपी पर लिखें |
 | Encrypt | Lock with password | पासवर्ड से लॉक करें |
 | Decrypt | Remove password | पासवर्ड हटाएँ |
 | Export | Save as | इस जगह सेव करें |
