@@ -8,16 +8,6 @@ Each question says: what was chosen for now, where (file or decision), and the o
 
 ## Open
 
-### 9. Where do the photos go when the same PDF is turned into photos again? (task 4.7)
-- **Chosen for now:** a **new folder each time**: the first time `Pictures/PDF Banao/Bills/`, the next time
-  `Pictures/PDF Banao/Bills (1)/`, like PDFs get "Bills (1).pdf". In the Gallery each time is its own album, and the
-  photos keep simple names ("Bills_page_1.jpg").
-- **Where:** `PdfNames.unique(…, extension = "")` in `MediaStorePhotoFolder` / `LegacyPhotoFolder`
-  (`core/data/.../`, decision 027).
-- **Other options:** the **same folder** every time (one "Bills" album; photos made again get names like
-  "Bills_page_1 (1).jpg" and sit next to the old ones); or **replace** the old photos (simplest Gallery, but the app
-  would delete photos the user may have edited or still needs).
-
 ### 10. Who checks the Hindi? (task 5.1)
 - **Chosen for now:** the Hindi stays marked `TODO review` and task 5.1 stays open until someone whose first
   language is Hindi has read it. Everything else for 5.1 is done (decision 028).
@@ -57,6 +47,12 @@ Each question says: what was chosen for now, where (file or decision), and the o
   PDF apps (stands out less among them); a camera on the page (but most PDFs are made from photos already taken).
 
 ## Answered
+
+### 9. Where do the photos go when the same PDF is turned into photos again? (task 4.7)
+- **Answer (owner, 27 Nov 2026):** a **new folder each time**: the first time `Pictures/PDF Banao/Bills/`, the next
+  time `Pictures/PDF Banao/Bills (1)/`, like PDFs get "Bills (1).pdf". Nothing gets mixed up or deleted.
+- **Where:** `PdfNames.unique(…, extension = "")` in `MediaStorePhotoFolder` / `LegacyPhotoFolder`
+  (`core/data/.../`, decision 027). Nothing to change.
 
 ### 8. Should Lock with password ask for a password of a certain length? (task 4.6)
 - **Answer (owner, 27 Nov 2026):** **no rule**: any password of at least 1 character, typed twice. Typing it twice

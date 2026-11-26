@@ -40,8 +40,8 @@ Back on the tool's screen goes to the pick step at once; nothing is asked, as no
   Each photo is named after the PDF and its page: **"Bills_page_1.jpg"**, "Bills_page_3.jpg" (not translated, like
   Take out pages' "_page_3"). A PDF whose name has nothing usable gets a dated name.
 - **Making it again** (the same PDF a second time) makes a **new folder**, "Bills (1)", like a second "Bills.pdf"
-  becomes "Bills (1).pdf" (owner's answer to question 1). Open question 9 asks the owner whether one folder per PDF
-  would be better.
+  becomes "Bills (1).pdf" (owner's answer to question 1). The owner kept it so (question 9, 27 Nov 2026), rather than
+  one folder per PDF or replacing the old photos: nothing gets mixed up, and the app never deletes the user's photos.
 - **All or nothing**: the photos are hidden while they are made (MediaStore "pending" on Android 10+, hidden
   ".Bills_page_1.part.jpg" files on Android 8–9) and all show up together at the end. A problem or Cancel deletes the
   photos made so far, and nothing shows up in the Gallery; on Android 11+ the emptied folder is removed too (Android
