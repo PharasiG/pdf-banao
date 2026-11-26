@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,22 +29,22 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
+import io.github.zav.pdfbanao.core.ui.theme.extraColors
 
 /**
- * One tool in a grid of tools: an icon with its name underneath, like "Join PDFs".
+ * One tool in a grid of tools: its round icon in the tool's own colour, with its name underneath,
+ * like "Join PDFs" (decision 034).
  *
- * The whole tile is one button. TalkBack reads the [label]; the icon is only decoration.
- * The label wraps onto more lines instead of being cut off. To give every tile in a row the same
+ * The whole tile is one button. TalkBack reads the tool's name; the icon is only decoration.
+ * The name wraps onto more lines instead of being cut off. To give every tile in a row the same
  * height, put the row in `Row(Modifier.height(IntrinsicSize.Min))` and give each tile
  * `Modifier.weight(1f).fillMaxHeight()`.
  */
 @Composable
 fun ToolTile(
-    label: String,
-    icon: Painter,
+    tool: ToolLook,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -66,25 +65,35 @@ fun ToolTile(
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = MaterialTheme.colorScheme.tertiary,
-                )
-            }
+            ToolIcon(tool)
             Text(
-                text = label,
+                text = stringResource(tool.label),
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/** A tool's picture on a circle, both in the colours of its kind of job (decision 034). */
+@Composable
+fun ToolIcon(
+    tool: ToolLook,
+    modifier: Modifier = Modifier,
+) {
+    val colours = MaterialTheme.extraColors.tool(tool.kind)
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .background(colours.circle, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(tool.icon),
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+            tint = colours.icon,
+        )
     }
 }
 
@@ -100,16 +109,14 @@ private fun ToolTilePreview() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ToolTile(
-                    label = stringResource(R.string.tool_make_smaller),
-                    icon = painterResource(R.drawable.ic_compress),
+                    tool = ToolLook.MakeSmaller,
                     onClick = {},
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
                 )
                 ToolTile(
-                    label = stringResource(R.string.tool_lock),
-                    icon = painterResource(R.drawable.ic_lock),
+                    tool = ToolLook.Lock,
                     onClick = {},
                     modifier = Modifier
                         .weight(1f)

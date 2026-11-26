@@ -45,7 +45,8 @@ Icons next to a text label are decoration (`contentDescription = null`), so Talk
 Icon-only buttons, like Settings, always have a label.
 
 ## Shared pieces in `:core:ui`
-- `BigActionCard`, `ToolTile`, `ProgressScreen`, `ConfirmDialog` (in `component/`).
+- `BigActionCard`, `ToolTile`, `ProgressScreen`, `ConfirmDialog` (in `component/`). (Since 27 Nov 2026 each tool's circle has
+  its own colour, decision 034.)
 - `@PreviewLightDarkHindiBigFont` (in `preview/`): put it on a preview function to see it in light,
   dark, Hindi and 200% font at once. Detekt knows about it (`config/detekt/detekt.yml`).
   The Compose rules require the name to start with `Preview`.

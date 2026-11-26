@@ -84,6 +84,28 @@ class HomeScreenTest {
     }
 
     @Test
+    fun everyToolTileOpensItsOwnTool() {
+        // The tiles come from the shared ToolLook list, in its order (decision 034).
+        showHome()
+        val expected = listOf(
+            R.string.tool_id_card to HomeButton.IdCard,
+            R.string.tool_make_smaller to HomeButton.MakeSmaller,
+            R.string.tool_join to HomeButton.Join,
+            R.string.tool_arrange_pages to HomeButton.ArrangePages,
+            R.string.tool_take_out_pages to HomeButton.TakeOutPages,
+            R.string.tool_pdf_to_photos to HomeButton.PdfToPhotos,
+            R.string.tool_lock to HomeButton.Lock,
+            R.string.tool_unlock to HomeButton.Unlock,
+        )
+
+        expected.forEach { (label, _) ->
+            composeTestRule.onNodeWithText(text(label)).performScrollTo().performClick()
+        }
+
+        assertEquals(expected.map { HomeEvent.ButtonClick(it.second) }, events)
+    }
+
+    @Test
     fun withoutTheScannerTheGalleryIsOffered() {
         val events = mutableListOf<HomeEvent>()
         composeTestRule.setContent {

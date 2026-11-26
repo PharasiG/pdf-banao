@@ -118,8 +118,8 @@ library bigger than the whole app). One commit per task, in this order; each tas
   before). Decision 033.
 - [x] **5b.2 See PDF.** The Done screen shows the first page with a tick (tap to open); "Open" becomes "See PDF".
   Decision 033.
-- [ ] **5b.3 A colour for each kind of tool** on Home (same job, same colour), a clearer Join icon, page tools
-  together. Light and dark, every icon at least 3 : 1 on its circle.
+- [x] **5b.3 A colour for each kind of tool** on Home (same job, same colour), a clearer Join icon, page tools
+  together. Light and dark, every icon at least 3 : 1 on its circle. Decision 034.
 - [ ] **5b.4 Remove pages.** Its own tool: tap the pages to remove, save a new PDF without them (PRD F13).
 - [ ] **5b.5 Tools in the PDF viewer.** A "Tools" button in the viewer opens the tools for that PDF (PRD F10).
 - [ ] **5b.6 Make photo smaller.** Pick a photo → under 20/50/100/200 KB → JPG in Pictures/PDF Banao; Options: exact

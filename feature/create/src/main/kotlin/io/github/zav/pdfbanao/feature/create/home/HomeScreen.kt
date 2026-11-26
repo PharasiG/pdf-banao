@@ -52,6 +52,7 @@ import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.BigActionCard
 import io.github.zav.pdfbanao.core.ui.component.PdfDocumentRow
+import io.github.zav.pdfbanao.core.ui.component.ToolLook
 import io.github.zav.pdfbanao.core.ui.component.ToolTile
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
@@ -380,22 +381,19 @@ private fun NoRecentPdfs(modifier: Modifier = Modifier) {
     }
 }
 
-private data class Tool(
-    val button: HomeButton,
-    @param:StringRes val label: Int,
-    @param:DrawableRes val icon: Int,
-)
-
-private val tools = listOf(
-    Tool(HomeButton.IdCard, R.string.tool_id_card, R.drawable.ic_id_card),
-    Tool(HomeButton.MakeSmaller, R.string.tool_make_smaller, R.drawable.ic_compress),
-    Tool(HomeButton.Join, R.string.tool_join, R.drawable.ic_merge),
-    Tool(HomeButton.TakeOutPages, R.string.tool_take_out_pages, R.drawable.ic_content_cut),
-    Tool(HomeButton.ArrangePages, R.string.tool_arrange_pages, R.drawable.ic_swap_vert),
-    Tool(HomeButton.PdfToPhotos, R.string.tool_pdf_to_photos, R.drawable.ic_image),
-    Tool(HomeButton.Lock, R.string.tool_lock, R.drawable.ic_lock),
-    Tool(HomeButton.Unlock, R.string.tool_unlock, R.drawable.ic_lock_open),
-)
+/** The Tools grid's tiles, in [ToolLook]'s order, and the button each one is. */
+private val tools = ToolLook.entries.map { look ->
+    look to when (look) {
+        ToolLook.IdCard -> HomeButton.IdCard
+        ToolLook.MakeSmaller -> HomeButton.MakeSmaller
+        ToolLook.Join -> HomeButton.Join
+        ToolLook.ArrangePages -> HomeButton.ArrangePages
+        ToolLook.TakeOutPages -> HomeButton.TakeOutPages
+        ToolLook.PdfToPhotos -> HomeButton.PdfToPhotos
+        ToolLook.Lock -> HomeButton.Lock
+        ToolLook.Unlock -> HomeButton.Unlock
+    }
+}
 
 private const val TOOLS_PER_ROW = 2
 
@@ -414,11 +412,10 @@ private fun ToolsGrid(
                 modifier = Modifier.height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                row.forEach { tool ->
+                row.forEach { (look, button) ->
                     ToolTile(
-                        label = stringResource(tool.label),
-                        icon = painterResource(tool.icon),
-                        onClick = { onButtonClick(tool.button) },
+                        tool = look,
+                        onClick = { onButtonClick(button) },
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight(),
