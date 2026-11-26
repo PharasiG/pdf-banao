@@ -140,6 +140,10 @@
     <string name="share_pdf_title">PDF शेयर करें</string>
     <!-- TODO review -->
     <string name="open">खोलें</string>
+    <!-- TODO review -->
+    <string name="see_pdf">PDF देखें</string>
+    <!-- TODO review -->
+    <string name="done_first_page">आपकी PDF का पहला पेज</string>
     <!-- TODO review (from PRD §7) -->
     <string name="save_as">इस जगह सेव करें</string>
     <!-- TODO review -->

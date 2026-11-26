@@ -67,9 +67,9 @@ internal fun DoneActions(
             kind = if (whatsAppApps.isEmpty()) DoneButtonKind.Main else DoneButtonKind.Second,
         )
         DoneButton(
-            label = stringResource(R.string.open),
-            icon = R.drawable.ic_open_in_new,
-            onClick = { onEvent(DoneEvent.OpenClick) },
+            label = stringResource(R.string.see_pdf),
+            icon = R.drawable.ic_visibility,
+            onClick = { onEvent(DoneEvent.SeePdfClick) },
         )
         DoneButton(
             label = stringResource(if (isSavingCopy) R.string.saving_copy else R.string.save_as),

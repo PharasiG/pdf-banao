@@ -100,6 +100,10 @@
     <!-- Title of Android's share menu -->
     <string name="share_pdf_title">Share PDF</string>
     <string name="open">Open</string>
+    <!-- Done screen: opens the PDF in the app's own viewer, to look at every page (decision 033) -->
+    <string name="see_pdf">See PDF</string>
+    <!-- TalkBack: the small picture of the first page at the top of the Done screen. Tapping it opens the PDF. -->
+    <string name="done_first_page">First page of your PDF</string>
     <!-- Opens Android's "save to" screen, to put a copy anywhere (PRD §7: not "Export") -->
     <string name="save_as">Save as</string>
     <!-- The Save as button while the copy is being made -->

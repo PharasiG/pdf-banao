@@ -47,6 +47,9 @@ val ktlintStyle = mapOf(
     "ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than" to
         2,
     "ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than" to 1,
+    // The theme's extra colours (core/ui theme/ExtraColors.kt) follow light or dark like
+    // MaterialTheme's own, which needs a CompositionLocal. Only this one is allowed.
+    "compose_allowed_composition_locals" to "LocalExtraColors",
 )
 
 // Formatting. `./gradlew spotlessApply` fixes it, `./gradlew spotlessCheck` only checks.

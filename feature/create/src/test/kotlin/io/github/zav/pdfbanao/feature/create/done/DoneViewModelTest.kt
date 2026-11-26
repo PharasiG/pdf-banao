@@ -167,7 +167,7 @@ class DoneViewModelTest {
         listOf(
             DoneEvent.WhatsAppClick(WhatsAppApp.WhatsApp),
             DoneEvent.ShareClick,
-            DoneEvent.OpenClick,
+            DoneEvent.SeePdfClick,
             DoneEvent.SaveAsClick,
             DoneEvent.PrintClick,
             DoneEvent.MakeAnotherClick,

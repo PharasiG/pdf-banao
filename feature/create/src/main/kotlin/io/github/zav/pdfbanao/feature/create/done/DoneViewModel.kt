@@ -67,8 +67,8 @@ sealed interface DoneEvent {
     /** "Share". [DoneRoute] opens Android's share menu. */
     data object ShareClick : DoneEvent
 
-    /** "Open": [DoneRoute] opens the PDF in the app's viewer. */
-    data object OpenClick : DoneEvent
+    /** "See PDF", or a tap on the first page: [DoneRoute] opens the PDF in the app's viewer. */
+    data object SeePdfClick : DoneEvent
 
     /** "Save as". [DoneRoute] opens Android's "save to" screen. */
     data object SaveAsClick : DoneEvent
@@ -131,7 +131,7 @@ class DoneViewModel @AssistedInject constructor(
             DoneEvent.ErrorShown -> _state.update { it.copy(error = null) }
 
             // Handled by DoneRoute.
-            is DoneEvent.WhatsAppClick, DoneEvent.ShareClick, DoneEvent.OpenClick,
+            is DoneEvent.WhatsAppClick, DoneEvent.ShareClick, DoneEvent.SeePdfClick,
             DoneEvent.SaveAsClick, DoneEvent.PrintClick, DoneEvent.MakeAnotherClick,
             -> Unit
         }

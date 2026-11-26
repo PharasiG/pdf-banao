@@ -56,7 +56,7 @@ Indian smartphone users, age 25–60. Many are not "tech" people. The owner's ya
 | F3 | **Arrange pages** (reorder, rotate, crop, delete, add more) | Photos are often in wrong order or sideways |
 | F4 | **PDF options** (page size, margins, quality) | Control size and look |
 | F5 | **Name, Save, Save as** | Core flow |
-| F6 | **Done screen** (Open, Share, WhatsApp, Print, Save as) | Core flow |
+| F6 | **Done screen** (See PDF, Share, WhatsApp, Print, Save as) | Core flow |
 | F7 | **Receive photos from other apps** ("Share → PDF Banao") | Very common: photos come from WhatsApp |
 | F8 | **ID card mode** (front + back on one page) | Aadhaar, PAN, DL, voter ID — very common need in India |
 | F9 | **My PDFs** (list, search, sort, rename, delete, share) | Find files again |
@@ -160,8 +160,8 @@ Settings (top-right icon)
 - **Done when:** saved file is visible in the phone's Files app and appears in "My PDFs".
 
 ### F6 — Done screen
-- Big tick, file name, page count, **file size**.
-- Buttons: **Share on WhatsApp** (shown only if WhatsApp is installed), **Share**, **Open**, **Save as**, **Print**, **Make another**.
+- A small picture of the first page with a tick (tap it to see the PDF), file name, page count, **file size**.
+- Buttons: **Share on WhatsApp** (shown only if WhatsApp is installed, with WhatsApp's own icon from the phone), **Share**, **See PDF**, **Save as**, **Print**, **Make another**. (Changed with the owner on 27 Nov 2026, decision 033.)
 - **Done when:** sharing to WhatsApp sends the PDF as a document (not a link).
 
 ### F7 — Receive photos from other apps

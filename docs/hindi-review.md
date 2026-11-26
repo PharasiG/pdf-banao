@@ -293,3 +293,5 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 275 | Version […1] · […2] | वर्ज़न […1] · […2] | Under a library's name. […1] = its version, […2] = its license's name |
 | 276 | Read it at […] | इसे […] पर पढ़ें | When the license's text isn't in the app. […] = a web address |
 | 277 | Putting your photos in order… | आपकी फ़ोटो क्रम से लगाई जा रही हैं… | Shown for a moment on phones with Android's older file picker, while the picked photos are put in the order they were taken (added 27 Nov 2026) |
+| 278 | See PDF | PDF देखें | Done screen button: opens the PDF in the app's viewer. It was "Open" / "खोलें" (added 27 Nov 2026) |
+| 279 | First page of your PDF | आपकी PDF का पहला पेज | TalkBack only: the small picture of the first page at the top of the Done screen (added 27 Nov 2026) |

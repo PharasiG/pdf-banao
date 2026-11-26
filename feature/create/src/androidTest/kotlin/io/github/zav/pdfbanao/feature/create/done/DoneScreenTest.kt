@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -157,10 +158,29 @@ class DoneScreenTest {
         showScreen(DoneUiState(document = document))
 
         assertEquals(DoneEvent.ShareClick, tap(text(R.string.share)))
-        assertEquals(DoneEvent.OpenClick, tap(text(R.string.open)))
+        assertEquals(DoneEvent.SeePdfClick, tap(text(R.string.see_pdf)))
         assertEquals(DoneEvent.SaveAsClick, tap(text(R.string.save_as)))
         assertEquals(DoneEvent.PrintClick, tap(text(R.string.print)))
         assertEquals(DoneEvent.MakeAnotherClick, tap(text(R.string.make_another)))
+    }
+
+    @Test
+    fun tappingTheFirstPageOpensThePdf() {
+        // The page picture replaced the big tick: it shows the PDF came out right (decision 033).
+        showScreen(DoneUiState(document = document))
+
+        composeTestRule.onNode(hasContentDescription(text(R.string.done_first_page)))
+            .assertIsDisplayed()
+            .assertHasClickAction()
+            .performClick()
+        assertEquals(DoneEvent.SeePdfClick, events.last())
+    }
+
+    @Test
+    fun theOldOpenButtonIsNowSeePdf() {
+        showScreen(DoneUiState(document = document))
+
+        composeTestRule.onNodeWithText(text(R.string.open)).assertDoesNotExist()
     }
 
     @Test
@@ -169,7 +189,7 @@ class DoneScreenTest {
         showScreen(DoneUiState(document = document.copy(isLocked = true)))
 
         composeTestRule.onNodeWithText(text(R.string.print)).assertDoesNotExist()
-        assertEquals(DoneEvent.OpenClick, tap(text(R.string.open)))
+        assertEquals(DoneEvent.SeePdfClick, tap(text(R.string.see_pdf)))
     }
 
     @Test
