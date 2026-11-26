@@ -8,15 +8,6 @@ Each question says: what was chosen for now, where (file or decision), and the o
 
 ## Open
 
-### 7. Which choice should Make PDF smaller start with? (task 4.5)
-- **Chosen for now:** **Medium** (150 DPI, JPEG 60): clearly smaller and still good to read and print. One tap
-  changes it.
-- **Where:** `MakeSmallerUiState.option` (default) in `feature/tools/.../smaller/MakeSmallerViewModel.kt`
-  (decision 025).
-- **Other options:** start with **Under 200 kB** (the commonest portal limit, but it can turn text into pictures);
-  or **remember the last choice** (handy for someone who always uploads to the same portal, but one more thing that
-  changes by itself).
-
 ### 8. Should Lock with password ask for a password of a certain length? (task 4.6)
 - **Chosen for now:** **no rule**: any password of at least 1 character, typed twice. PRD F15 doesn't say; a rule is
   one more thing to explain, and the owner of the file picks how safe it must be.
@@ -73,6 +64,12 @@ Each question says: what was chosen for now, where (file or decision), and the o
   PDF apps (stands out less among them); a camera on the page (but most PDFs are made from photos already taken).
 
 ## Answered
+
+### 7. Which choice should Make PDF smaller start with? (task 4.5)
+- **Answer (owner, 27 Nov 2026):** keep **Medium** (150 DPI, JPEG 60): clearly smaller and still good to read and
+  print. "Under 200 kB" is one tap away for portals that need it.
+- **Where:** `MakeSmallerUiState.option` in `feature/tools/.../smaller/MakeSmallerViewModel.kt` (decision 025).
+  Nothing to change.
 
 ### 5. Should Delete on a PDF opened from elsewhere only take it off My PDFs? (task 3.4)
 - **Answer (owner, 15 Nov 2026):** yes. Its menu says **"Remove from list"**, the question says the file stays on the

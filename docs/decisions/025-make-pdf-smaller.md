@@ -16,8 +16,8 @@ on the shared tool steps (decision 021).
      (ready to type in) with **kB** / **MB** next to it, because portals say both "under 300 KB" and "max 2 MB". It
      takes a number like 300 or 1.5 (also "1,5", and Hindi digits). While the box is empty, the big button is greyed
      and the box says "Type the size, like 300." The keyboard opens by itself only while the box is empty.
-   - **Medium is chosen at first** (PRD F11 doesn't say): clearly smaller, still good to read and print. Open
-     question 7 asks the owner.
+   - **Medium is chosen at first** (PRD F11 doesn't say): clearly smaller, still good to read and print. The owner
+     kept it (question 7, 27 Nov 2026), rather than "Under 200 kB" or remembering the last choice.
    - A size the PDF is already under (a 150 kB PDF and "Under 200 kB") says "This PDF is already under 200 kB. You
      can use it as it is." right under it, and the big button is greyed: there is nothing to do.
 3. The big **Make PDF smaller** button → "Making your PDF smaller… Page 3 of 7" with Cancel. With a size: "Making it
