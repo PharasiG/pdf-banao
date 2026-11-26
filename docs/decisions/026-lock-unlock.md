@@ -29,8 +29,9 @@ copy, like every tool.
    password), Save as and Make another stay. In My PDFs it shows as locked (the lock picture, opened with its password
    in the viewer).
 
-- **No rule for how long a password must be** (PRD F15 doesn't say): any password of 1 or more characters. Open
-  question 8 asks the owner.
+- **No rule for how long a password must be** (PRD F15 doesn't say): any password of 1 or more characters. The owner
+  kept it so (question 8, 27 Nov 2026): typing it twice already catches slips, and a rule could make people pick a
+  password they then forget, which locks the file for good.
 - **The password is used for both "opening" and "owner" rights**, so whoever has it can do everything with the PDF
   (print, copy text, remove the password in another app). No separate restrictions: one password, one idea.
 

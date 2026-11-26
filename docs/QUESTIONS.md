@@ -8,13 +8,6 @@ Each question says: what was chosen for now, where (file or decision), and the o
 
 ## Open
 
-### 8. Should Lock with password ask for a password of a certain length? (task 4.6)
-- **Chosen for now:** **no rule**: any password of at least 1 character, typed twice. PRD F15 doesn't say; a rule is
-  one more thing to explain, and the owner of the file picks how safe it must be.
-- **Where:** `LockUiState.canStart` in `feature/tools/.../lock/LockViewModel.kt` (decision 026).
-- **Other options:** at least **4** characters (stops a 1-letter slip, still easy for older users); at least **6**
-  (safer, but some people will pick something they then forget, and nobody can open the file then).
-
 ### 9. Where do the photos go when the same PDF is turned into photos again? (task 4.7)
 - **Chosen for now:** a **new folder each time**: the first time `Pictures/PDF Banao/Bills/`, the next time
   `Pictures/PDF Banao/Bills (1)/`, like PDFs get "Bills (1).pdf". In the Gallery each time is its own album, and the
@@ -64,6 +57,11 @@ Each question says: what was chosen for now, where (file or decision), and the o
   PDF apps (stands out less among them); a camera on the page (but most PDFs are made from photos already taken).
 
 ## Answered
+
+### 8. Should Lock with password ask for a password of a certain length? (task 4.6)
+- **Answer (owner, 27 Nov 2026):** **no rule**: any password of at least 1 character, typed twice. Typing it twice
+  catches slips, and a forgotten password would lock the file for good.
+- **Where:** `LockUiState.canStart` in `feature/tools/.../lock/LockViewModel.kt` (decision 026). Nothing to change.
 
 ### 7. Which choice should Make PDF smaller start with? (task 4.5)
 - **Answer (owner, 27 Nov 2026):** keep **Medium** (150 DPI, JPEG 60): clearly smaller and still good to read and
