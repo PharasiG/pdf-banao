@@ -16,6 +16,8 @@ Each question says: what was chosen for now, where (file or decision), and the o
 - **Other options:** you check it yourself on the phone (Settings → हिन्दी, then use every screen; easier but misses
   rare messages like errors); or a family member or friend in the target age group reads the list (best: they are
   the users).
+- **Owner (27 Nov 2026):** later; remind again, with question 12. The list now has 277 lines (277: "Putting your photos
+  in order…", from question 11).
 
 ### 12. Which email address should "Send feedback" write to? (task 5.5)
 - **Chosen for now:** none, so Settings doesn't show "Send feedback" yet. Everything else is built: it opens the
@@ -26,6 +28,9 @@ Each question says: what was chosen for now, where (file or decision), and the o
   can still review on Play Store).
 - **Owner (18 Nov 2026):** leave it for now; ask again later, with the other open questions. Needed before release
   (Milestone 6), and before task 5.5 is ticked.
+- **Owner (27 Nov 2026):** keep "Send feedback"; the address comes later. Claude suggested names for a new Gmail used
+  only for the app (in chat). Until the address is set, the button stays hidden: with no address it would open an
+  email with nobody to send it to.
 
 ## Answered
 
