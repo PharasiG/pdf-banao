@@ -38,15 +38,13 @@ Each question says: what was chosen for now, where (file or decision), and the o
 - **Owner (18 Nov 2026):** leave it for now; ask again later, with the other open questions. Needed before release
   (Milestone 6), and before task 5.5 is ticked.
 
-### 13. Is the new app icon right? (task 5.5)
-- **Chosen for now:** a white page with a small photo and "PDF" on it, on the app's blue, with the marigold of the app's
-  theme in the photo: it says "photos become a PDF" without words in any language. The splash screen shows the same.
-- **Where:** `app/src/main/res/drawable/ic_launcher_foreground.xml` (and `ic_launcher_monochrome.xml`, `ic_splash.xml`,
-  the blue in `values/ic_launcher_background.xml`); decision 032.
-- **Other options:** "PDF बनाओ" written on it (but small text is hard to read at icon size); a red background like many
-  PDF apps (stands out less among them); a camera on the page (but most PDFs are made from photos already taken).
-
 ## Answered
+
+### 13. Is the new app icon right? (task 5.5)
+- **Answer (owner, 27 Nov 2026):** keep it as it is: a white page with a small photo and "PDF" on it, on the app's
+  blue, with the theme's marigold in the photo. The splash screen shows the same.
+- **Where:** `app/src/main/res/drawable/ic_launcher_foreground.xml` (and `ic_launcher_monochrome.xml`, `ic_splash.xml`,
+  the blue in `values/ic_launcher_background.xml`); decision 032. Nothing to change.
 
 ### 9. Where do the photos go when the same PDF is turned into photos again? (task 4.7)
 - **Answer (owner, 27 Nov 2026):** a **new folder each time**: the first time `Pictures/PDF Banao/Bills/`, the next

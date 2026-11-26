@@ -15,7 +15,7 @@ colours (decision 003), so the icon looks like the app it opens; most PDF apps a
   shape keeps. The letters are drawn as shapes (no font).
 - A one-colour layer (`ic_launcher_monochrome.xml`) for Android 13+ themed icons: the page with the photo and "PDF" cut
   out.
-- Checked on the emulators' launchers (Android 8 and 12). Question 13 asks the owner whether it is right.
+- Checked on the emulators' launchers (Android 8 and 12). The owner kept it as it is (question 13, 27 Nov 2026).
 - The Play Store's 512 px icon and feature graphic come with the store listing (task 6.4).
 
 ## Splash screen
