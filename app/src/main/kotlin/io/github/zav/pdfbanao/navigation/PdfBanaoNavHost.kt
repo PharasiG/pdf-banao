@@ -87,7 +87,7 @@ fun PdfBanaoNavHost(
         )
     }
     LaunchedEffect(sharedPhotos) {
-        sharedPhotos.collect(navController::navigateToArrangePages)
+        sharedPhotos.collect { navController.navigateToArrangePages(it) }
     }
     LaunchedEffect(sharedPdfs) {
         sharedPdfs.collect(navController::navigateToViewerFromAnotherApp)

@@ -38,6 +38,8 @@
     <string name="arrange_pages_hint">Tap a page to turn, crop, move or delete it. You can also hold a page and drag it.</string>
     <!-- Shown when the user deleted every page -->
     <string name="arrange_no_pages">No pages left. Tap “Add more” to pick photos.</string>
+    <!-- Shown for a moment on phones with Android's older file picker, while the picked photos are put in the order they were taken -->
+    <string name="arrange_ordering_photos">Putting your photos in order…</string>
     <!-- A page's number. %1$d = the page number. Example: "Page 3" -->
     <string name="page_number">Page %1$d</string>
     <!-- Shown when more photos came in than a PDF can have. %1$d = the limit (always 100). -->

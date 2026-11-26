@@ -12,17 +12,20 @@ import io.github.zav.pdfbanao.core.data.DocumentRepository
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.JoinItem
 import io.github.zav.pdfbanao.core.data.JoinPdfs
+import io.github.zav.pdfbanao.core.data.PickedPhotoOrder
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.feature.tools.ToolJobEvent
 import io.github.zav.pdfbanao.feature.tools.ToolJobFlow
 import io.github.zav.pdfbanao.feature.tools.ToolJobState
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 /** One thing in the Join list. */
@@ -103,7 +106,10 @@ sealed interface JoinEvent {
     /** "Add photos". [JoinRoute] opens the photo picker; the ViewModel isn't told. */
     data object AddPhotosClick : JoinEvent
 
-    /** The photos picked after "Add photos": added at the end, one page each. */
+    /**
+     * The photos picked after "Add photos": added at the end, one page each. On phones with
+     * Android's older file picker, in the order they were taken (question 11).
+     */
     data class PhotosPick(
         val photoUris: List<String>,
     ) : JoinEvent
@@ -137,6 +143,7 @@ class JoinViewModel @AssistedInject constructor(
     savedStateHandle: SavedStateHandle,
     documents: DocumentRepository,
     private val joinPdfs: JoinPdfs,
+    private val photoOrder: PickedPhotoOrder,
     jobRunner: JobRunner,
     storagePermission: StoragePermission,
 ) : ViewModel() {
@@ -178,11 +185,14 @@ class JoinViewModel @AssistedInject constructor(
                 },
             )
 
-            is JoinEvent.PhotosPick -> add(
-                event.photoUris.map {
-                    JoinEntry(key = 0, photoUri = it)
-                },
-            )
+            // At once when the picker kept the tap order; after sorting them otherwise.
+            is JoinEvent.PhotosPick -> viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                add(
+                    photoOrder.inPageOrder(event.photoUris).map {
+                        JoinEntry(key = 0, photoUri = it)
+                    },
+                )
+            }
 
             JoinEvent.JoinClick -> join()
 

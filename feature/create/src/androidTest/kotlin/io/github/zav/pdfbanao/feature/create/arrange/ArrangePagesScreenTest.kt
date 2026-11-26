@@ -114,6 +114,26 @@ class ArrangePagesScreenTest {
     }
 
     @Test
+    fun whilePhotosArePutInOrderTheScreenSaysSoAndHidesThePages() {
+        showScreen(ArrangePagesUiState(pages = pages(3), isOrderingPhotos = true))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.arrange_ordering_photos))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(page(1)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.make_pdf))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun theBackButtonStillWorksWhilePhotosArePutInOrder() {
+        showScreen(ArrangePagesUiState(pages = pages(3), isOrderingPhotos = true))
+
+        pressPhoneBack()
+
+        assertEquals(listOf(ArrangePagesEvent.BackClick), events)
+    }
+
+    @Test
     fun backArrowHasATalkBackLabelAndSendsBackClick() {
         showScreen(ArrangePagesUiState(pages = pages(2)))
 

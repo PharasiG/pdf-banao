@@ -17,6 +17,7 @@ import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.PdfOptions
 import io.github.zav.pdfbanao.core.model.Quality
 import io.github.zav.pdfbanao.core.pdf.PdfSizeEstimator
+import io.github.zav.pdfbanao.feature.create.FakePickedPhotoOrder
 import io.github.zav.pdfbanao.feature.create.FakeSettingsRepository
 import io.github.zav.pdfbanao.feature.create.MainDispatcherRule
 import java.io.FileNotFoundException
@@ -46,6 +47,7 @@ class ArrangePagesViewModelTest {
     private val estimator = FakeEstimator()
     private val scanFiles = FakeScanFiles()
     private val settings = FakeSettingsRepository()
+    private val photoOrder = FakePickedPhotoOrder()
 
     // 16 Oct 2026, 14:30, in the phone's time zone (UTC here).
     private val clock = Clock.fixed(Instant.parse("2026-10-16T14:30:00Z"), ZoneOffset.UTC)
@@ -54,14 +56,17 @@ class ArrangePagesViewModelTest {
 
     private fun TestScope.viewModel(
         photoUris: List<String> = photos(3),
+        fromPhotoPicker: Boolean = true,
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ) = ArrangePagesViewModel(
         photoUris,
+        fromPhotoPicker,
         savedStateHandle,
         JobRunner(backgroundScope),
         photosToPdf,
         estimator,
         scanFiles,
+        photoOrder,
         storagePermission,
         clock,
         settings,
@@ -834,85 +839,6 @@ class ArrangePagesViewModelTest {
         runCurrent()
 
         assertTrue(photosToPdf.calls.isEmpty())
-    }
-
-    /** Pretends to make and save a PDF, and remembers what it was asked to do. */
-    private class FakePhotosToPdf : PhotosToPdf {
-        /** When set, the job waits after page 1 until this is completed. */
-        var pauseAfterFirstPage: CompletableDeferred<Unit>? = null
-        var failure: Exception? = null
-        val calls = mutableListOf<List<PageSource>>()
-        val names = mutableListOf<String>()
-        var options: PdfOptions? = null
-        var wasStopped = false
-
-        override suspend fun makePdf(
-            pages: List<PageSource>,
-            options: PdfOptions,
-            name: String,
-            onProgress: (JobProgress) -> Unit,
-        ): PdfDocumentInfo {
-            calls += pages
-            names += name
-            this.options = options
-            val pause = pauseAfterFirstPage
-            var isFinished = false
-            try {
-                pages.indices.forEach { index ->
-                    onProgress(JobProgress(index + 1, pages.size))
-                    if (index == 0) pause?.await()
-                }
-                failure?.let { throw it }
-                isFinished = true
-            } finally {
-                if (!isFinished && failure == null) wasStopped = true
-            }
-            return saved(name, pages.size)
-        }
-
-        companion object {
-            fun saved(
-                name: String,
-                pageCount: Int,
-            ) = PdfDocumentInfo(
-                id = 1,
-                uri = "content://media/external_primary/file/7",
-                name = "$name.pdf",
-                sizeBytes = 123_456,
-                pageCount = pageCount,
-                createdAt = Instant.EPOCH,
-                isLocked = false,
-            )
-        }
-    }
-
-    private class FakeEstimator : PdfSizeEstimator {
-        var bytes = 1_000_000L
-        var failure: Exception? = null
-        val calls = mutableListOf<Pair<List<PageSource>, PdfOptions>>()
-
-        override suspend fun estimate(
-            pages: List<PageSource>,
-            options: PdfOptions,
-        ): Long {
-            calls += pages to options
-            failure?.let { throw it }
-            return bytes
-        }
-    }
-
-    private class FakeScanFiles : ScanFiles {
-        val deleted = mutableListOf<String>()
-
-        override suspend fun deleteScans(photoUris: List<String>) {
-            deleted += photoUris
-        }
-    }
-
-    private class FakeStoragePermission : StoragePermission {
-        var missing: String? = null
-
-        override fun missingPermission(): String? = missing
     }
 
     private companion object {

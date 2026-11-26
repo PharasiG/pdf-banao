@@ -64,13 +64,14 @@ import io.github.zav.pdfbanao.feature.create.arrange.rememberPhotoPicker
  * Connects [HomeScreen] to its [HomeViewModel], and opens the Android photo picker or the camera
  * scanner when the ViewModel asks for it.
  *
- * @param onPhotosPick called with the picked photos' (or scanned pages') addresses, in order. Not
- *   called if the user closes the picker or scanner without anything.
+ * @param onPhotosPick called with the picked photos' (or scanned pages') addresses, in order, and
+ *   whether they came from the photo picker (not the scanner). Not called if the user closes the
+ *   picker or scanner without anything.
  * @param onToolOpen opens a tool from the Tools grid.
  */
 @Composable
 fun HomeRoute(
-    onPhotosPick: (photoUris: List<String>) -> Unit,
+    onPhotosPick: (photoUris: List<String>, fromPhotoPicker: Boolean) -> Unit,
     onIdCardOpen: () -> Unit,
     onSettingsOpen: () -> Unit,
     onMyPdfsOpen: () -> Unit,
@@ -87,7 +88,11 @@ fun HomeRoute(
         onPauseOrDispose {}
     }
 
-    val openPhotoPicker = rememberPhotoPicker(maxItems = MAX_PHOTOS, onPhotosPick = onPhotosPick)
+    val currentOnPhotosPick by rememberUpdatedState(onPhotosPick)
+    val openPhotoPicker = rememberPhotoPicker(
+        maxItems = MAX_PHOTOS,
+        onPhotosPick = { currentOnPhotosPick(it, true) },
+    )
     LaunchedEffect(state.openPhotoPicker) {
         if (state.openPhotoPicker) {
             openPhotoPicker()
@@ -96,7 +101,7 @@ fun HomeRoute(
     }
 
     val openScanner = rememberDocumentScanner(
-        onPagesScan = onPhotosPick,
+        onPagesScan = { currentOnPhotosPick(it, false) },
         onUnavailable = { viewModel.onEvent(HomeEvent.ScannerUnavailable) },
     )
     LaunchedEffect(state.openScanner) {

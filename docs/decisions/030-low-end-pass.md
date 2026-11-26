@@ -118,7 +118,7 @@ made, the next one gets the date name again.
   emulators): the photos come in the file picker's own order (usually newest first), not the order they were tapped:
   tapping 100, 99, 86 gave 99, 100, 86. People can drag pages, but 30 pages in reverse is a lot of dragging. Most
   Android 8–10 phones with Google Play get Google's photo picker, which keeps the tap order. Question 11 in
-  `QUESTIONS.md`.
+  `QUESTIONS.md`; changed later, see "The order of photos from the file picker" below.
 - **PDF to photos on Android 8 and 9: the Gallery shows the last page first.** The Gallery's "date taken" there is the
   file's write time (Android 8–9 use the JPEG's own date only when it is more than a day away from the file's time),
   and an app can't change the time of a file in shared storage, so decision 027's page-order trick doesn't work there.
@@ -129,3 +129,31 @@ made, the next one gets the date name again.
 ## Not covered
 A real Android 8 phone (the owner's check); Google's photo picker on old Android; Android 9 (same storage code as 8;
 its PDF code doesn't have bug 1); the 3-minute background limit on Android 14+; WhatsApp (not on the emulators).
+
+## The order of photos from the file picker (question 11, 27 Nov 2026)
+The owner chose: on phones without a photo picker, put the picked photos in the order they were **taken**, oldest
+first. Pages photographed one after another then come out in page order.
+- **Which phones:** `PickedPhotoOrder.keepsTapOrder` asks androidx's own
+  `PickVisualMedia.isPhotoPickerAvailable(context)`, the same check androidx uses to choose the picker. With Android's
+  or Google Play's photo picker nothing changes: the tap order stays (PRD F1).
+- **"When taken"** is what the Gallery shows: the photo's EXIF "date time original" (or "digitized"), with its
+  milliseconds and time zone when it has them, else in the phone's time zone; for a photo with no EXIF date (WhatsApp
+  removes it, screenshots have none), the time its file last changed (`COLUMN_LAST_MODIFIED` from the file picker).
+  Two photos taken at the same moment go by when their files changed; photos with no time at all go last, in the
+  order they came. Reading a photo's EXIF opens only its first few kB.
+- **Where it applies:** every photo-picker result: "Photos to PDF" from Home, "Add more → Pick from your phone" on
+  Arrange pages, and "Add photos" in Join PDFs and Arrange PDF pages. Not scanned pages (their scan order is the page
+  order) and not photos shared from another app (that app chose the order). The navigation step carries
+  `fromPhotoPicker`, so Arrange pages knows which it got.
+- **While it sorts** (a moment: it reads each photo's start), Arrange pages shows "Putting your photos in order…" with a
+  spinning circle instead of the pages, so nobody sees the pages jump. Back still works. Join and Arrange PDF pages add
+  the photos when they are sorted, as they add PDFs. A screen Android brings back after closing the app keeps the
+  pages it had and isn't sorted again.
+- `:core:data` now uses `androidx.activity` (already in the app through Compose; nothing added to its size).
+- Tests: JVM 520/520 (new: `PickedPhotoOrderTest` 10, `ArrangePagesPhotoOrderTest` 4, Join and Arrange PDF pages +3;
+  `ArrangePagesViewModelTest`'s fakes moved to `ArrangePagesFakes.kt` to stay under detekt's size limit). On
+  `Low_end_2GB_API_26`: `DateTakenPhotoOrderTest` 3/3 (real JPEGs), `ArrangePagesScreenTest` 39/39 (+2: the
+  "Putting your photos in order…" screen, Back), the rest of `:feature:create` 45/45.
+- By hand on Android 8: five photos whose EXIF dates say pages 1–4 and a fifth with no date, with file times mixed
+  up so the file picker listed 4, 2, 1, 3, 5; tapped 3, 1, 4, 2, 5 → "Putting your photos in order…" for a moment,
+  then pages 1, 2, 3, 4, 5. "Add more" with 4 then 2 → added as 2, 4 at the end.

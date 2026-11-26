@@ -18,6 +18,8 @@ The empty screen flashes before the picker, and closing the picker means closing
 ## The order and the 100-photo limit
 - `isOrderedSelection = true`: on newer Android versions the picker puts a number on each photo as the user taps
   it (PRD F1: "in the order the user tapped them"). Older pickers ignore it.
+- Android's file picker (below) gives the photos in its own list order instead, so there they are put in the order
+  they were taken, oldest first (owner's answer to question 11, 27 Nov 2026; decision 030, `PickedPhotoOrder`).
 - 100 is the photo picker's own maximum (`MediaStore.getPickImagesMaxLimit()`), so it can't be asked for more.
   The number is `MAX_PHOTOS` in `feature/create/.../photos/PhotoLimits.kt`.
 - On phones that have no photo picker (some Android 8–10 phones without Google Play's copy of it), androidx falls

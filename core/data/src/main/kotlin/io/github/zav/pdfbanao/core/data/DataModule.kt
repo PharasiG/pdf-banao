@@ -84,6 +84,9 @@ internal interface DataBindings {
 
     @Binds
     fun pdfFiles(files: ContentResolverPdfFiles): PdfFiles
+
+    @Binds
+    fun pickedPhotoOrder(order: DateTakenPhotoOrder): PickedPhotoOrder
 }
 
 /** Makes the app's one [JobRunner]. */

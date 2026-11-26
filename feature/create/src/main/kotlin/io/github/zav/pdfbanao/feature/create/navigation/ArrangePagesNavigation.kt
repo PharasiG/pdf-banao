@@ -13,19 +13,28 @@ import kotlinx.serialization.Serializable
  *
  * @param photoUris the picked photos' addresses (content URIs), in page order. Navigation keeps
  *   them, so they come back if Android closes the app in the background and the user returns.
+ * @param fromPhotoPicker true if the user picked [photoUris] in the photo picker (not scanned or
+ *   shared): on phones whose picker doesn't keep the tap order, the screen puts them in the order
+ *   they were taken first (question 11).
  */
 @Serializable
 data class ArrangePagesDestination(
     val photoUris: List<String>,
+    val fromPhotoPicker: Boolean = false,
 )
 
 /**
  * Opens the Arrange pages screen with these photos as its pages. Only the first [MAX_PHOTOS] can
  * be pages: one more is kept so the screen can say the others were left out, and the rest are
  * dropped here, so a share of thousands of photos can't make the saved screen too big.
+ *
+ * @param fromPhotoPicker see [ArrangePagesDestination.fromPhotoPicker].
  */
-fun NavController.navigateToArrangePages(photoUris: List<String>) {
-    navigate(ArrangePagesDestination(photoUris.take(MAX_PHOTOS + 1)))
+fun NavController.navigateToArrangePages(
+    photoUris: List<String>,
+    fromPhotoPicker: Boolean = false,
+) {
+    navigate(ArrangePagesDestination(photoUris.take(MAX_PHOTOS + 1), fromPhotoPicker))
 }
 
 /**
@@ -39,8 +48,10 @@ fun NavGraphBuilder.arrangePagesScreen(
     onPdfSave: (documentId: Long) -> Unit,
 ) {
     composable<ArrangePagesDestination> { backStackEntry ->
+        val destination = backStackEntry.toRoute<ArrangePagesDestination>()
         ArrangePagesRoute(
-            photoUris = backStackEntry.toRoute<ArrangePagesDestination>().photoUris,
+            photoUris = destination.photoUris,
+            fromPhotoPicker = destination.fromPhotoPicker,
             onBack = onBack,
             onPdfSave = onPdfSave,
         )

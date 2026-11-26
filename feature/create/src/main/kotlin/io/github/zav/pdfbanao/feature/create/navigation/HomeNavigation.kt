@@ -13,7 +13,8 @@ data object HomeDestination
 /**
  * Adds the Home screen to the app's navigation map.
  *
- * @param onPhotosPick called with the photos the user picked after tapping "Photos to PDF".
+ * @param onPhotosPick called with the photos the user picked after tapping "Photos to PDF" (with
+ *   `fromPhotoPicker = true`), or the pages they scanned.
  * @param onIdCardOpen opens the ID card screen ("ID card" in Tools).
  * @param onSettingsOpen opens the Settings screen (the button at the top right).
  * @param onMyPdfsOpen opens the My PDFs screen.
@@ -21,7 +22,7 @@ data object HomeDestination
  * @param onToolOpen opens a tool from the Tools grid (Make PDF smaller … Remove password).
  */
 fun NavGraphBuilder.homeScreen(
-    onPhotosPick: (photoUris: List<String>) -> Unit,
+    onPhotosPick: (photoUris: List<String>, fromPhotoPicker: Boolean) -> Unit,
     onIdCardOpen: () -> Unit,
     onSettingsOpen: () -> Unit,
     onMyPdfsOpen: () -> Unit,

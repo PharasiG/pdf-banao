@@ -3,14 +3,20 @@ package io.github.zav.pdfbanao.feature.create.arrange
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -57,18 +64,21 @@ import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
  * phone's Settings, and the Done screen.
  *
  * @param photoUris the picked photos' addresses, from the navigation route.
+ * @param fromPhotoPicker true if the user picked [photoUris] in the photo picker (not scanned or
+ *   shared).
  * @param onBack goes back to the screen before (Home).
  * @param onPdfSave opens the Done screen for the PDF that was just saved (its id in My PDFs).
  */
 @Composable
 fun ArrangePagesRoute(
     photoUris: List<String>,
+    fromPhotoPicker: Boolean,
     onBack: () -> Unit,
     onPdfSave: (documentId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ArrangePagesViewModel =
         hiltViewModel<ArrangePagesViewModel, ArrangePagesViewModel.Factory> { factory ->
-            factory.create(photoUris)
+            factory.create(photoUris, fromPhotoPicker)
         },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -127,7 +137,7 @@ private fun OpenPickers(
     val currentOnEvent by rememberUpdatedState(onEvent)
     val openPhotoPicker = rememberPhotoPicker(
         maxItems = state.photoPickerLimit ?: MAX_PHOTOS,
-        onPhotosPick = { currentOnEvent(ArrangePagesEvent.PhotosAdd(it)) },
+        onPhotosPick = { currentOnEvent(ArrangePagesEvent.PhotosAdd(it, fromPhotoPicker = true)) },
     )
     LaunchedEffect(state.photoPickerLimit) {
         if (state.photoPickerLimit != null) {
@@ -188,6 +198,8 @@ fun ArrangePagesScreen(
                 }
             },
         )
+    } else if (state.isOrderingPhotos) {
+        OrderingPhotos(modifier = modifier)
     } else {
         PagesScreen(state = state, onEvent = onEvent, modifier = modifier)
     }
@@ -355,6 +367,36 @@ private fun PagesTopBar(
         },
         scrollBehavior = scrollBehavior,
     )
+}
+
+/**
+ * "Putting your photos in order…" with a spinning circle, for the moment it takes to sort photos
+ * from Android's file picker by when they were taken (question 11).
+ */
+@Composable
+private fun OrderingPhotos(modifier: Modifier = Modifier) {
+    Surface(modifier = modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier.safeDrawingPadding(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                CircularProgressIndicator()
+                Text(
+                    text = stringResource(R.string.arrange_ordering_photos),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
 }
 
 /** Shown when the user deleted every page. */

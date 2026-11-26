@@ -12,6 +12,7 @@ import io.github.zav.pdfbanao.core.model.ArrangedPage.FromPhoto
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.feature.tools.FakePickedPhotoOrder
 import io.github.zav.pdfbanao.feature.tools.MainDispatcherRule
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,6 +36,7 @@ class ArrangePdfViewModelTest {
 
     private val repository = FakeDocumentRepository()
     private val arrangePdfPages = FakeArrangePdfPages()
+    private val photoOrder = FakePickedPhotoOrder()
 
     private val bills = pdf(1, pageCount = 4)
 
@@ -46,6 +48,7 @@ class ArrangePdfViewModelTest {
             savedStateHandle = SavedStateHandle(),
             documents = repository,
             arrangePdfPages = arrangePdfPages,
+            photoOrder = photoOrder,
             jobRunner = JobRunner(backgroundScope),
             storagePermission = object : StoragePermission {
                 override fun missingPermission(): String? = null
@@ -182,6 +185,25 @@ class ArrangePdfViewModelTest {
             viewModel.pages(),
         )
         assertEquals(listOf(0L, 1, 2, 3, 4, 5), viewModel.keys())
+    }
+
+    @Test
+    fun photosFromTheOlderFilePickerComeInTheOrderTheyWereTaken() = runTest {
+        photoOrder.keepsTapOrder = false
+        val viewModel = viewModel()
+
+        viewModel.onEvent(
+            ArrangePdfEvent.PhotosPick(listOf("content://photo/2", "content://photo/1")),
+        )
+        runCurrent()
+
+        assertEquals(
+            listOf(
+                FromPhoto(PageSource("content://photo/1")),
+                FromPhoto(PageSource("content://photo/2")),
+            ),
+            viewModel.pages().drop(4),
+        )
     }
 
     @Test

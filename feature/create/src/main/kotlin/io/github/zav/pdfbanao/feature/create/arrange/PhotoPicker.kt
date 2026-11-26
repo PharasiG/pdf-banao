@@ -14,7 +14,9 @@ import androidx.compose.runtime.remember
  * @param maxItems the most photos the user can pick this time. The picker needs at least 2, so 1
  *   becomes 2 here; the caller keeps only as many as fit.
  * @param onPhotosPick called with the picked photos' addresses (content URIs), in the order the user
- *   picked them. Not called if the user closes the picker without picking anything.
+ *   picked them; on phones that open Android's file picker instead, in its own order
+ *   (`PickedPhotoOrder` then sorts them). Not called if the user closes the picker without picking
+ *   anything.
  * @return opens the picker.
  */
 @Composable

@@ -10,6 +10,7 @@ import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.JobProgress
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
+import io.github.zav.pdfbanao.feature.tools.FakePickedPhotoOrder
 import io.github.zav.pdfbanao.feature.tools.MainDispatcherRule
 import io.github.zav.pdfbanao.feature.tools.ToolJobEvent
 import java.time.Instant
@@ -34,6 +35,7 @@ class JoinViewModelTest {
 
     private val repository = FakeDocumentRepository()
     private val joinPdfs = FakeJoinPdfs()
+    private val photoOrder = FakePickedPhotoOrder()
 
     private val bills = pdf(1, "Bills.pdf", pageCount = 3)
     private val marksheet = pdf(2, "Marksheet.pdf", pageCount = 2)
@@ -50,6 +52,7 @@ class JoinViewModelTest {
             savedStateHandle = SavedStateHandle(),
             documents = repository,
             joinPdfs = joinPdfs,
+            photoOrder = photoOrder,
             jobRunner = JobRunner(backgroundScope),
             storagePermission = object : StoragePermission {
                 override fun missingPermission(): String? = null
@@ -133,6 +136,27 @@ class JoinViewModelTest {
         // 3 + 1 + 1 + 1
         assertEquals(6, viewModel.state.value.pageCount)
         assertEquals(4, viewModel.state.value.items.map { it.key }.distinct().size)
+    }
+
+    @Test
+    fun photosFromThePhotoPickerKeepTheOrderTheyWereTapped() = runTest {
+        val viewModel = viewModel(bills.id)
+
+        viewModel.onEvent(JoinEvent.PhotosPick(listOf("content://photo/2", "content://photo/1")))
+        runCurrent()
+
+        assertEquals(listOf("Bills.pdf", "content://photo/2", "content://photo/1"), viewModel.names)
+    }
+
+    @Test
+    fun photosFromTheOlderFilePickerComeInTheOrderTheyWereTaken() = runTest {
+        photoOrder.keepsTapOrder = false
+        val viewModel = viewModel(bills.id)
+
+        viewModel.onEvent(JoinEvent.PhotosPick(listOf("content://photo/2", "content://photo/1")))
+        runCurrent()
+
+        assertEquals(listOf("Bills.pdf", "content://photo/1", "content://photo/2"), viewModel.names)
     }
 
     @Test

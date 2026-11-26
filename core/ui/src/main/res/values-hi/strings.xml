@@ -61,6 +61,8 @@
     <string name="arrange_pages_hint">पेज घुमाने, क्रॉप करने, जगह बदलने या हटाने के लिए उस पर टैप करें। आप पेज को दबाकर खींच भी सकते हैं।</string>
     <!-- TODO review -->
     <string name="arrange_no_pages">कोई पेज नहीं बचा। फ़ोटो चुनने के लिए “और जोड़ें” दबाएँ।</string>
+    <!-- TODO review -->
+    <string name="arrange_ordering_photos">आपकी फ़ोटो क्रम से लगाई जा रही हैं…</string>
     <!-- %1$d = the page number -->
     <!-- TODO review -->
     <string name="page_number">पेज %1$d</string>

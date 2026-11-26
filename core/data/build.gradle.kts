@@ -23,6 +23,8 @@ dependencies {
     implementation(project(":core:image"))
     implementation(project(":core:pdf"))
 
+    // Which photo picker the phone has (PickedPhotoOrder). Already in the app through Compose.
+    implementation(libs.androidx.activity)
     implementation(libs.androidx.annotation)
     // FileProvider, for PDFs saved on Android 8 and 9.
     implementation(libs.androidx.core.ktx)

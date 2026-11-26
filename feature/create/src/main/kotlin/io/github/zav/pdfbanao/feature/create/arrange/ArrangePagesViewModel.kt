@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.JobStatus
 import io.github.zav.pdfbanao.core.data.PhotosToPdf
+import io.github.zav.pdfbanao.core.data.PickedPhotoOrder
 import io.github.zav.pdfbanao.core.data.ScanFiles
 import io.github.zav.pdfbanao.core.data.SettingsRepository
 import io.github.zav.pdfbanao.core.data.StoragePermission
@@ -39,6 +40,11 @@ import kotlinx.coroutines.launch
 data class ArrangePagesUiState(
     /** The pages, in order. At most [MAX_PHOTOS]. */
     val pages: List<PageItem> = emptyList(),
+    /**
+     * True for the moment it takes to put photos from Android's older file picker in the order they
+     * were taken (question 11). The screen then shows "Putting your photos in order…".
+     */
+    val isOrderingPhotos: Boolean = false,
     /** The PDF options (PRD F4): page size, margin, quality and size limit. */
     val options: PdfOptions = PdfOptions(),
     /** True while the PDF options sheet is open. */
@@ -245,9 +251,13 @@ sealed interface ArrangePagesEvent {
     /** [ArrangePagesRoute] has opened the photo picker. */
     data object PhotoPickerOpened : ArrangePagesEvent
 
-    /** The user picked more photos, to add at the end. */
+    /**
+     * The user picked more photos (or scanned more pages), to add at the end. [fromPhotoPicker] is
+     * true for photos from the photo picker, which may need putting in order first (question 11).
+     */
     data class PhotosAdd(
         val photoUris: List<String>,
+        val fromPhotoPicker: Boolean = false,
     ) : ArrangePagesEvent
 
     /** The user tapped "Make PDF". The name dialog opens. */
@@ -292,23 +302,30 @@ sealed interface ArrangePagesEvent {
  * Holds the pages of the PDF to be made and lets the user arrange them: reorder, delete (with
  * Undo) and add more. "Make PDF" and what follows is in [MakePdfFlow].
  *
- * Hilt gives it the picked [photoUris] from the navigation route ("assisted injection"). The pages
- * are saved in [savedStateHandle], so the user's changes come back after Android closes the app in
- * the background (decision 009). The PDF is made by [JobRunner], off the main thread.
+ * Hilt gives it the picked [photoUris] from the navigation route ("assisted injection"), and
+ * whether they came [fromPhotoPicker]: on phones with Android's older file picker, [photoOrder] puts
+ * those in the order they were taken first (question 11). The pages are saved in
+ * [savedStateHandle], so the user's changes come back after Android closes the app in the
+ * background (decision 009). The PDF is made by [JobRunner], off the main thread.
  */
 @HiltViewModel(assistedFactory = ArrangePagesViewModel.Factory::class)
 class ArrangePagesViewModel @AssistedInject constructor(
     @Assisted photoUris: List<String>,
+    @Assisted fromPhotoPicker: Boolean,
     savedStateHandle: SavedStateHandle,
     private val jobRunner: JobRunner,
     photosToPdf: PhotosToPdf,
     private val estimator: PdfSizeEstimator,
     private val scanFiles: ScanFiles,
+    private val photoOrder: PickedPhotoOrder,
     storagePermission: StoragePermission,
     clock: Clock,
     settings: SettingsRepository,
 ) : ViewModel() {
     private val isRestored = savedStateHandle.contains(PAGES_KEY)
+
+    /** True if the first photos still need putting in the order they were taken (question 11). */
+    private val ordersFirstPhotos = fromPhotoPicker && !isRestored && !photoOrder.keepsTapOrder
 
     /** The pages as Android saves them. Kept the same as the pages in [state]. */
     private var savedPages: List<PageSource> by savedStateHandle.saved(key = PAGES_KEY) {
@@ -340,6 +357,7 @@ class ArrangePagesViewModel @AssistedInject constructor(
     private val _state = MutableStateFlow(
         ArrangePagesUiState(
             pages = savedPages.map(::newPage),
+            isOrderingPhotos = ordersFirstPhotos,
             options = savedOptions,
             showPageLimit = !isRestored && photoUris.size > MAX_PHOTOS,
         ),
@@ -362,6 +380,12 @@ class ArrangePagesViewModel @AssistedInject constructor(
     )
 
     init {
+        if (ordersFirstPhotos) {
+            // The screen shows "Putting your photos in order…" over the pages until then.
+            inPageOrder(savedPages.map { it.photoUri }) { ordered ->
+                edit { it.copy(pages = ordered.map { photoUri -> newPage(PageSource(photoUri)) }) }
+            }
+        }
         // New pages start with the defaults the user chose in Settings (PRD F18).
         if (!isRestored) {
             viewModelScope.launch {
@@ -527,7 +551,12 @@ class ArrangePagesViewModel @AssistedInject constructor(
                 it.copy(photoPickerLimit = null)
             }
 
-            is ArrangePagesEvent.PhotosAdd -> addPhotos(event.photoUris)
+            is ArrangePagesEvent.PhotosAdd ->
+                if (event.fromPhotoPicker) {
+                    inPageOrder(event.photoUris, ::addPhotos)
+                } else {
+                    addPhotos(event.photoUris)
+                }
 
             else -> Unit
         }
@@ -547,6 +576,27 @@ class ArrangePagesViewModel @AssistedInject constructor(
         replacingKey = null
         photosSeen += photoUri
         edit { state -> state.withPageEdited(key) { PageSource(photoUri, filter = it.filter) } }
+    }
+
+    /**
+     * Gives picked photos to [use] in page order: at once if the phone's picker kept the tap order,
+     * otherwise once [photoOrder] has put them in the order they were taken, while the screen says
+     * so (question 11).
+     */
+    private fun inPageOrder(
+        photoUris: List<String>,
+        use: (List<String>) -> Unit,
+    ) {
+        if (photoOrder.keepsTapOrder) {
+            use(photoUris)
+            return
+        }
+        _state.update { it.copy(isOrderingPhotos = true) }
+        viewModelScope.launch {
+            val ordered = photoOrder.inPageOrder(photoUris)
+            use(ordered)
+            _state.update { it.copy(isOrderingPhotos = false) }
+        }
     }
 
     /** Adds the photos at the end, as many as fit. Says so if some don't. */
@@ -591,7 +641,10 @@ class ArrangePagesViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(photoUris: List<String>): ArrangePagesViewModel
+        fun create(
+            photoUris: List<String>,
+            fromPhotoPicker: Boolean,
+        ): ArrangePagesViewModel
     }
 
     private companion object {

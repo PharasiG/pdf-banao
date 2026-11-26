@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.zav.pdfbanao.core.data.ArrangePdfPages
 import io.github.zav.pdfbanao.core.data.DocumentRepository
 import io.github.zav.pdfbanao.core.data.JobRunner
+import io.github.zav.pdfbanao.core.data.PickedPhotoOrder
 import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.ArrangedPage
 import io.github.zav.pdfbanao.core.model.PageSource
@@ -18,12 +19,14 @@ import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.feature.tools.ToolJobEvent
 import io.github.zav.pdfbanao.feature.tools.ToolJobFlow
 import io.github.zav.pdfbanao.feature.tools.ToolJobState
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /** Everything the Arrange PDF pages screen shows (PRD F14). */
 data class ArrangePdfUiState(
@@ -96,7 +99,10 @@ sealed interface ArrangePdfEvent {
     /** "Add photos". [ArrangePdfRoute] opens the photo picker; the ViewModel isn't told. */
     data object AddPhotosClick : ArrangePdfEvent
 
-    /** The photos picked after "Add photos": added at the end, one page each. */
+    /**
+     * The photos picked after "Add photos": added at the end, one page each. On phones with
+     * Android's older file picker, in the order they were taken (question 11).
+     */
     data class PhotosPick(
         val photoUris: List<String>,
     ) : ArrangePdfEvent
@@ -131,6 +137,7 @@ class ArrangePdfViewModel @AssistedInject constructor(
     savedStateHandle: SavedStateHandle,
     documents: DocumentRepository,
     private val arrangePdfPages: ArrangePdfPages,
+    private val photoOrder: PickedPhotoOrder,
     jobRunner: JobRunner,
     storagePermission: StoragePermission,
 ) : ViewModel() {
@@ -194,9 +201,13 @@ class ArrangePdfViewModel @AssistedInject constructor(
 
             ArrangePdfEvent.DeletedNoteShown -> sheets.update { it.copy(deletedPage = null) }
 
-            is ArrangePdfEvent.PhotosPick -> change { list ->
-                val photos = event.photoUris.map { ArrangedPage.FromPhoto(PageSource(it)) }
-                list.withPagesAdded(photos, deleted = sheets.value.deletedPage)
+            // At once when the picker kept the tap order; after sorting them otherwise.
+            is ArrangePdfEvent.PhotosPick -> viewModelScope.launch(
+                start = CoroutineStart.UNDISPATCHED,
+            ) {
+                val photos = photoOrder.inPageOrder(event.photoUris)
+                    .map { ArrangedPage.FromPhoto(PageSource(it)) }
+                change { list -> list.withPagesAdded(photos, deleted = sheets.value.deletedPage) }
             }
 
             ArrangePdfEvent.SaveClick -> save()
