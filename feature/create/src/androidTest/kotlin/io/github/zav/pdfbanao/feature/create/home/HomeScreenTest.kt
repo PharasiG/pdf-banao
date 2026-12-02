@@ -100,6 +100,7 @@ class HomeScreenTest {
             R.string.tool_unlock to HomeButton.Unlock,
             R.string.tool_sign to HomeButton.Sign,
             R.string.tool_write_on_copies to HomeButton.WriteOnCopies,
+            R.string.tool_page_numbers to HomeButton.PageNumbers,
         )
 
         expected.forEach { (label, _) ->

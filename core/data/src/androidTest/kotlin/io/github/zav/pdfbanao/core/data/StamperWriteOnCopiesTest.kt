@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageNumberPlace
 import io.github.zav.pdfbanao.core.model.PagePlace
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.pdf.PageStamp
@@ -80,6 +81,14 @@ class StamperWriteOnCopiesTest {
             pictureWidth = options.outWidth
             output.write("%PDF".toByteArray())
         }
+
+        override suspend fun numberPages(
+            uri: String,
+            place: PageNumberPlace,
+            output: OutputStream,
+            workFolder: File,
+            onProgress: (JobProgress) -> Unit,
+        ) = error("Not used by these tests")
     }
 
     private inner class FakeSaver : NewPdfSaver {

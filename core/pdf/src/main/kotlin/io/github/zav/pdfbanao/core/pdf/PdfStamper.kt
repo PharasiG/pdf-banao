@@ -11,12 +11,14 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
 import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import com.tom_roush.pdfbox.util.Matrix
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageNumberPlace
 import io.github.zav.pdfbanao.core.model.PagePlace
 import java.io.File
 import java.io.FileNotFoundException
@@ -41,7 +43,8 @@ data class PageStamp(
 
 /**
  * Puts pictures on a PDF's pages, like a signature ("Sign a PDF", decision 038) or words across
- * every page ("Write on copies", decision 039). The PdfBox version is [PdfBoxStamper].
+ * every page ("Write on copies", decision 039), and numbers on them ("Add page numbers", decision
+ * 040). The PdfBox version is [PdfBoxStamper].
  */
 interface PdfStamper {
     /**
@@ -61,6 +64,18 @@ interface PdfStamper {
     suspend fun stamp(
         uri: String,
         stamps: List<PageStamp>,
+        output: OutputStream,
+        workFolder: File,
+        onProgress: (JobProgress) -> Unit,
+    )
+
+    /**
+     * Writes a new PDF to [output]: the PDF at [uri] with each page's number ("1", "2", "3"…) at
+     * [place], the right way up on every page as it shows, small and black. Otherwise like [stamp].
+     */
+    suspend fun numberPages(
+        uri: String,
+        place: PageNumberPlace,
         output: OutputStream,
         workFolder: File,
         onProgress: (JobProgress) -> Unit,
@@ -124,6 +139,62 @@ internal class PdfBoxStamper @Inject constructor(
         }
     }
 
+    override suspend fun numberPages(
+        uri: String,
+        place: PageNumberPlace,
+        output: OutputStream,
+        workFolder: File,
+        onProgress: (JobProgress) -> Unit,
+    ) = withContext(Dispatchers.IO) {
+        val document = open(uri, workFolder)
+        try {
+            val font = PDType1Font.HELVETICA
+            document.pages.forEachIndexed { index, page ->
+                ensureActive()
+                onProgress(JobProgress(index + 1, document.numberOfPages))
+                PDPageContentStream(
+                    document,
+                    page,
+                    PDPageContentStream.AppendMode.APPEND,
+                    true,
+                    true,
+                )
+                    .use { content -> writeNumber(content, SeenPage(page), font, index + 1, place) }
+            }
+            ensureActive()
+            document.save(output)
+        } finally {
+            document.close()
+        }
+    }
+
+    /**
+     * Writes [number] near the bottom of the page as it shows: in the middle or on the right. Its
+     * size follows the page's (11 points on A4), so it looks the same on a big or small page.
+     */
+    private fun writeNumber(
+        content: PDPageContentStream,
+        page: SeenPage,
+        font: PDType1Font,
+        number: Int,
+        place: PageNumberPlace,
+    ) {
+        val text = number.toString()
+        val size = (page.height * NUMBER_SIZE_SHARE).coerceIn(MIN_NUMBER_SIZE, MAX_NUMBER_SIZE)
+        val textWidth = font.getStringWidth(text) / FONT_UNITS * size
+        val margin = maxOf(page.height * MARGIN_SHARE, size * 2)
+        val left = when (place) {
+            PageNumberPlace.BottomMiddle -> (page.width - textWidth) / 2f
+            PageNumberPlace.BottomRight -> page.width - margin - textWidth
+        }
+        content.beginText()
+        content.setFont(font, size)
+        content.setNonStrokingColor(0f, 0f, 0f)
+        content.setTextMatrix(page.matrix(left, margin, 1f, 1f))
+        content.showText(text)
+        content.endText()
+    }
+
     /** Draws [picture] fitted inside the stamp's place, as the page shows on screen. */
     private fun draw(
         content: PDPageContentStream,
@@ -131,53 +202,22 @@ internal class PdfBoxStamper @Inject constructor(
         picture: PDImageXObject,
         stamp: PageStamp,
     ) {
-        val box = page.cropBox
-        val turn = ((page.rotation % FULL_TURN) + FULL_TURN) % FULL_TURN
-        val isSideways = turn == QUARTER_TURN || turn == THREE_QUARTER_TURN
-        val seenWidth = if (isSideways) box.height else box.width
-        val seenHeight = if (isSideways) box.width else box.height
+        val seen = SeenPage(page)
         // The place on the page as seen, in points, then the picture's shape inside it.
-        val placeWidth = stamp.place.width * seenWidth
-        val placeHeight = stamp.place.height * seenHeight
+        val placeWidth = stamp.place.width * seen.width
+        val placeHeight = stamp.place.height * seen.height
         val scale = minOf(placeWidth / picture.width, placeHeight / picture.height)
         val width = picture.width * scale
         val height = picture.height * scale
-        val left = stamp.place.left * seenWidth + (placeWidth - width) / 2f
-        val bottom = seenHeight - stamp.place.top * seenHeight - (placeHeight + height) / 2f
-
-        // Where three corners of the picture go on the page itself (not turned).
-        fun onPage(
-            x: Float,
-            y: Float,
-        ): Pair<Float, Float> {
-            val (pageX, pageY) = when (turn) {
-                QUARTER_TURN -> box.width - y to x
-                HALF_TURN -> box.width - x to box.height - y
-                THREE_QUARTER_TURN -> y to box.height - x
-                else -> x to y
-            }
-            return box.lowerLeftX + pageX to box.lowerLeftY + pageY
-        }
-        val (originX, originY) = onPage(left, bottom)
-        val (rightX, rightY) = onPage(left + width, bottom)
-        val (topX, topY) = onPage(left, bottom + height)
+        val left = stamp.place.left * seen.width + (placeWidth - width) / 2f
+        val bottom = seen.height - stamp.place.top * seen.height - (placeHeight + height) / 2f
         content.saveGraphicsState()
         if (stamp.opacity < 1f) {
             content.setGraphicsStateParameters(
                 PDExtendedGraphicsState().apply { nonStrokingAlphaConstant = stamp.opacity },
             )
         }
-        content.drawImage(
-            picture,
-            Matrix(
-                rightX - originX,
-                rightY - originY,
-                topX - originX,
-                topY - originY,
-                originX,
-                originY,
-            ),
-        )
+        content.drawImage(picture, seen.matrix(left, bottom, width, height))
         content.restoreGraphicsState()
     }
 
@@ -219,6 +259,71 @@ internal class PdfBoxStamper @Inject constructor(
 
     private fun openStream(uri: String) = contentResolver.openInputStream(uri.toUri())
         ?: throw FileNotFoundException("Could not open the PDF")
+
+    private companion object {
+        /** A number's size: 1.3% of the page's height (11 points on A4), 8 to 14 points. */
+        const val NUMBER_SIZE_SHARE = 0.013f
+        const val MIN_NUMBER_SIZE = 8f
+        const val MAX_NUMBER_SIZE = 14f
+
+        /** How far from the edge: 3.5% of the page's height (about 1 cm on A4). */
+        const val MARGIN_SHARE = 0.035f
+
+        /** A font's widths are in thousandths of its size. */
+        const val FONT_UNITS = 1000f
+    }
+}
+
+/**
+ * A page as it shows on screen: turned by its "Rotate" (decision 024). [width] and [height] are
+ * as seen, in points; [matrix] maps a box on the page as seen to the page as stored, so what is
+ * drawn there shows the right way up.
+ */
+private class SeenPage(
+    page: PDPage,
+) {
+    private val box = page.cropBox
+    private val turn = ((page.rotation % FULL_TURN) + FULL_TURN) % FULL_TURN
+    private val isSideways = turn == QUARTER_TURN || turn == THREE_QUARTER_TURN
+    val width: Float = if (isSideways) box.height else box.width
+    val height: Float = if (isSideways) box.width else box.height
+
+    /**
+     * The matrix that draws a 1 × 1 square (a picture, or text's own space) as the box [left],
+     * [bottom], [boxWidth] × [boxHeight] on the page as seen (from its bottom left corner).
+     */
+    fun matrix(
+        left: Float,
+        bottom: Float,
+        boxWidth: Float,
+        boxHeight: Float,
+    ): Matrix {
+        // Where three corners of the box go on the page itself (not turned).
+        val (originX, originY) = onPage(left, bottom)
+        val (rightX, rightY) = onPage(left + boxWidth, bottom)
+        val (topX, topY) = onPage(left, bottom + boxHeight)
+        return Matrix(
+            rightX - originX,
+            rightY - originY,
+            topX - originX,
+            topY - originY,
+            originX,
+            originY,
+        )
+    }
+
+    private fun onPage(
+        x: Float,
+        y: Float,
+    ): Pair<Float, Float> {
+        val (pageX, pageY) = when (turn) {
+            QUARTER_TURN -> box.width - y to x
+            HALF_TURN -> box.width - x to box.height - y
+            THREE_QUARTER_TURN -> y to box.height - x
+            else -> x to y
+        }
+        return box.lowerLeftX + pageX to box.lowerLeftY + pageY
+    }
 
     private companion object {
         const val QUARTER_TURN = 90

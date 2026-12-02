@@ -252,6 +252,12 @@ Settings (top-right icon)
   "Write on every page" makes a new PDF ("…_copy.pdf") with the words slanted across every page, see-through.
 - Works in Hindi and English. The original never changes.
 - **Done when:** every page of an Aadhaar copy shows the words and the date, and the page can still be read.
+
+### F22 — Add page numbers (added 27 Nov 2026)
+- Pick a PDF → see page 1 with its number → "Where?": bottom, in the middle (default) or bottom, on the right → "Add page
+  numbers" makes a new PDF ("…_numbered.pdf") with 1, 2, 3… on every page, as real text.
+- The original never changes.
+- **Done when:** every page shows its number the right way up, also sideways pages, in every PDF viewer.
 ---
 
 ## 7. Words to use (UX writing guide)

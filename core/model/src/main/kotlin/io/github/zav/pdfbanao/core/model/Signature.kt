@@ -43,3 +43,13 @@ data class SignatureStroke(
         require(points.size >= 2 && points.size % 2 == 0) { "Points come as x and y pairs" }
     }
 }
+
+/** Where "Add page numbers" writes each page's number (task 5b.9, decision 040). */
+@Serializable
+enum class PageNumberPlace {
+    /** At the bottom, in the middle: how most documents are numbered. */
+    BottomMiddle,
+
+    /** At the bottom, on the right. */
+    BottomRight,
+}

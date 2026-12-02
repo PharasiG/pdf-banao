@@ -15,6 +15,7 @@ import io.github.zav.pdfbanao.feature.tools.copies.WriteOnCopiesRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
 import io.github.zav.pdfbanao.feature.tools.lock.LockRoute
 import io.github.zav.pdfbanao.feature.tools.lock.UnlockRoute
+import io.github.zav.pdfbanao.feature.tools.numbers.PageNumbersRoute
 import io.github.zav.pdfbanao.feature.tools.photos.PdfToPhotosRoute
 import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
@@ -77,6 +78,12 @@ data class SignDestination(
 /** Navigation address of Write on copies (task 5b.8), with the PDF's id in My PDFs. */
 @Serializable
 data class WriteOnCopiesDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Add page numbers (task 5b.9), with the PDF's id in My PDFs. */
+@Serializable
+data class PageNumbersDestination(
     val documentId: Long,
 )
 
@@ -218,20 +225,7 @@ fun NavGraphBuilder.toolScreens(
         )
     }
     passwordToolScreens(navController, onPdfSave)
-    composable<WriteOnCopiesDestination> { backStackEntry ->
-        WriteOnCopiesRoute(
-            documentId = backStackEntry.toRoute<WriteOnCopiesDestination>().documentId,
-            onBack = navController::popBackStack,
-            onPdfsSave = showSaved,
-        )
-    }
-    composable<SignDestination> { backStackEntry ->
-        SignRoute(
-            documentId = backStackEntry.toRoute<SignDestination>().documentId,
-            onBack = navController::popBackStack,
-            onPdfsSave = showSaved,
-        )
-    }
+    pageWritingScreens(navController, showSaved)
     photoToolScreens(navController, onHome)
     composable<SavedPdfsDestination> { backStackEntry ->
         SavedPdfsRoute(
@@ -264,6 +258,34 @@ private fun NavGraphBuilder.pageToolScreens(
     composable<ArrangePdfDestination> { backStackEntry ->
         ArrangePdfRoute(
             documentId = backStackEntry.toRoute<ArrangePdfDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
+}
+
+/** The tools that write on pages: Add page numbers, Write on copies, Sign a PDF (5b.7–5b.9). */
+private fun NavGraphBuilder.pageWritingScreens(
+    navController: NavController,
+    showSaved: (documentIds: List<Long>) -> Unit,
+) {
+    composable<PageNumbersDestination> { backStackEntry ->
+        PageNumbersRoute(
+            documentId = backStackEntry.toRoute<PageNumbersDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
+    composable<WriteOnCopiesDestination> { backStackEntry ->
+        WriteOnCopiesRoute(
+            documentId = backStackEntry.toRoute<WriteOnCopiesDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
+    composable<SignDestination> { backStackEntry ->
+        SignRoute(
+            documentId = backStackEntry.toRoute<SignDestination>().documentId,
             onBack = navController::popBackStack,
             onPdfsSave = showSaved,
         )
@@ -375,6 +397,7 @@ private fun NavController.openTool(
         PdfTool.Unlock -> navigate(UnlockDestination(documentIds.single()))
         PdfTool.Sign -> navigate(SignDestination(documentIds.single()))
         PdfTool.WriteOnCopies -> navigate(WriteOnCopiesDestination(documentIds.single()))
+        PdfTool.PageNumbers -> navigate(PageNumbersDestination(documentIds.single()))
         PdfTool.PdfToPhotos -> navigate(PdfToPhotosDestination(documentIds.single()))
     }
 }

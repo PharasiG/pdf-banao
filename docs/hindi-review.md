@@ -348,3 +348,10 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 330 | Page 1, as it will be | पेज 1, जैसा बनेगा | Write on copies: For TalkBack: page 1 with the words on it (added 2 Dec 2026) |
 | 331 | Write on every page | हर पेज पर लिखें | Write on copies: The big button (added 2 Dec 2026) |
 | 332 | Writing on your PDF… | आपकी PDF पर लिखा जा रहा है… | Write on copies: Progress screen title (added 2 Dec 2026) |
+| 333 | Add page numbers | पेज नंबर जोड़ें | Home tool, its screen title and its big button (task 5b.9) (added 2 Dec 2026) |
+| 334 | Numbers 1, 2, 3… go at the bottom of every page. | हर पेज के नीचे 1, 2, 3… नंबर लगेंगे। | Add page numbers: help text at the top (added 2 Dec 2026) |
+| 335 | Page 1, as it will be | पेज 1, जैसा बनेगा | Add page numbers: For TalkBack: page 1 with its number (added 2 Dec 2026) |
+| 336 | Where? | कहाँ? | Add page numbers: Heading above the two places (added 2 Dec 2026) |
+| 337 | Bottom, in the middle | नीचे, बीच में | Add page numbers (added 2 Dec 2026) |
+| 338 | Bottom, on the right | नीचे, दाईं ओर | Add page numbers (added 2 Dec 2026) |
+| 339 | Adding page numbers… | पेज नंबर जोड़े जा रहे हैं… | Add page numbers: Progress screen title (added 2 Dec 2026) |

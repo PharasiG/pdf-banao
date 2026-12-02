@@ -1,6 +1,7 @@
 package io.github.zav.pdfbanao.core.data
 
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageNumberPlace
 import io.github.zav.pdfbanao.core.model.PagePlace
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.model.SignatureStroke
@@ -80,6 +81,14 @@ class StamperSignPdfTest {
             this.stamps = stamps
             output.write("%PDF".toByteArray())
         }
+
+        override suspend fun numberPages(
+            uri: String,
+            place: PageNumberPlace,
+            output: OutputStream,
+            workFolder: File,
+            onProgress: (JobProgress) -> Unit,
+        ) = error("Not used by these tests")
     }
 
     private class FakeSignatures : SignatureStore {

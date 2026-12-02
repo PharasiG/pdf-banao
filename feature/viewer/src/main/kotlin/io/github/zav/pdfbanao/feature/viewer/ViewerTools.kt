@@ -54,6 +54,7 @@ internal fun toolsFor(document: PdfDocumentInfo): List<ToolLook> = if (document.
         ToolLook.Lock,
         ToolLook.Sign,
         ToolLook.WriteOnCopies,
+        ToolLook.PageNumbers,
     )
 }
 

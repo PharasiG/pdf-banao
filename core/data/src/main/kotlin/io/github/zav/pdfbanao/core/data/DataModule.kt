@@ -72,6 +72,9 @@ internal interface PageWritingBindings {
 
     @Binds
     fun writeOnCopies(writeOnCopies: StamperWriteOnCopies): WriteOnCopies
+
+    @Binds
+    fun addPageNumbers(addPageNumbers: StamperAddPageNumbers): AddPageNumbers
 }
 
 /** Tells Hilt which classes do the file work. */

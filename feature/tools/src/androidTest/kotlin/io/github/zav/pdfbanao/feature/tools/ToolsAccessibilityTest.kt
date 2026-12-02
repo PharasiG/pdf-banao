@@ -15,6 +15,7 @@ import io.github.zav.pdfbanao.core.data.WhatsAppApp
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.ArrangedPage.FromPdf
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageNumberPlace
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.testing.checkAccessibilityEveryWay
@@ -30,6 +31,8 @@ import io.github.zav.pdfbanao.feature.tools.lock.LockScreen
 import io.github.zav.pdfbanao.feature.tools.lock.LockUiState
 import io.github.zav.pdfbanao.feature.tools.lock.UnlockScreen
 import io.github.zav.pdfbanao.feature.tools.lock.UnlockUiState
+import io.github.zav.pdfbanao.feature.tools.numbers.PageNumbersScreen
+import io.github.zav.pdfbanao.feature.tools.numbers.PageNumbersUiState
 import io.github.zav.pdfbanao.feature.tools.photos.PdfToPhotosScreen
 import io.github.zav.pdfbanao.feature.tools.photos.PdfToPhotosUiState
 import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosScreen
@@ -97,6 +100,18 @@ class ToolsAccessibilityTest {
     /** What scrolls under the big button at the bottom can't be read until it is scrolled up. */
     private val toTheEnd: ComposeContentTestRule.() -> Unit = {
         repeat(2) { onNode(hasScrollAction()).performTouchInput { swipeUp() } }
+    }
+
+    /**
+     * Lets a sheet finish sliding in: on a slow phone its words were measured before its window
+     * was on the screen. The check takes a picture of the real screen, so this waits in real time
+     * too (like the viewer's Tools sheet, decision 040).
+     */
+    private val sheetSettled: ComposeContentTestRule.() -> Unit = {
+        mainClock.advanceTimeBy(SHEET_SETTLE_MS)
+        waitForIdle()
+        Thread.sleep(SHEET_SETTLE_MS)
+        waitForIdle()
     }
 
     @Test
@@ -208,6 +223,16 @@ class ToolsAccessibilityTest {
     }
 
     @Test
+    fun pageNumbers() = tool { job, snackbar ->
+        PageNumbersScreen(
+            state = PageNumbersUiState(document = bills, place = PageNumberPlace.BottomRight),
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    @Test
     fun removePages() = tool { job, snackbar ->
         RemovePagesScreen(
             state = RemovePagesUiState(document = bills, chosenPages = setOf(1)),
@@ -238,7 +263,7 @@ class ToolsAccessibilityTest {
     }
 
     @Test
-    fun takeOutPagesWays() = tool { job, snackbar ->
+    fun takeOutPagesWays() = tool(afterShowing = sheetSettled) { job, snackbar ->
         TakeOutPagesScreen(
             state = TakeOutUiState(
                 document = bills,
@@ -390,5 +415,9 @@ class ToolsAccessibilityTest {
             ),
             onEvent = {},
         )
+    }
+
+    private companion object {
+        const val SHEET_SETTLE_MS = 1_000L
     }
 }

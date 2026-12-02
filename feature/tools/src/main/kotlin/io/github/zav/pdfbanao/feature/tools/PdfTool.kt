@@ -38,6 +38,7 @@ enum class PdfTool(
     Unlock(R.string.tool_unlock, usesLockedPdfs = true, refusedNote = R.string.pick_not_locked),
     Sign(R.string.tool_sign),
     WriteOnCopies(R.string.tool_write_on_copies),
+    PageNumbers(R.string.tool_page_numbers),
     ;
 
     /** True for a tool that works on several PDFs at once. */

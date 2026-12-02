@@ -12,7 +12,9 @@ import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.text.PDFTextStripper
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageNumberPlace
 import io.github.zav.pdfbanao.core.model.PagePlace
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -71,22 +73,24 @@ class PdfStamperTest {
         }
     }
 
-    /** Page [index] of the stamped PDF as Android shows it, 200 pixels wide (or high). */
-    private fun drawn(index: Int): Bitmap =
-        ParcelFileDescriptor.open(output, ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
-            PdfRenderer(file).use { renderer ->
-                renderer.openPage(index).use { page ->
-                    val scale = 200f / maxOf(page.width, page.height)
-                    val bitmap = createBitmap(
-                        (page.width * scale).toInt(),
-                        (page.height * scale).toInt(),
-                    )
-                    bitmap.eraseColor(Color.WHITE)
-                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    bitmap
-                }
+    /** Page [index] of the stamped PDF as Android shows it, [longSide] pixels wide (or high). */
+    private fun drawn(
+        index: Int,
+        longSide: Float = 200f,
+    ): Bitmap = ParcelFileDescriptor.open(output, ParcelFileDescriptor.MODE_READ_ONLY).use { file ->
+        PdfRenderer(file).use { renderer ->
+            renderer.openPage(index).use { page ->
+                val scale = longSide / maxOf(page.width, page.height)
+                val bitmap = createBitmap(
+                    (page.width * scale).toInt(),
+                    (page.height * scale).toInt(),
+                )
+                bitmap.eraseColor(Color.WHITE)
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                bitmap
             }
         }
+    }
 
     private fun Bitmap.isRedAt(
         xShare: Float,
@@ -158,5 +162,57 @@ class PdfStamperTest {
         stamp(PageStamp(0, red, PagePlace.middle(0.5f, 0.5f)))
 
         assertTrue(before.contentEquals(source.readBytes()))
+    }
+
+    // Page numbers (decision 040)
+
+    private fun number(place: PageNumberPlace) = runBlocking {
+        output.outputStream().use {
+            stamper.numberPages(Uri.fromFile(source).toString(), place, it, workFolder) { made ->
+                progress += made
+            }
+        }
+    }
+
+    /** True if the part of [page] from [left] to [right] and [top] to [bottom] has dark ink. */
+    private fun Bitmap.hasInkIn(
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+    ): Boolean {
+        for (x in (width * left).toInt() until (width * right).toInt()) {
+            for (y in (height * top).toInt() until (height * bottom).toInt()) {
+                if (Color.red(getPixel(x, y)) < 100) return true
+            }
+        }
+        return false
+    }
+
+    @Test
+    fun eachPageGetsItsNumberAtTheBottomInTheMiddle() {
+        number(PageNumberPlace.BottomMiddle)
+
+        listOf(drawn(0, 800f), drawn(1, 800f)).forEach { page ->
+            assertTrue(page.hasInkIn(0.4f, 0.9f, 0.6f, 1f))
+            assertTrue(!page.hasInkIn(0f, 0f, 1f, 0.85f))
+            assertTrue(!page.hasInkIn(0.75f, 0.9f, 1f, 1f))
+        }
+        PDDocument.load(output).use { document ->
+            val text = PDFTextStripper().getText(document)
+            assertTrue(text, text.contains("1") && text.contains("2"))
+        }
+        assertEquals(listOf(JobProgress(1, 2), JobProgress(2, 2)), progress)
+    }
+
+    @Test
+    fun onTheRightAndOnASidewaysPageAtTheBottomAsItShows() {
+        number(PageNumberPlace.BottomRight)
+
+        val sideways = drawn(1, 800f)
+        assertTrue(sideways.width > sideways.height)
+        assertTrue(sideways.hasInkIn(0.8f, 0.85f, 1f, 1f))
+        assertTrue(!sideways.hasInkIn(0f, 0f, 1f, 0.8f))
+        assertTrue(!sideways.hasInkIn(0f, 0.85f, 0.6f, 1f))
     }
 }

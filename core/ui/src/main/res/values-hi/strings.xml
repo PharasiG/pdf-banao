@@ -267,6 +267,8 @@
     <string name="tool_sign">PDF पर हस्ताक्षर करें</string>
     <!-- TODO review -->
     <string name="tool_write_on_copies">कॉपी पर लिखें</string>
+    <!-- TODO review -->
+    <string name="tool_page_numbers">पेज नंबर जोड़ें</string>
 
     <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
     <!-- TODO review -->
@@ -806,4 +808,18 @@
     <string name="copies_start">हर पेज पर लिखें</string>
     <!-- TODO review -->
     <string name="copies_working">आपकी PDF पर लिखा जा रहा है…</string>
+
+    <!-- Add page numbers -->
+    <!-- TODO review -->
+    <string name="numbers_hint">हर पेज के नीचे 1, 2, 3… नंबर लगेंगे।</string>
+    <!-- TODO review -->
+    <string name="numbers_preview">पेज 1, जैसा बनेगा</string>
+    <!-- TODO review -->
+    <string name="numbers_where">कहाँ?</string>
+    <!-- TODO review -->
+    <string name="numbers_bottom_middle">नीचे, बीच में</string>
+    <!-- TODO review -->
+    <string name="numbers_bottom_right">नीचे, दाईं ओर</string>
+    <!-- TODO review -->
+    <string name="numbers_working">पेज नंबर जोड़े जा रहे हैं…</string>
 </resources>

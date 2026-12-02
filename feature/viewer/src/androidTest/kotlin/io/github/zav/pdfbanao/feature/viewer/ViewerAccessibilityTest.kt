@@ -1,5 +1,6 @@
 package io.github.zav.pdfbanao.feature.viewer
 
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
@@ -31,8 +32,23 @@ class ViewerAccessibilityTest {
         isLocked = false,
     )
 
-    private fun viewer(state: ViewerUiState) = composeTestRule.checkAccessibilityEveryWay {
+    private fun viewer(
+        state: ViewerUiState,
+        afterShowing: ComposeContentTestRule.() -> Unit = {},
+    ) = composeTestRule.checkAccessibilityEveryWay(afterShowing) {
         ViewerScreen(state = state, pageLoader = { _, _ -> null }, onEvent = {})
+    }
+
+    /**
+     * Lets the tools' sheet finish sliding in: on a slow phone, its words were measured before its
+     * window was on the screen (1.3 : 1, the dark cover behind it). The check takes a picture of
+     * the real screen, so this waits in real time too.
+     */
+    private val sheetSettled: ComposeContentTestRule.() -> Unit = {
+        mainClock.advanceTimeBy(SHEET_SETTLE_MS)
+        waitForIdle()
+        Thread.sleep(SHEET_SETTLE_MS)
+        waitForIdle()
     }
 
     @Test
@@ -45,11 +61,11 @@ class ViewerAccessibilityTest {
     fun goToPage() = viewer(open.copy(showGoToPage = true))
 
     @Test
-    fun tools() = viewer(open.copy(document = bills, showTools = true))
+    fun tools() = viewer(open.copy(document = bills, showTools = true), sheetSettled)
 
     @Test
     fun toolsOfALockedPdf() =
-        viewer(open.copy(document = bills.copy(isLocked = true), showTools = true))
+        viewer(open.copy(document = bills.copy(isLocked = true), showTools = true), sheetSettled)
 
     @Test
     fun password() =
@@ -58,4 +74,8 @@ class ViewerAccessibilityTest {
     @Test
     fun wrongPassword() =
         viewer(ViewerUiState(name = "Bank.pdf", passwordPrompt = PasswordPrompt.WrongPassword))
+
+    private companion object {
+        const val SHEET_SETTLE_MS = 1_000L
+    }
 }

@@ -223,6 +223,7 @@ class ViewerViewModelTest {
                 ToolLook.Lock,
                 ToolLook.Sign,
                 ToolLook.WriteOnCopies,
+                ToolLook.PageNumbers,
             ),
             state.tools,
         )

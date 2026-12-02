@@ -31,4 +31,5 @@ enum class ToolLook(
     Unlock(R.string.tool_unlock, R.drawable.ic_lock_open, ToolKind.Password),
     Sign(R.string.tool_sign, R.drawable.ic_signature, ToolKind.WriteOn),
     WriteOnCopies(R.string.tool_write_on_copies, R.drawable.ic_stylus_note, ToolKind.WriteOn),
+    PageNumbers(R.string.tool_page_numbers, R.drawable.ic_format_list_numbered, ToolKind.WriteOn),
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -210,7 +211,8 @@ private fun PageWithWords(
         modifier = Modifier
             .fillMaxWidth()
             .height(PREVIEW_HEIGHT)
-            .semantics(mergeDescendants = true) { contentDescription = description },
+            // One description for the whole picture: the words on it are part of the page.
+            .clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         val pageWidth = minOf(maxWidth, maxHeight * ratio)

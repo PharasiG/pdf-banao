@@ -187,6 +187,8 @@
     <string name="tool_sign">Sign a PDF</string>
     <!-- Words across every page of a copy, like "For SBI KYC only" (task 5b.8, PRD §7: not "Watermark") -->
     <string name="tool_write_on_copies">Write on copies</string>
+    <!-- "1, 2, 3…" on every page (task 5b.9); also the tool's big button -->
+    <string name="tool_page_numbers">Add page numbers</string>
 
     <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
     <!-- Help text at the top of the screen -->
@@ -673,4 +675,15 @@
     <string name="copies_start">Write on every page</string>
     <!-- Progress screen title -->
     <string name="copies_working">Writing on your PDF…</string>
+
+    <!-- Add page numbers (task 5b.9). The title and the big button are "tool_page_numbers". Help text. -->
+    <string name="numbers_hint">Numbers 1, 2, 3… go at the bottom of every page.</string>
+    <!-- For TalkBack: page 1 with its number -->
+    <string name="numbers_preview">Page 1, as it will be</string>
+    <!-- Heading above the two places -->
+    <string name="numbers_where">Where?</string>
+    <string name="numbers_bottom_middle">Bottom, in the middle</string>
+    <string name="numbers_bottom_right">Bottom, on the right</string>
+    <!-- Progress screen title -->
+    <string name="numbers_working">Adding page numbers…</string>
 </resources>
