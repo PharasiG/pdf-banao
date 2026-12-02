@@ -29,6 +29,10 @@ there: those apps let PDF Banao read it only while it is open, and the owner cho
 So for such a PDF the Tools button **doesn't show** for now. Question 14 asks the owner about it; until then people
 can still reach the tools from Home → the tool → "Pick from your phone".
 
+**Changed on 2 Dec 2026 (question 14, decision 041):** such a PDF now has the Tools button too, and "Save to My PDFs"
+at the bottom. A tool first saves a copy in My PDFs and opens on the copy. `toolsFor` now takes `isLocked`, and a tap
+on a tool always goes through the ViewModel (`ViewerUiState.toolToOpen`).
+
 ## How
 - `ViewerViewModel` follows the PDF in My PDFs (`ViewerUiState.document`): found by its address, or, for a PDF from
   another app, by the id `addOpened` kept it under (the same file may already be in the list with another address,

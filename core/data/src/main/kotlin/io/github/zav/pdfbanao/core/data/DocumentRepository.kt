@@ -118,7 +118,7 @@ internal class RoomDocumentRepository @Inject constructor(
         }
         if (sameFile != null) return@withContext sameFile.toInfo()
         // Before keeping it: a file that isn't a PDF fails here, and nothing is kept.
-        val pages = countPages(uri)
+        val pages = renderer.pagesUnlessLocked(uri)
         if (!files.keep(uri)) return@withContext null
         val row = DocumentEntity(
             uri = uri,
@@ -131,20 +131,6 @@ internal class RoomDocumentRepository @Inject constructor(
         )
         val id = dao.insert(row)
         row.copy(id = id).toInfo()
-    }
-
-    /** How many pages the PDF at [uri] has, or null if it is locked with a password. */
-    private suspend fun countPages(uri: String): Int? {
-        val pdf = try {
-            renderer.open(uri)
-        } catch (_: PdfPasswordException) {
-            return null
-        }
-        return try {
-            pdf.pageCount
-        } finally {
-            pdf.close()
-        }
     }
 
     override suspend fun rename(
@@ -193,6 +179,26 @@ internal class RoomDocumentRepository @Inject constructor(
                     dao.updateNameAndSize(row.id, file.name, file.sizeBytes)
             }
         }
+    }
+}
+
+/**
+ * How many pages the PDF at [uri] has, or null if it is locked with a password: its pages can't be
+ * counted without it, and the password is never kept (ARCHITECTURE §8).
+ *
+ * @throws UnreadablePdfException if it is not a PDF this phone can read.
+ * @throws FileNotFoundException if it is gone or can't be opened.
+ */
+internal suspend fun PdfRendererService.pagesUnlessLocked(uri: String): Int? {
+    val pdf = try {
+        open(uri)
+    } catch (_: PdfPasswordException) {
+        return null
+    }
+    return try {
+        pdf.pageCount
+    } finally {
+        pdf.close()
     }
 }
 

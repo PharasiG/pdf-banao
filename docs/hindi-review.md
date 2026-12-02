@@ -355,3 +355,8 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 337 | Bottom, in the middle | नीचे, बीच में | Add page numbers (added 2 Dec 2026) |
 | 338 | Bottom, on the right | नीचे, दाईं ओर | Add page numbers (added 2 Dec 2026) |
 | 339 | Adding page numbers… | पेज नंबर जोड़े जा रहे हैं… | Add page numbers: Progress screen title (added 2 Dec 2026) |
+| 340 | Save to My PDFs | मेरी PDF में सेव करें | Viewer: button at the bottom for a PDF opened from WhatsApp or the Files app that isn't in My PDFs (question 14) (added 2 Dec 2026) |
+| 341 | Saving to My PDFs… | मेरी PDF में सेव हो रही है… | Viewer: the same button while the copy is saved (added 2 Dec 2026) |
+| 342 | Saved to My PDFs | मेरी PDF में सेव हो गई | Viewer: note after the copy is saved (added 2 Dec 2026) |
+| 343 | A copy is saved in My PDFs first. | पहले इसकी एक कॉपी मेरी PDF में सेव होगी। | Viewer: under "Tools for this PDF" for such a PDF (added 2 Dec 2026) |
+| 344 | To save this PDF, PDF Banao needs permission to store files. Tap Save to My PDFs and choose Allow, or allow it in Settings. | इस PDF को सेव करने के लिए PDF बनाओ को फ़ाइलें रखने की अनुमति चाहिए। मेरी PDF में सेव करें दबाएँ और अनुमति दें चुनें, या सेटिंग में अनुमति दें। | Viewer: Android 8 and 9 only, after "Don't allow" (added 2 Dec 2026) |

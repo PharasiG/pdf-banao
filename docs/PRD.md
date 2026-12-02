@@ -170,7 +170,8 @@ Settings (top-right icon)
 - PDF Banao appears in the Android share menu for images (single and multiple).
 - Shared photos open directly in "Arrange pages".
 - Also: PDF Banao appears in share menu for PDFs → opens it in the viewer, whose **Tools** button has the tools
-  (when the PDF can be kept in My PDFs; decision 036, question 14).
+  (decision 036). A PDF that the other app doesn't let PDF Banao keep (WhatsApp, the Files app) has a **"Save to My
+  PDFs"** button that keeps a copy, and a tool first saves that copy, then opens on it (question 14, decision 041).
 
 ### F8 — ID card mode
 - Step 1: front side (gallery or scan). Step 2: back side.
@@ -193,6 +194,8 @@ Settings (top-right icon)
 - Registered as an app that can open PDFs ("Open with PDF Banao").
 - Action bar: Share, and a "Tools" button for quick actions on this file: "Tools for this PDF" lists the PDF tools
   with their Home colours and opens one straight on this PDF (built 27 Nov 2026, decision 036).
+- A PDF opened from another app that isn't in My PDFs: "Save to My PDFs" at the bottom keeps a copy in
+  `Documents/PDF Banao`; only when the user taps it (or a tool), never by itself (2 Dec 2026, decision 041).
 
 ### F11 — Make PDF smaller
 - Choices: **Less smaller (best quality)**, **Medium**, **Much smaller**, or **Under a size**: 100 KB / 200 KB / 500 KB / 1 MB / custom.

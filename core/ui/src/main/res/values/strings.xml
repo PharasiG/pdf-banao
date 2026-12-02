@@ -371,6 +371,16 @@
     <string name="viewer_go">Go</string>
     <!-- The top bar's title for a PDF whose name another app didn't give -->
     <string name="viewer_no_name">PDF</string>
+    <!-- For a PDF opened from another app (WhatsApp, Files) that isn't in My PDFs (question 14). The button at the bottom of the viewer keeps a copy. -->
+    <string name="viewer_save_to_my_pdfs">Save to My PDFs</string>
+    <!-- The same button while the copy is saved -->
+    <string name="viewer_saving_to_my_pdfs">Saving to My PDFs…</string>
+    <!-- Note after the copy is saved -->
+    <string name="viewer_saved_to_my_pdfs">Saved to My PDFs</string>
+    <!-- Under "Tools for this PDF", for such a PDF: a tool first saves a copy -->
+    <string name="viewer_tools_copy_first">A copy is saved in My PDFs first.</string>
+    <!-- Android 8 and 9 only, after the user said no to saving files. The note has a "Settings" button. -->
+    <string name="viewer_storage_permission_needed">To save this PDF, PDF Banao needs permission to store files. Tap Save to My PDFs and choose Allow, or allow it in Settings.</string>
 
     <!-- The notification while a long job works and the user is in another app (decision 021) -->
     <!-- Its name in the phone's notification settings -->

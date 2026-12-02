@@ -15,6 +15,7 @@ import io.github.zav.pdfbanao.core.model.CropRect
 import io.github.zav.pdfbanao.core.model.PageFilter
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.feature.tools.MainDispatcherRule
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -168,5 +169,10 @@ class MakePhotoSmallerViewModelTest {
         override fun keep(uri: String): Boolean = error("Not used by these tests")
 
         override fun letGo(uri: String) = error("Not used by these tests")
+
+        override suspend fun copy(
+            uri: String,
+            to: File,
+        ) = error("Not used by these tests")
     }
 }

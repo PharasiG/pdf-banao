@@ -407,6 +407,11 @@ class RoomDocumentRepositoryTest {
         override fun letGo(uri: String) {
             letGo += uri
         }
+
+        override suspend fun copy(
+            uri: String,
+            to: File,
+        ) = error("Not used by these tests")
     }
 
     /** Opens every PDF with [pageCount] pages, or fails with [openFailure]. */

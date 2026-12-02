@@ -131,6 +131,20 @@ class AndroidPdfRendererServiceTest {
     }
 
     @Test
+    fun aPdfInTheAppsOwnFolderOpensByJavasFileAddressToo() = runBlocking {
+        // "Save to My PDFs" counts its copy's pages this way, "file:/data/…" (decision 041).
+        makeLockedPdf()
+
+        val opened = renderer.open(pdf.toURI().toString())
+        assertEquals(2, opened.pageCount)
+        opened.close()
+        assertThrows(PdfPasswordException::class.java) {
+            runBlocking { renderer.open(locked.toURI().toString()) }
+        }
+        Unit
+    }
+
+    @Test
     fun aWrongPasswordIsSaidSoAndLeavesNoCopy() {
         makeLockedPdf()
         PDFBoxResourceLoader.init(context)

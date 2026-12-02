@@ -68,6 +68,16 @@ class ViewerAccessibilityTest {
         viewer(open.copy(document = bills.copy(isLocked = true), showTools = true), sheetSettled)
 
     @Test
+    fun saveToMyPdfs() = viewer(open.copy(canSaveCopy = true))
+
+    @Test
+    fun savingToMyPdfs() = viewer(open.copy(canSaveCopy = true, isSaving = true))
+
+    @Test
+    fun toolsOfAPdfFromWhatsApp() =
+        viewer(open.copy(canSaveCopy = true, showTools = true), sheetSettled)
+
+    @Test
     fun password() =
         viewer(ViewerUiState(name = "Bank.pdf", passwordPrompt = PasswordPrompt.Asking))
 

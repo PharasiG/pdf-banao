@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import java.io.FileNotFoundException
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,17 @@ interface PdfFiles {
 
     /** Gives back the permission [keep] got, when the PDF leaves My PDFs. Fine if there was none. */
     fun letGo(uri: String)
+
+    /**
+     * Copies the file at [uri] into the file [to] (in a work folder), for "Save to My PDFs"
+     * (question 14). The file at [uri] is only read, never changed.
+     *
+     * @throws FileNotFoundException if it is gone or the app may no longer open it.
+     */
+    suspend fun copy(
+        uri: String,
+        to: File,
+    )
 }
 
 /**
@@ -85,6 +97,16 @@ internal class ContentResolverPdfFiles @Inject constructor(
         } catch (_: SecurityException) {
             // There was nothing to give back.
         }
+    }
+
+    override suspend fun copy(
+        uri: String,
+        to: File,
+    ) = withContext(Dispatchers.IO) {
+        val input = contentResolver.openInputStream(uri.toUri())
+            ?: throw FileNotFoundException("Could not open the PDF")
+        input.use { from -> to.outputStream().use { from.copyTo(it) } }
+        Unit
     }
 
     private companion object {

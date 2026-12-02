@@ -7,12 +7,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
+import java.io.FileNotFoundException
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -60,6 +63,37 @@ class ContentResolverPdfFilesTest {
     @Test
     fun anAddressNoAppKnowsIsGone() = runTest {
         assertNull(files.stateOf("content://no.such.app/file/1"))
+    }
+
+    @Test
+    fun aCopyHasTheSameContentAndTheFileStaysAsItIs() = runTest {
+        // "Save to My PDFs" (question 14): another app's PDF is only read.
+        val pdf = savePdf("%PDF-from-another-app")
+        val copy = File.createTempFile("copy", ".pdf", context.cacheDir)
+
+        try {
+            files.copy(pdf.uri, copy)
+
+            assertEquals("%PDF-from-another-app", copy.readText())
+            assertEquals(PdfFileState(pdf.fileName, 21), files.stateOf(pdf.uri))
+        } finally {
+            copy.delete()
+        }
+    }
+
+    @Test
+    fun copyingAGoneFileSaysSo() = runTest {
+        val pdf = savePdf("%PDF-gone")
+        context.contentResolver.delete(pdf.uri.toUri(), null, null)
+        val copy = File.createTempFile("copy", ".pdf", context.cacheDir)
+
+        try {
+            assertThrows(FileNotFoundException::class.java) {
+                runBlocking { files.copy(pdf.uri, copy) }
+            }
+        } finally {
+            copy.delete()
+        }
     }
 
     @Test

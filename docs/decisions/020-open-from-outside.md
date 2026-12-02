@@ -18,6 +18,8 @@ same way shared photos open on Arrange pages (decision 013). Back goes to that s
   Files app) give permission only while the PDF is open, so such a PDF is shown but not kept: it would vanish from the
   list the next time the app checks the files. The owner chose not to keep a copy instead
   (question #6 in `docs/QUESTIONS.md`, answered 15 Nov 2026).
+  (2 Dec 2026, question 14, decision 041: the user can now **choose** to keep a copy with "Save to My PDFs" in the
+  viewer, or by tapping a tool; still never by itself.)
 - The same PDF isn't added twice: the same address, or the same name and size (a PDF the app made, picked through the
   Files app, has another address but is the same file).
 - A **locked** PDF is added with "Locked · 90 kB" instead of its pages: they can't be counted without the password, and

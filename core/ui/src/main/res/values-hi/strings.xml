@@ -460,6 +460,16 @@
     <string name="viewer_go">जाएँ</string>
     <!-- TODO review -->
     <string name="viewer_no_name">PDF</string>
+    <!-- TODO review -->
+    <string name="viewer_save_to_my_pdfs">मेरी PDF में सेव करें</string>
+    <!-- TODO review -->
+    <string name="viewer_saving_to_my_pdfs">मेरी PDF में सेव हो रही है…</string>
+    <!-- TODO review -->
+    <string name="viewer_saved_to_my_pdfs">मेरी PDF में सेव हो गई</string>
+    <!-- TODO review -->
+    <string name="viewer_tools_copy_first">पहले इसकी एक कॉपी मेरी PDF में सेव होगी।</string>
+    <!-- TODO review -->
+    <string name="viewer_storage_permission_needed">इस PDF को सेव करने के लिए PDF बनाओ को फ़ाइलें रखने की अनुमति चाहिए। मेरी PDF में सेव करें दबाएँ और अनुमति दें चुनें, या सेटिंग में अनुमति दें।</string>
 
     <!-- TODO review -->
     <string name="notification_channel_working">चल रहा काम</string>

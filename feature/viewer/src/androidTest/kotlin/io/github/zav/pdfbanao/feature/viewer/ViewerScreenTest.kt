@@ -100,7 +100,7 @@ class ViewerScreenTest {
     }
 
     @Test
-    fun withoutAPdfInMyPdfsThereIsNoToolsButton() {
+    fun withoutToolsThereIsNoToolsButton() {
         showScreen(open)
 
         composeTestRule.onNodeWithText(text(R.string.home_tools)).assertDoesNotExist()
@@ -119,6 +119,84 @@ class ViewerScreenTest {
             .performClick()
 
         assertEquals(ViewerEvent.ToolClick(ToolLook.RemovePages), events.last())
+    }
+
+    // Save to My PDFs, for a PDF from WhatsApp (question 14)
+
+    private val fromWhatsApp = open.copy(name = "Admission form.pdf", canSaveCopy = true)
+
+    @Test
+    fun aPdfFromAnotherAppHasSaveAndTools() {
+        showScreen(fromWhatsApp)
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_save_to_my_pdfs))
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .performClick()
+        composeTestRule.onNodeWithText(text(R.string.home_tools)).performClick()
+
+        assertEquals(listOf(ViewerEvent.SaveClick, ViewerEvent.ToolsClick), events)
+    }
+
+    @Test
+    fun aPdfInMyPdfsHasNoSaveButton() {
+        showScreen(open.copy(document = bills))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_save_to_my_pdfs)).assertDoesNotExist()
+    }
+
+    @Test
+    fun whileSavingTheButtonSaysSoAndCannotBeTapped() {
+        showScreen(fromWhatsApp.copy(isSaving = true))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_saving_to_my_pdfs))
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+    }
+
+    @Test
+    fun theToolsListSaysACopyIsSavedFirst() {
+        showScreen(fromWhatsApp.copy(showTools = true))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_tools_copy_first)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.tool_make_smaller))
+            .performScrollTo()
+            .performClick()
+
+        assertEquals(ViewerEvent.ToolClick(ToolLook.MakeSmaller), events.last())
+    }
+
+    @Test
+    fun theToolsListOfAPdfInMyPdfsSaysNothingAboutACopy() {
+        showScreen(open.copy(document = bills, showTools = true))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_tools_copy_first)).assertDoesNotExist()
+    }
+
+    @Test
+    fun savedSaysSo() {
+        showScreen(open.copy(document = bills, showSaved = true))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_saved_to_my_pdfs)).assertIsDisplayed()
+    }
+
+    @Test
+    fun aCopyThatCannotBeSavedSaysWhy() {
+        showScreen(fromWhatsApp.copy(saveError = AppError.StorageFull))
+
+        composeTestRule.onNodeWithText(text(R.string.error_storage_full)).assertIsDisplayed()
+    }
+
+    @Test
+    fun aRefusedPermissionSaysWhyAndSettingsOpensThem() {
+        showScreen(fromWhatsApp.copy(showPermissionNeeded = true))
+
+        composeTestRule.onNodeWithText(text(R.string.viewer_storage_permission_needed))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.settings)).performClick()
+        composeTestRule.waitForIdle()
+
+        assertEquals(listOf(ViewerEvent.AppSettingsClick, ViewerEvent.NoteShown), events)
     }
 
     @Test

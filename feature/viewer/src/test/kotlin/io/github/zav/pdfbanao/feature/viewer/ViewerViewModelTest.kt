@@ -6,7 +6,9 @@ import io.github.zav.pdfbanao.core.data.DocumentRepository
 import io.github.zav.pdfbanao.core.data.JobRunner
 import io.github.zav.pdfbanao.core.data.PdfFileState
 import io.github.zav.pdfbanao.core.data.PdfFiles
+import io.github.zav.pdfbanao.core.data.SaveToMyPdfs
 import io.github.zav.pdfbanao.core.data.SavedPdf
+import io.github.zav.pdfbanao.core.data.StoragePermission
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.pdf.OpenedPdf
@@ -14,8 +16,10 @@ import io.github.zav.pdfbanao.core.pdf.PdfPasswordException
 import io.github.zav.pdfbanao.core.pdf.PdfRendererService
 import io.github.zav.pdfbanao.core.pdf.UnreadablePdfException
 import io.github.zav.pdfbanao.core.ui.component.ToolLook
+import java.io.File
 import java.io.IOException
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +41,8 @@ class ViewerViewModelTest {
     private val renderer = FakeRenderer()
     private val documents = FakeDocumentRepository()
     private val files = FakePdfFiles()
+    private val saveToMyPdfs = FakeSaveToMyPdfs(documents)
+    private val storagePermission = FakeStoragePermission()
     private val uri = "content://media/external_primary/file/7"
 
     private fun TestScope.viewModel(
@@ -50,6 +56,8 @@ class ViewerViewModelTest {
         JobRunner(backgroundScope),
         documents,
         files,
+        saveToMyPdfs,
+        storagePermission,
     ).also { runCurrent() }
 
     @Test
@@ -243,16 +251,19 @@ class ViewerViewModelTest {
     }
 
     @Test
-    fun aPdfNotInMyPdfsOffersNoTools() = runTest {
-        files.state = PdfFileState("Letter.pdf", 50_000)
-        val viewModel = viewModel(name = "", isFromAnotherApp = true)
+    fun aPdfThatIsNotFromAnotherAppAndNotInMyPdfsOffersNothing() = runTest {
+        val viewModel = viewModel()
 
         viewModel.onEvent(ViewerEvent.ToolsClick)
+        viewModel.onEvent(ViewerEvent.SaveClick)
         runCurrent()
 
-        assertNull(viewModel.state.value.document)
-        assertTrue(viewModel.state.value.tools.isEmpty())
-        assertFalse(viewModel.state.value.showTools)
+        val state = viewModel.state.value
+        assertNull(state.document)
+        assertTrue(state.tools.isEmpty())
+        assertFalse(state.showTools)
+        assertFalse(state.showSaveButton)
+        assertTrue(saveToMyPdfs.saved.isEmpty())
     }
 
     @Test
@@ -266,6 +277,34 @@ class ViewerViewModelTest {
 
         assertEquals(same, viewModel.state.value.document)
         assertTrue(viewModel.state.value.tools.isNotEmpty())
+    }
+
+    @Test
+    fun aToolOnAPdfInMyPdfsOpensOnItOnce() = runTest {
+        documents.all.value = listOf(pdfInList("Bills.pdf"))
+        val viewModel = viewModel()
+
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.MakeSmaller))
+        runCurrent()
+
+        assertEquals(ToolToOpen(ToolLook.MakeSmaller, 1), viewModel.state.value.toolToOpen)
+        assertTrue(saveToMyPdfs.saved.isEmpty())
+        viewModel.onEvent(ViewerEvent.ToolOpened)
+        assertNull(viewModel.state.value.toolToOpen)
+    }
+
+    @Test
+    fun aToolTheListDoesNotOfferDoesNothing() = runTest {
+        documents.all.value = listOf(pdfInList("Bank.pdf").copy(isLocked = true))
+        renderer.password = "test123"
+        val viewModel = viewModel()
+        viewModel.onEvent(ViewerEvent.PasswordConfirm("test123"))
+        runCurrent()
+
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.MakeSmaller))
+        runCurrent()
+
+        assertNull(viewModel.state.value.toolToOpen)
     }
 
     @Test
@@ -284,6 +323,203 @@ class ViewerViewModelTest {
         runCurrent()
 
         assertFalse(viewModel.state.value.showTools)
+    }
+
+    // Save to My PDFs, and tools for a PDF from WhatsApp (question 14)
+
+    /** A PDF from another app that Android doesn't let the app keep, like one from WhatsApp. */
+    private fun TestScope.pdfFromWhatsApp(): ViewerViewModel {
+        files.state = PdfFileState("Admission form.pdf", 50_000)
+        return viewModel(name = "", isFromAnotherApp = true)
+    }
+
+    @Test
+    fun aPdfFromAnotherAppThatIsNotKeptOffersSaveAndTheTools() = runTest {
+        val state = pdfFromWhatsApp().state.value
+
+        assertNull(state.document)
+        assertTrue(state.canSaveCopy)
+        assertTrue(state.showSaveButton)
+        assertEquals(toolsFor(isLocked = false), state.tools)
+    }
+
+    @Test
+    fun saveIsNotOfferedBeforeThePdfIsOpenOrWhenItCannotBeOpened() = runTest {
+        renderer.waitBeforeOpening = true
+        assertFalse("while opening", pdfFromWhatsApp().state.value.showSaveButton)
+
+        renderer.waitBeforeOpening = false
+        renderer.failure = UnreadablePdfException(IOException("Not a PDF"))
+        val notAPdf = pdfFromWhatsApp().state.value
+        assertFalse("not a PDF", notAPdf.showSaveButton)
+        assertTrue(notAPdf.tools.isEmpty())
+    }
+
+    @Test
+    fun aPdfFromAnotherAppAlreadyInMyPdfsIsNotSavedAgain() = runTest {
+        // Saved before: the copy has the same name and size, so addOpened finds it (decision 020).
+        val copy = pdfInList("Admission form.pdf").copy(id = 4, uri = "content://media/file/4")
+        documents.addedPdf = copy
+        documents.all.value = listOf(copy)
+
+        val state = viewModel(name = "", isFromAnotherApp = true).state.value
+
+        assertEquals(copy, state.document)
+        assertFalse(state.canSaveCopy)
+        assertFalse(state.showSaveButton)
+    }
+
+    @Test
+    fun saveKeepsACopyInMyPdfsAndSaysSo() = runTest {
+        saveToMyPdfs.wait = CompletableDeferred()
+        val viewModel = pdfFromWhatsApp()
+
+        viewModel.onEvent(ViewerEvent.SaveClick)
+        runCurrent()
+        assertTrue(viewModel.state.value.isSaving)
+        assertTrue("the button says Saving…", viewModel.state.value.showSaveButton)
+        saveToMyPdfs.wait?.complete(Unit)
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertEquals(listOf(uri), saveToMyPdfs.saved)
+        assertEquals(saveToMyPdfs.copy, state.document)
+        assertFalse(state.isSaving)
+        assertFalse(state.canSaveCopy)
+        assertFalse(state.showSaveButton)
+        assertTrue(state.showSaved)
+        assertNull(state.toolToOpen)
+        assertEquals("the tools now work on the copy", toolsFor(isLocked = false), state.tools)
+        viewModel.onEvent(ViewerEvent.NoteShown)
+        assertFalse(viewModel.state.value.showSaved)
+    }
+
+    @Test
+    fun aSecondTapWhileSavingDoesNotSaveTwice() = runTest {
+        saveToMyPdfs.wait = CompletableDeferred()
+        val viewModel = pdfFromWhatsApp()
+
+        viewModel.onEvent(ViewerEvent.SaveClick)
+        runCurrent()
+        viewModel.onEvent(ViewerEvent.SaveClick)
+        saveToMyPdfs.wait?.complete(Unit)
+        runCurrent()
+
+        assertEquals(1, saveToMyPdfs.saved.size)
+    }
+
+    @Test
+    fun aToolSavesTheCopyFirstThenOpensOnIt() = runTest {
+        saveToMyPdfs.wait = CompletableDeferred()
+        val viewModel = pdfFromWhatsApp()
+        viewModel.onEvent(ViewerEvent.ToolsClick)
+
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.Sign))
+        runCurrent()
+        assertFalse("the list closes", viewModel.state.value.showTools)
+        assertTrue(viewModel.state.value.isSaving)
+        assertNull("not before it is saved", viewModel.state.value.toolToOpen)
+        saveToMyPdfs.wait?.complete(Unit)
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertEquals(listOf(uri), saveToMyPdfs.saved)
+        assertEquals(ToolToOpen(ToolLook.Sign, saveToMyPdfs.copy.id), state.toolToOpen)
+        assertFalse("the tool opens instead of the note", state.showSaved)
+    }
+
+    @Test
+    fun aToolTappedWhileSavingOpensOnceSaved() = runTest {
+        saveToMyPdfs.wait = CompletableDeferred()
+        val viewModel = pdfFromWhatsApp()
+
+        viewModel.onEvent(ViewerEvent.SaveClick)
+        runCurrent()
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.Join))
+        saveToMyPdfs.wait?.complete(Unit)
+        runCurrent()
+
+        assertEquals(1, saveToMyPdfs.saved.size)
+        assertEquals(
+            ToolToOpen(ToolLook.Join, saveToMyPdfs.copy.id),
+            viewModel.state.value.toolToOpen,
+        )
+    }
+
+    @Test
+    fun aLockedPdfFromAnotherAppOffersOnlyRemovePassword() = runTest {
+        renderer.password = "test123"
+        val viewModel = pdfFromWhatsApp()
+        assertFalse(viewModel.state.value.showSaveButton)
+
+        viewModel.onEvent(ViewerEvent.PasswordConfirm("test123"))
+        runCurrent()
+
+        assertTrue(viewModel.state.value.showSaveButton)
+        assertEquals(listOf(ToolLook.Unlock), viewModel.state.value.tools)
+    }
+
+    @Test
+    fun aCopyThatCannotBeSavedSaysWhyAndCanBeTriedAgain() = runTest {
+        saveToMyPdfs.failure = IOException("No space left on device")
+        val viewModel = pdfFromWhatsApp()
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.Lock))
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertEquals(AppError.StorageFull, state.saveError)
+        assertFalse(state.isSaving)
+        assertTrue(state.showSaveButton)
+        assertNull("no tool opens", state.toolToOpen)
+        viewModel.onEvent(ViewerEvent.NoteShown)
+        assertNull(viewModel.state.value.saveError)
+
+        saveToMyPdfs.failure = null
+        viewModel.onEvent(ViewerEvent.SaveClick)
+        runCurrent()
+        assertNull("the failed tool doesn't open later", viewModel.state.value.toolToOpen)
+        assertTrue(viewModel.state.value.showSaved)
+    }
+
+    @Test
+    fun onAndroid8And9TheStoragePermissionIsAskedFirst() = runTest {
+        storagePermission.missing = "android.permission.WRITE_EXTERNAL_STORAGE"
+        val viewModel = pdfFromWhatsApp()
+
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.PageNumbers))
+        runCurrent()
+        assertEquals(storagePermission.missing, viewModel.state.value.permissionToAsk)
+        viewModel.onEvent(ViewerEvent.PermissionAsked)
+        assertNull(viewModel.state.value.permissionToAsk)
+        assertTrue("not before the answer", saveToMyPdfs.saved.isEmpty())
+
+        viewModel.onEvent(ViewerEvent.PermissionResult(isGranted = true))
+        runCurrent()
+
+        assertEquals(listOf(uri), saveToMyPdfs.saved)
+        assertEquals(
+            ToolToOpen(ToolLook.PageNumbers, saveToMyPdfs.copy.id),
+            viewModel.state.value.toolToOpen,
+        )
+    }
+
+    @Test
+    fun aRefusedPermissionSavesNothingAndSaysWhy() = runTest {
+        storagePermission.missing = "android.permission.WRITE_EXTERNAL_STORAGE"
+        val viewModel = pdfFromWhatsApp()
+        viewModel.onEvent(ViewerEvent.ToolClick(ToolLook.PageNumbers))
+        viewModel.onEvent(ViewerEvent.PermissionAsked)
+
+        viewModel.onEvent(ViewerEvent.PermissionResult(isGranted = false))
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertTrue(saveToMyPdfs.saved.isEmpty())
+        assertTrue(state.showPermissionNeeded)
+        assertNull(state.toolToOpen)
+        assertTrue("Save can be tapped again", state.showSaveButton)
+        viewModel.onEvent(ViewerEvent.NoteShown)
+        assertFalse(viewModel.state.value.showPermissionNeeded)
     }
 
     @Test
@@ -350,6 +586,47 @@ class ViewerViewModelTest {
         override fun keep(uri: String): Boolean = error("Not used by these tests")
 
         override fun letGo(uri: String) = error("Not used by these tests")
+
+        override suspend fun copy(
+            uri: String,
+            to: File,
+        ) = error("Not used by these tests")
+    }
+
+    /**
+     * Saves a [copy] and adds it to My PDFs, after [wait] if a test sets it, or fails with
+     * [failure].
+     */
+    private class FakeSaveToMyPdfs(
+        private val documents: FakeDocumentRepository,
+    ) : SaveToMyPdfs {
+        var wait: CompletableDeferred<Unit>? = null
+        var failure: Exception? = null
+        val saved = mutableListOf<String>()
+        val copy = PdfDocumentInfo(
+            id = 12,
+            uri = "content://media/external_primary/file/12",
+            name = "Admission form.pdf",
+            sizeBytes = 50_000,
+            pageCount = 3,
+            createdAt = Instant.parse("2026-12-02T10:00:00Z"),
+            isLocked = false,
+            isImported = false,
+        )
+
+        override suspend fun save(uri: String): PdfDocumentInfo {
+            wait?.await()
+            failure?.let { throw it }
+            saved += uri
+            documents.all.value += copy
+            return copy
+        }
+    }
+
+    private class FakeStoragePermission : StoragePermission {
+        var missing: String? = null
+
+        override fun missingPermission(): String? = missing
     }
 
     private class FakeRenderer : PdfRendererService {

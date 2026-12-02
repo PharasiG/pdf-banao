@@ -58,6 +58,9 @@ internal interface ToolBindings {
 
     @Binds
     fun makePhotoSmaller(makePhotoSmaller: WorkFolderMakePhotoSmaller): MakePhotoSmaller
+
+    @Binds
+    fun saveToMyPdfs(saveToMyPdfs: WorkFolderSaveToMyPdfs): SaveToMyPdfs
 }
 
 /** Tells Hilt which classes do the tools that write on pages (tasks 5b.7–5b.9). */
