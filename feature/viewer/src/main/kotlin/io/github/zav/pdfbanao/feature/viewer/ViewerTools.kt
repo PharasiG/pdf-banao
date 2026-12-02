@@ -52,6 +52,7 @@ internal fun toolsFor(document: PdfDocumentInfo): List<ToolLook> = if (document.
         ToolLook.RemovePages,
         ToolLook.PdfToPhotos,
         ToolLook.Lock,
+        ToolLook.Sign,
     )
 }
 

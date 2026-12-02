@@ -36,6 +36,7 @@ enum class PdfTool(
     PdfToPhotos(R.string.tool_pdf_to_photos),
     Lock(R.string.tool_lock, refusedNote = R.string.pick_already_locked),
     Unlock(R.string.tool_unlock, usesLockedPdfs = true, refusedNote = R.string.pick_not_locked),
+    Sign(R.string.tool_sign),
     ;
 
     /** True for a tool that works on several PDFs at once. */

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.zav.pdfbanao.core.data.PagePhoto
+import io.github.zav.pdfbanao.core.data.SavedSignature
 import io.github.zav.pdfbanao.core.data.WhatsAppApp
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.ArrangedPage.FromPdf
@@ -37,6 +38,8 @@ import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesScreen
 import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesUiState
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsScreen
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsUiState
+import io.github.zav.pdfbanao.feature.tools.sign.SignScreen
+import io.github.zav.pdfbanao.feature.tools.sign.SignUiState
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerScreen
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerUiState
 import io.github.zav.pdfbanao.feature.tools.smaller.SmallerOption
@@ -46,6 +49,7 @@ import io.github.zav.pdfbanao.feature.tools.smallphoto.SmallPhotoChoices
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesScreen
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutUiState
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutWay
+import java.io.File
 import java.time.Instant
 import org.junit.Rule
 import org.junit.Test
@@ -160,6 +164,27 @@ class ToolsAccessibilityTest {
                 choices = smallPhoto.choices.copy(exactSize = true, widthText = "200"),
                 showOptions = true,
             ),
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    private val signing = SignUiState(
+        document = bills,
+        signature = SavedSignature(File("missing.png"), 300, 100, savedAt = 1),
+        pageRatio = 0.707f,
+    )
+
+    @Test
+    fun sign() = tool { job, snackbar ->
+        SignScreen(state = signing, job = job, snackbarHostState = snackbar, onEvent = {})
+    }
+
+    @Test
+    fun signaturePad() = tool { job, snackbar ->
+        SignScreen(
+            state = signing.copy(signature = null, showPad = true),
             job = job,
             snackbarHostState = snackbar,
             onEvent = {},

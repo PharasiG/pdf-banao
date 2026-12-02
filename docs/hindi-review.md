@@ -325,3 +325,18 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 307 | cm | cm | Make photo smaller (added 2 Dec 2026) |
 | 308 | […] · [number 2] × [number 3] pixels | […] · [number 2] × [number 3] पिक्सेल | Make photo smaller: Photos saved screen, for a photo made smaller. […] = its size, [number 2] × [number 3] = width × height (added 2 Dec 2026) |
 | 309 | Your smaller photo | आपकी छोटी फ़ोटो | Make photo smaller: For TalkBack: the saved photo; a tap shows it big (added 2 Dec 2026) |
+| 310 | Sign a PDF | PDF पर हस्ताक्षर करें | Home tool and its screen title (task 5b.7) (added 2 Dec 2026) |
+| 311 | Tap the page where your signature goes. Drag it to move it. | पेज पर जहाँ हस्ताक्षर चाहिए, वहाँ टैप करें। खिसकाने के लिए उसे खींचें। | Sign a PDF: Sign a PDF (task 5b.7). Help text above the page. (added 2 Dec 2026) |
+| 312 | Save signed PDF | हस्ताक्षर वाली PDF सेव करें | Sign a PDF: The big button (added 2 Dec 2026) |
+| 313 | Signing your PDF… | आपकी PDF पर हस्ताक्षर हो रहे हैं… | Sign a PDF: Progress screen title (added 2 Dec 2026) |
+| 314 | Your signature | आपके हस्ताक्षर | Sign a PDF: For TalkBack: the signature on the page (added 2 Dec 2026) |
+| 315 | Previous page | पिछला पेज | Sign a PDF: For TalkBack: the arrows next to "Page 2 of 3" (added 2 Dec 2026) |
+| 316 | Next page | अगला पेज | Sign a PDF (added 2 Dec 2026) |
+| 317 | Smaller | छोटा करें | Sign a PDF: Make the signature smaller or bigger on the page (added 2 Dec 2026) |
+| 318 | Bigger | बड़ा करें | Sign a PDF (added 2 Dec 2026) |
+| 319 | Draw again | फिर से बनाएँ | Sign a PDF: Opens the drawing pad for a new signature (added 2 Dec 2026) |
+| 320 | Draw your signature | अपने हस्ताक्षर बनाएँ | Sign a PDF: The drawing pad's title (added 2 Dec 2026) |
+| 321 | Sign on the line with your finger. It is kept only on this phone. | उँगली से लाइन पर हस्ताक्षर करें। ये सिर्फ़ इसी फ़ोन में रहेंगे। | Sign a PDF (added 2 Dec 2026) |
+| 322 | Space to sign | हस्ताक्षर करने की जगह | Sign a PDF: For TalkBack: the white space to draw in (added 2 Dec 2026) |
+| 323 | Clear | मिटाएँ | Sign a PDF: Rubs out what was drawn (added 2 Dec 2026) |
+| 324 | Use this signature | ये हस्ताक्षर इस्तेमाल करें | Sign a PDF (added 2 Dec 2026) |

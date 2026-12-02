@@ -121,6 +121,7 @@ private fun ToolLook.pdfTool(): PdfTool? = when (this) {
     ToolLook.PdfToPhotos -> PdfTool.PdfToPhotos
     ToolLook.Lock -> PdfTool.Lock
     ToolLook.Unlock -> PdfTool.Unlock
+    ToolLook.Sign -> PdfTool.Sign
     ToolLook.IdCard, ToolLook.MakePhotoSmaller -> null
 }
 
@@ -141,6 +142,8 @@ private fun HomeButton.pdfTool(): PdfTool? = when (this) {
     HomeButton.Lock -> PdfTool.Lock
 
     HomeButton.Unlock -> PdfTool.Unlock
+
+    HomeButton.Sign -> PdfTool.Sign
 
     HomeButton.PhotosToPdf, HomeButton.Scan, HomeButton.MyPdfs, HomeButton.IdCard,
     HomeButton.MakePhotoSmaller, HomeButton.Settings,

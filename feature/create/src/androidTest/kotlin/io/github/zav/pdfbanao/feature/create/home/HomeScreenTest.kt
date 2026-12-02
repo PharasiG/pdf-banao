@@ -98,6 +98,7 @@ class HomeScreenTest {
             R.string.tool_make_photo_smaller to HomeButton.MakePhotoSmaller,
             R.string.tool_lock to HomeButton.Lock,
             R.string.tool_unlock to HomeButton.Unlock,
+            R.string.tool_sign to HomeButton.Sign,
         )
 
         expected.forEach { (label, _) ->

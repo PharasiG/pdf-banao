@@ -19,6 +19,7 @@ import io.github.zav.pdfbanao.feature.tools.photos.SavedPhotosRoute
 import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
+import io.github.zav.pdfbanao.feature.tools.sign.SignRoute
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerRoute
 import io.github.zav.pdfbanao.feature.tools.smallphoto.MakePhotoSmallerRoute
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesRoute
@@ -63,6 +64,12 @@ data class ArrangePdfDestination(
 /** Navigation address of Make PDF smaller (PRD F11), with the PDF's id in My PDFs. */
 @Serializable
 data class MakeSmallerDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Sign a PDF (task 5b.7), with the PDF's id in My PDFs. */
+@Serializable
+data class SignDestination(
     val documentId: Long,
 )
 
@@ -204,6 +211,13 @@ fun NavGraphBuilder.toolScreens(
         )
     }
     passwordToolScreens(navController, onPdfSave)
+    composable<SignDestination> { backStackEntry ->
+        SignRoute(
+            documentId = backStackEntry.toRoute<SignDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
     photoToolScreens(navController, onHome)
     composable<SavedPdfsDestination> { backStackEntry ->
         SavedPdfsRoute(
@@ -345,6 +359,7 @@ private fun NavController.openTool(
         PdfTool.MakeSmaller -> navigate(MakeSmallerDestination(documentIds.single()))
         PdfTool.Lock -> navigate(LockDestination(documentIds.single()))
         PdfTool.Unlock -> navigate(UnlockDestination(documentIds.single()))
+        PdfTool.Sign -> navigate(SignDestination(documentIds.single()))
         PdfTool.PdfToPhotos -> navigate(PdfToPhotosDestination(documentIds.single()))
     }
 }

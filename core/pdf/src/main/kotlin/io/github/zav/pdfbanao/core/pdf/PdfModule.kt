@@ -28,6 +28,9 @@ internal interface PdfModule {
     fun pdfArranger(arranger: PdfBoxArranger): PdfArranger
 
     @Binds
+    fun pdfStamper(stamper: PdfBoxStamper): PdfStamper
+
+    @Binds
     fun pdfShrinker(shrinker: PdfBoxShrinker): PdfShrinker
 
     @Binds

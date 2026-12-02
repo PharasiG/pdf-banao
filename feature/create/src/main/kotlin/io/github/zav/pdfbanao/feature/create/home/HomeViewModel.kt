@@ -68,6 +68,7 @@ enum class HomeButton {
     MakePhotoSmaller,
     Lock,
     Unlock,
+    Sign,
     Settings,
 }
 
@@ -179,7 +180,7 @@ class HomeViewModel @Inject constructor(
             // forgotten: the app doesn't build until it does something.
             HomeButton.MakeSmaller, HomeButton.Join, HomeButton.TakeOutPages,
             HomeButton.RemovePages, HomeButton.ArrangePages, HomeButton.PdfToPhotos,
-            HomeButton.MakePhotoSmaller, HomeButton.Lock, HomeButton.Unlock,
+            HomeButton.MakePhotoSmaller, HomeButton.Lock, HomeButton.Unlock, HomeButton.Sign,
             -> _state.update { it.copy(openTool = button) }
         }
     }

@@ -58,6 +58,12 @@ internal interface ToolBindings {
 
     @Binds
     fun makePhotoSmaller(makePhotoSmaller: WorkFolderMakePhotoSmaller): MakePhotoSmaller
+
+    @Binds
+    fun signatureStore(store: FileSignatureStore): SignatureStore
+
+    @Binds
+    fun signPdf(signPdf: StamperSignPdf): SignPdf
 }
 
 /** Tells Hilt which classes do the file work. */

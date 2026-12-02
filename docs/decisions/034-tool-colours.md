@@ -25,7 +25,7 @@ something:
   Lock with password / Remove password. Page tools sit together; Remove pages and Make photo smaller fit in later
   (Take out / Remove pages, PDF to photos / Make photo smaller).
 - The tools that write on pages (Sign, Write on copies, Page numbers: tasks 5b.7–5b.9) get their kind and colour when
-  they are built. The colours tried for them today (slate, teal, brown, indigo, sky) were all too close to one of the
+  they are built (2 Dec 2026: **WriteOn**, a soft slate grey-blue, decision 038). The colours tried for them today (slate, teal, brown, indigo, sky) were all too close to one of the
   eight above.
 
 Why:

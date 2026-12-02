@@ -186,6 +186,7 @@ class HomeViewModelTest {
             HomeButton.MakePhotoSmaller,
             HomeButton.Lock,
             HomeButton.Unlock,
+            HomeButton.Sign,
         )
         tools.forEach { button ->
             val viewModel = viewModel()

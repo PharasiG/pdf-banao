@@ -183,6 +183,8 @@
     <string name="tool_make_photo_smaller">Make photo smaller</string>
     <string name="tool_lock">Lock with password</string>
     <string name="tool_unlock">Remove password</string>
+    <!-- A picture of the user's signature on a page (task 5b.7) -->
+    <string name="tool_sign">Sign a PDF</string>
 
     <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
     <!-- Help text at the top of the screen -->
@@ -629,4 +631,29 @@
     <string name="small_photo_details" tools:ignore="PluralsCandidate">%1$s · %2$d × %3$d pixels</string>
     <!-- For TalkBack: the saved photo; a tap shows it big -->
     <string name="saved_small_photo">Your smaller photo</string>
+
+    <!-- Sign a PDF (task 5b.7). Help text above the page. -->
+    <string name="sign_hint">Tap the page where your signature goes. Drag it to move it.</string>
+    <!-- The big button -->
+    <string name="sign_save">Save signed PDF</string>
+    <!-- Progress screen title -->
+    <string name="sign_working">Signing your PDF…</string>
+    <!-- For TalkBack: the signature on the page -->
+    <string name="sign_your_signature">Your signature</string>
+    <!-- For TalkBack: the arrows next to "Page 2 of 3" -->
+    <string name="sign_previous_page">Previous page</string>
+    <string name="sign_next_page">Next page</string>
+    <!-- Make the signature smaller or bigger on the page -->
+    <string name="sign_smaller">Smaller</string>
+    <string name="sign_bigger">Bigger</string>
+    <!-- Opens the drawing pad for a new signature -->
+    <string name="sign_draw_again">Draw again</string>
+    <!-- The drawing pad's title -->
+    <string name="sign_pad_title">Draw your signature</string>
+    <string name="sign_pad_hint">Sign on the line with your finger. It is kept only on this phone.</string>
+    <!-- For TalkBack: the white space to draw in -->
+    <string name="sign_pad_area">Space to sign</string>
+    <!-- Rubs out what was drawn -->
+    <string name="sign_pad_clear">Clear</string>
+    <string name="sign_pad_use">Use this signature</string>
 </resources>

@@ -239,6 +239,13 @@ Settings (top-right icon)
 - Options: "Make the paper white" (for a signature on paper), "Exact size" in pixels or cm (cut from the middle).
 - The picked photo never changes. Any photo type in, a JPEG out.
 - **Done when:** a 3 MB phone photo becomes a JPEG under 50 KB that a form accepts, in a few seconds on a cheap phone.
+
+### F20 — Sign a PDF (added 27 Nov 2026)
+- Draw the signature once with a finger (kept only on the phone; "Draw again" any time).
+- Pick a PDF → tap the page where the signature goes, drag it, make it smaller or bigger, choose the page → "Save
+  signed PDF" makes a new PDF ("…_signed.pdf"). The original never changes.
+- A picture of the signature, like signing on paper; not a certificate-based "digital signature".
+- **Done when:** the signature shows where it was placed, in every PDF viewer, also on a sideways page.
 ---
 
 ## 7. Words to use (UX writing guide)

@@ -6,7 +6,6 @@ import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.pdf.PdfArranger
 import java.io.File
 import java.time.Clock
-import java.time.LocalDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
@@ -55,25 +54,12 @@ internal class WorkFolderArrangePdfPages @Inject constructor(
         require(pages.isNotEmpty()) { "A PDF needs a page" }
         // Photos are made like "Photos to PDF" with the user's defaults, but never squeezed to a size.
         val photoOptions = settings.defaultPdfOptions.first().copy(targetSizeBytes = null)
-        return saver.makeAndSave(nameAfter(document, nameEnding)) { folder ->
+        return saver.makeAndSave(nameAfter(document, nameEnding, clock)) { folder ->
             val file = File(folder, ARRANGED_FILE_NAME)
             file.outputStream().buffered().use {
                 arranger.arrange(document.uri, pages, photoOptions, it, folder, onProgress)
             }
             MadePdf(file, pages.size)
-        }
-    }
-
-    /** "Bills_arranged" after the PDF, or a dated name if its name has nothing usable. */
-    private fun nameAfter(
-        document: PdfDocumentInfo,
-        ending: String,
-    ): String {
-        val base = PdfNames.clean(document.name.withoutPdfEnding())
-        return if (base.isEmpty()) {
-            PdfNames.defaultName(LocalDateTime.now(clock))
-        } else {
-            PdfNames.clean(base + ending)
         }
     }
 

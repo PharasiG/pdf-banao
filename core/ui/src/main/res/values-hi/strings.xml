@@ -263,6 +263,8 @@
     <string name="tool_lock">पासवर्ड से लॉक करें</string>
     <!-- TODO review (from PRD §7) -->
     <string name="tool_unlock">पासवर्ड हटाएँ</string>
+    <!-- TODO review -->
+    <string name="tool_sign">PDF पर हस्ताक्षर करें</string>
 
     <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
     <!-- TODO review -->
@@ -756,4 +758,34 @@
     <string name="small_photo_details">%1$s · %2$d × %3$d पिक्सेल</string>
     <!-- TODO review -->
     <string name="saved_small_photo">आपकी छोटी फ़ोटो</string>
+
+    <!-- Sign a PDF -->
+    <!-- TODO review -->
+    <string name="sign_hint">पेज पर जहाँ हस्ताक्षर चाहिए, वहाँ टैप करें। खिसकाने के लिए उसे खींचें।</string>
+    <!-- TODO review -->
+    <string name="sign_save">हस्ताक्षर वाली PDF सेव करें</string>
+    <!-- TODO review -->
+    <string name="sign_working">आपकी PDF पर हस्ताक्षर हो रहे हैं…</string>
+    <!-- TODO review -->
+    <string name="sign_your_signature">आपके हस्ताक्षर</string>
+    <!-- TODO review -->
+    <string name="sign_previous_page">पिछला पेज</string>
+    <!-- TODO review -->
+    <string name="sign_next_page">अगला पेज</string>
+    <!-- TODO review -->
+    <string name="sign_smaller">छोटा करें</string>
+    <!-- TODO review -->
+    <string name="sign_bigger">बड़ा करें</string>
+    <!-- TODO review -->
+    <string name="sign_draw_again">फिर से बनाएँ</string>
+    <!-- TODO review -->
+    <string name="sign_pad_title">अपने हस्ताक्षर बनाएँ</string>
+    <!-- TODO review -->
+    <string name="sign_pad_hint">उँगली से लाइन पर हस्ताक्षर करें। ये सिर्फ़ इसी फ़ोन में रहेंगे।</string>
+    <!-- TODO review -->
+    <string name="sign_pad_area">हस्ताक्षर करने की जगह</string>
+    <!-- TODO review -->
+    <string name="sign_pad_clear">मिटाएँ</string>
+    <!-- TODO review -->
+    <string name="sign_pad_use">ये हस्ताक्षर इस्तेमाल करें</string>
 </resources>

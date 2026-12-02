@@ -221,6 +221,7 @@ class ViewerViewModelTest {
                 ToolLook.RemovePages,
                 ToolLook.PdfToPhotos,
                 ToolLook.Lock,
+                ToolLook.Sign,
             ),
             state.tools,
         )

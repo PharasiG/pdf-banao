@@ -38,6 +38,9 @@ enum class ToolKind {
     Remove,
     ToPhotos,
     Password,
+
+    /** Sign a PDF, Write on copies, Page numbers: something written on the pages. */
+    WriteOn,
 }
 
 /**
@@ -62,6 +65,7 @@ internal val LightExtraColors = ExtraColors(
         ToolKind.Remove to ToolColours(circle = Color(0xFFFEDAD7), icon = Color(0xFFBB142D)),
         ToolKind.ToPhotos to ToolColours(circle = Color(0xFFFED8EB), icon = Color(0xFFA82879)),
         ToolKind.Password to ToolColours(circle = Color(0xFFF2E2AD), icon = Color(0xFF6B5F01)),
+        ToolKind.WriteOn to ToolColours(circle = Color(0xFFD9E4ED), icon = Color(0xFF4B6170)),
     ),
 )
 
@@ -76,6 +80,7 @@ internal val DarkExtraColors = ExtraColors(
         ToolKind.Remove to ToolColours(circle = Color(0xFF77302F), icon = Color(0xFFFFB4AD)),
         ToolKind.ToPhotos to ToolColours(circle = Color(0xFF712F55), icon = Color(0xFFFFAFD9)),
         ToolKind.Password to ToolColours(circle = Color(0xFF51470A), icon = Color(0xFFDBC671)),
+        ToolKind.WriteOn to ToolColours(circle = Color(0xFF3E484F), icon = Color(0xFFB3CADB)),
     ),
 )
 
