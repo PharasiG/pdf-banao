@@ -64,6 +64,36 @@ internal class MediaStorePhotoFolder(
         SavedPhotos(folderName = uniqueName, uris = kept.map(Uri::toString))
     }
 
+    override suspend fun saveInto(
+        folderName: String,
+        photo: File,
+        name: String,
+    ): SavedPhotos = withContext(Dispatchers.IO) {
+        require(folderName.isNotEmpty()) { "The folder needs a name" }
+        val relativePath = "$ROOT_PATH$folderName/"
+        val fileName = PdfNames.unique(name, takenFileNames(relativePath), JPEG_EXTENSION)
+        val uri = keep(photo, fileName + JPEG_EXTENSION, relativePath, now())
+        var isPublished = false
+        try {
+            withContext(NonCancellable) { publish(uri) }
+            isPublished = true
+        } finally {
+            if (!isPublished) withContext(NonCancellable) { resolver.delete(uri, null, null) }
+        }
+        SavedPhotos(folderName = folderName, uris = listOf(uri.toString()))
+    }
+
+    /** The names of the app's photos in the folder [relativePath] ("Pictures/PDF Banao/…/"). */
+    private fun takenFileNames(relativePath: String): List<String> = resolver.query(
+        collection,
+        arrayOf(MediaStore.MediaColumns.DISPLAY_NAME),
+        "${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
+        arrayOf(relativePath),
+        null,
+    )?.use { cursor ->
+        buildList { while (cursor.moveToNext()) cursor.getString(0)?.let(::add) }
+    }.orEmpty()
+
     /**
      * Marks [photo] as taken at [takenAt] and copies it into a new, hidden ("pending") photo; the
      * address of that photo.

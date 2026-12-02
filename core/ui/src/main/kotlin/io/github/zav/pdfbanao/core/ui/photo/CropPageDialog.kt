@@ -1,4 +1,4 @@
-package io.github.zav.pdfbanao.feature.create.arrange
+package io.github.zav.pdfbanao.core.ui.photo
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +37,7 @@ import coil3.request.allowHardware
 import coil3.request.transformations
 import coil3.toBitmap
 import com.attafitamim.krop.core.crop.CropState
+import com.attafitamim.krop.core.crop.CropperStyle
 import com.attafitamim.krop.core.crop.RectCropShape
 import com.attafitamim.krop.core.crop.cropState
 import com.attafitamim.krop.core.crop.cropperStyle
@@ -58,13 +59,16 @@ import io.github.zav.pdfbanao.core.ui.R
  *
  * @param onDone called with the new crop, or null for the whole page.
  * @param onCancel called if the user closes the screen, or if the photo can't be opened.
+ * @param wholeLabel the button that puts the frame back around everything: "Whole page", or
+ *   "Whole photo" for a photo that isn't a page ("Make photo smaller", task 5b.6).
  */
 @Composable
-internal fun CropPageDialog(
+fun CropPageDialog(
     page: PageSource,
     title: String,
     onDone: (crop: CropRect?) -> Unit,
     onCancel: () -> Unit,
+    wholeLabel: String = stringResource(R.string.crop_whole_page),
 ) {
     val context = LocalContext.current
     val currentOnDone by rememberUpdatedState(onDone)
@@ -96,24 +100,12 @@ internal fun CropPageDialog(
             }
         }.also { created = it }
     }
-    val frameColor = MaterialTheme.colorScheme.primary
     ImageCropperDialog(
         state = state,
         // The whole screen, so nothing of the page list shows around it.
         dialogPadding = PaddingValues(0.dp),
         dialogShape = RectangleShape,
-        style = remember(frameColor) {
-            cropperStyle(
-                rectColor = frameColor,
-                rectStrokeWidth = 3.dp,
-                // A big touch area around the corners and sides, for big fingers.
-                touchRad = 28.dp,
-                shapes = listOf(RectCropShape),
-                // Any shape of frame: papers aren't all the same shape.
-                aspects = emptyList(),
-                autoZoom = false,
-            )
-        },
+        style = rememberCropStyle(),
         topBar = { cropState ->
             CropTopBar(
                 title = title,
@@ -125,9 +117,30 @@ internal fun CropPageDialog(
             LaunchedEffect(cropState) { cropState.region = regionOf(page.crop, size) }
         },
         cropControls = { cropState ->
-            WholePageButton(onClick = { cropState.region = cropState.defaultRegion })
+            WholePageButton(
+                label = wholeLabel,
+                onClick = { cropState.region = cropState.defaultRegion },
+            )
         },
     )
+}
+
+/** The frame: in the app's main colour, with big touch areas, any shape. */
+@Composable
+private fun rememberCropStyle(): CropperStyle {
+    val frameColor = MaterialTheme.colorScheme.primary
+    return remember(frameColor) {
+        cropperStyle(
+            rectColor = frameColor,
+            rectStrokeWidth = 3.dp,
+            // A big touch area around the corners and sides, for big fingers.
+            touchRad = 28.dp,
+            shapes = listOf(RectCropShape),
+            // Any shape of frame: papers aren't all the same shape.
+            aspects = emptyList(),
+            autoZoom = false,
+        )
+    }
 }
 
 /** ✕, the [title] ("Crop page 3"), and Done. */
@@ -172,7 +185,10 @@ private fun CropTopBar(
 
 /** Puts the frame back around the whole page. At the bottom, over the photo. */
 @Composable
-private fun BoxScope.WholePageButton(onClick: () -> Unit) {
+private fun BoxScope.WholePageButton(
+    label: String,
+    onClick: () -> Unit,
+) {
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier
@@ -181,7 +197,7 @@ private fun BoxScope.WholePageButton(onClick: () -> Unit) {
             .padding(16.dp)
             .heightIn(min = 48.dp),
     ) {
-        Text(stringResource(R.string.crop_whole_page))
+        Text(label)
     }
 }
 

@@ -8,6 +8,8 @@ import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.FileNotFoundException
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** What a PDF in My PDFs is like on the phone now: its name and size, as the Files app shows them. */
 data class PdfFileState(
@@ -45,7 +47,9 @@ internal class ContentResolverPdfFiles @Inject constructor(
 ) : PdfFiles {
     private val contentResolver: ContentResolver = context.contentResolver
 
-    override suspend fun stateOf(uri: String): PdfFileState? {
+    // On a background thread: asking another app about its file can take a moment (and "Make photo
+    // smaller" asks from the screen, task 5b.6).
+    override suspend fun stateOf(uri: String): PdfFileState? = withContext(Dispatchers.IO) {
         val address = uri.toUri()
         val isThere = try {
             contentResolver.openFileDescriptor(address, "r")?.use { true } ?: false
@@ -57,9 +61,9 @@ internal class ContentResolverPdfFiles @Inject constructor(
             // Not an address any app knows any more.
             false
         }
-        if (!isThere) return null
+        if (!isThere) return@withContext null
         val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
-        return contentResolver.query(address, columns, null, null, null)?.use { row ->
+        contentResolver.query(address, columns, null, null, null)?.use { row ->
             if (!row.moveToFirst()) return@use null
             val name = row.getString(0)
             val size = row.getLong(1)

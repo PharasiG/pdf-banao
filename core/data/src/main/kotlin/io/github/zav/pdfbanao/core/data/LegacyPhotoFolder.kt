@@ -86,4 +86,39 @@ internal class LegacyPhotoFolder(
             },
         )
     }
+
+    override suspend fun saveInto(
+        folderName: String,
+        photo: File,
+        name: String,
+    ): SavedPhotos = withContext(Dispatchers.IO) {
+        require(folderName.isNotEmpty()) { "The folder needs a name" }
+        val folder = File(root, folderName)
+        if (!folder.isDirectory && !folder.mkdirs()) throw IOException("Could not make the folder")
+        val fileName = PdfNames.unique(name, folder.list().orEmpty().asList(), JPEG_EXTENSION)
+        val target = File(folder, fileName + JPEG_EXTENSION)
+        // Hidden while it is copied, then given its real name, like saveAll.
+        val hidden = File(folder, ".$fileName.part$JPEG_EXTENSION")
+        var isDone = false
+        try {
+            photo.copyTo(hidden, overwrite = true)
+            markTakenAt(hidden, now())
+            withContext(NonCancellable) { Files.move(hidden.toPath(), target.toPath()) }
+            isDone = true
+        } finally {
+            if (!isDone) withContext(NonCancellable) { hidden.delete() }
+        }
+        MediaScannerConnection.scanFile(
+            context,
+            arrayOf(target.path),
+            arrayOf(JPEG_MIME_TYPE),
+            null,
+        )
+        SavedPhotos(
+            folderName = folderName,
+            uris = listOf(
+                FileProvider.getUriForFile(context, fileProviderAuthority, target).toString(),
+            ),
+        )
+    }
 }

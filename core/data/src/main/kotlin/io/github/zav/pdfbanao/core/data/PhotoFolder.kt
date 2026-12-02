@@ -22,6 +22,20 @@ interface PhotoFolder {
         folderName: String,
         make: suspend (keeper: PhotoKeeper) -> Unit,
     ): SavedPhotos
+
+    /**
+     * Copies the finished JPEG [photo] into `Pictures/PDF Banao/[folderName]/` as "[name].jpg"
+     * ("[name] (1).jpg" … if the app already has one with that name there). Unlike [saveAll], the
+     * folder is used again if it is there, so all the photos of one tool show in one Gallery album
+     * ("Make photo smaller", task 5b.6). [photo] can be deleted afterwards.
+     *
+     * @return the saved photo, with the folder's name.
+     */
+    suspend fun saveInto(
+        folderName: String,
+        photo: File,
+        name: String,
+    ): SavedPhotos
 }
 
 /** Copies the photos [PhotoFolder.saveAll] makes into the folder. */

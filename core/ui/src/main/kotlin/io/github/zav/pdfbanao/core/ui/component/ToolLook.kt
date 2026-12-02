@@ -22,6 +22,11 @@ enum class ToolLook(
     TakeOutPages(R.string.tool_take_out_pages, R.drawable.ic_content_cut, ToolKind.TakeOut),
     RemovePages(R.string.tool_remove_pages, R.drawable.ic_delete, ToolKind.Remove),
     PdfToPhotos(R.string.tool_pdf_to_photos, R.drawable.ic_image, ToolKind.ToPhotos),
+    MakePhotoSmaller(
+        R.string.tool_make_photo_smaller,
+        R.drawable.ic_photo_size_select_small,
+        ToolKind.MakeSmaller,
+    ),
     Lock(R.string.tool_lock, R.drawable.ic_lock, ToolKind.Password),
     Unlock(R.string.tool_unlock, R.drawable.ic_lock_open, ToolKind.Password),
 }

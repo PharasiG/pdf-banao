@@ -183,6 +183,7 @@ class HomeViewModelTest {
             HomeButton.RemovePages,
             HomeButton.ArrangePages,
             HomeButton.PdfToPhotos,
+            HomeButton.MakePhotoSmaller,
             HomeButton.Lock,
             HomeButton.Unlock,
         )

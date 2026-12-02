@@ -55,6 +55,9 @@ internal interface ToolBindings {
 
     @Binds
     fun pdfToPhotos(pdfToPhotos: WorkFolderPdfToPhotos): PdfToPhotos
+
+    @Binds
+    fun makePhotoSmaller(makePhotoSmaller: WorkFolderMakePhotoSmaller): MakePhotoSmaller
 }
 
 /** Tells Hilt which classes do the file work. */

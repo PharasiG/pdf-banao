@@ -14,6 +14,7 @@ import io.github.zav.pdfbanao.core.data.WhatsAppApp
 import io.github.zav.pdfbanao.core.model.AppError
 import io.github.zav.pdfbanao.core.model.ArrangedPage.FromPdf
 import io.github.zav.pdfbanao.core.model.JobProgress
+import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.model.PdfDocumentInfo
 import io.github.zav.pdfbanao.core.testing.checkAccessibilityEveryWay
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfPage
@@ -39,6 +40,9 @@ import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsUiState
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerScreen
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerUiState
 import io.github.zav.pdfbanao.feature.tools.smaller.SmallerOption
+import io.github.zav.pdfbanao.feature.tools.smallphoto.MakePhotoSmallerScreen
+import io.github.zav.pdfbanao.feature.tools.smallphoto.MakePhotoSmallerUiState
+import io.github.zav.pdfbanao.feature.tools.smallphoto.SmallPhotoChoices
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesScreen
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutUiState
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutWay
@@ -123,6 +127,38 @@ class ToolsAccessibilityTest {
                     JoinListItem.Photo(key = 11, photoUri = "content://test/photo"),
                 ),
                 isLoading = false,
+            ),
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    private val smallPhoto = MakePhotoSmallerUiState(
+        choices = SmallPhotoChoices(
+            photo = PageSource("content://test/photo"),
+            askedForPhoto = true,
+            whitePaper = true,
+        ),
+        photoSizeBytes = 2_600_000,
+    )
+
+    @Test
+    fun makePhotoSmaller() = tool(afterShowing = toTheEnd) { job, snackbar ->
+        MakePhotoSmallerScreen(
+            state = smallPhoto,
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    @Test
+    fun makePhotoSmallerOptions() = tool { job, snackbar ->
+        MakePhotoSmallerScreen(
+            state = smallPhoto.copy(
+                choices = smallPhoto.choices.copy(exactSize = true, widthText = "200"),
+                showOptions = true,
             ),
             job = job,
             snackbarHostState = snackbar,

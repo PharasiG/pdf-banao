@@ -179,6 +179,8 @@
     <string name="tool_remove_pages">Remove pages</string>
     <string name="tool_arrange_pages">Arrange PDF pages</string>
     <string name="tool_pdf_to_photos">PDF to photos</string>
+    <!-- A photo as a small JPEG for a form (task 5b.6, PRD §7: not "Compress image") -->
+    <string name="tool_make_photo_smaller">Make photo smaller</string>
     <string name="tool_lock">Lock with password</string>
     <string name="tool_unlock">Remove password</string>
 
@@ -589,4 +591,42 @@
     <string name="share_photos_title">Share photos</string>
     <!-- For TalkBack: a saved photo; a tap shows it big. %1$d = its page number. -->
     <string name="saved_photo_page">Photo of page %1$d</string>
+
+    <!-- Make photo smaller (task 5b.6). The title is "tool_make_photo_smaller". -->
+    <!-- The big button. %1$s = a size, like "50 kB" -->
+    <string name="small_photo_start">Make it under %1$s</string>
+    <!-- Progress screen title -->
+    <string name="small_photo_working">Making your photo smaller…</string>
+    <!-- Crop screen: puts the frame around the whole photo -->
+    <string name="small_photo_whole_photo">Whole photo</string>
+    <!-- For TalkBack: the photo on the screen -->
+    <string name="small_photo_preview">Your photo, as it will be made</string>
+    <!-- Under the photo: how big it is now. %1$s = a size, like "2.6 MB" -->
+    <string name="small_photo_now">Now: %1$s</string>
+    <!-- Opens the photo picker again -->
+    <string name="small_photo_other">Other photo</string>
+    <!-- Heading above the sizes ("Under 50 kB" …) -->
+    <string name="small_photo_under_title">Make it under</string>
+    <!-- Options: a switch -->
+    <string name="small_photo_white_paper">Make the paper white</string>
+    <string name="small_photo_white_paper_hint">For a signature on paper: the paper becomes white and the ink dark.</string>
+    <!-- On the screen while that switch is on -->
+    <string name="small_photo_white_paper_on">Signature: the paper is made white.</string>
+    <!-- Options: a switch -->
+    <string name="small_photo_exact">Exact size</string>
+    <string name="small_photo_exact_hint">When a form asks for a size, like 200 × 230 pixels or 3.5 × 4.5 cm.</string>
+    <!-- On the screen while it is on. %1$d = width, %2$d = height. Not plurals: never 1 pixel. -->
+    <string name="small_photo_exact_on" tools:ignore="PluralsCandidate">Exact size: %1$d × %2$d pixels</string>
+    <!-- When Exact size is on but a side is missing -->
+    <string name="small_photo_exact_missing">Type the width and the height in Options, for example 200 and 230.</string>
+    <!-- Exact size boxes -->
+    <string name="small_photo_width">Width</string>
+    <string name="small_photo_height">Height</string>
+    <!-- The unit of the exact size -->
+    <string name="small_photo_pixels">Pixels</string>
+    <string name="small_photo_cm">cm</string>
+    <!-- Photos saved screen, for a photo made smaller. %1$s = its size, %2$d × %3$d = width × height -->
+    <string name="small_photo_details" tools:ignore="PluralsCandidate">%1$s · %2$d × %3$d pixels</string>
+    <!-- For TalkBack: the saved photo; a tap shows it big -->
+    <string name="saved_small_photo">Your smaller photo</string>
 </resources>

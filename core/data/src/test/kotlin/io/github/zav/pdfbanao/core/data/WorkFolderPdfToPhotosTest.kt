@@ -160,6 +160,12 @@ class WorkFolderPdfToPhotosTest {
 
     /** Keeps what it is given in memory; throws it all away if `make` fails. */
     private class FakePhotoFolder : PhotoFolder {
+        override suspend fun saveInto(
+            folderName: String,
+            photo: File,
+            name: String,
+        ): SavedPhotos = error("Not used by these tests")
+
         var folderName: String? = null
         val names = mutableListOf<String>()
         val texts = mutableListOf<String>()

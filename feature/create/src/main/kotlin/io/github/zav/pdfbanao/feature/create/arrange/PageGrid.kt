@@ -41,6 +41,7 @@ import coil3.request.ImageRequest
 import coil3.request.transformations
 import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.photo.pageLookOf
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 

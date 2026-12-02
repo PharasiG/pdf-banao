@@ -304,3 +304,24 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 286 | Will be removed | हट जाएगा | TalkBack only, after "Page 3": a tapped page in Remove pages (added 27 Nov 2026) |
 | 287 | Will be kept | रहेगा | TalkBack only, after "Page 3": a page not tapped in Remove pages (added 27 Nov 2026) |
 | 288 | Tools for this PDF | इस PDF के लिए टूल | PDF viewer: title of the list the Tools button opens (added 27 Nov 2026) |
+| 289 | Make photo smaller | फ़ोटो छोटी करें | Home tool and its screen title (task 5b.6) (added 2 Dec 2026) |
+| 290 | Make it under […] | […] से कम करें | Make photo smaller: The big button. […] = a size, like "50 kB" (added 2 Dec 2026) |
+| 291 | Making your photo smaller… | आपकी फ़ोटो छोटी की जा रही है… | Make photo smaller: Progress screen title (added 2 Dec 2026) |
+| 292 | Whole photo | पूरी फ़ोटो | Make photo smaller: Crop screen: puts the frame around the whole photo (added 2 Dec 2026) |
+| 293 | Your photo, as it will be made | आपकी फ़ोटो, जैसी बनेगी | Make photo smaller: For TalkBack: the photo on the screen (added 2 Dec 2026) |
+| 294 | Now: […] | अभी: […] | Make photo smaller: Under the photo: how big it is now. […] = a size, like "2.6 MB" (added 2 Dec 2026) |
+| 295 | Other photo | दूसरी फ़ोटो | Make photo smaller: Opens the photo picker again (added 2 Dec 2026) |
+| 296 | Make it under | इससे कम करें | Make photo smaller: Heading above the sizes ("Under 50 kB" …) (added 2 Dec 2026) |
+| 297 | Make the paper white | कागज़ सफ़ेद करें | Make photo smaller: Options: a switch (added 2 Dec 2026) |
+| 298 | For a signature on paper: the paper becomes white and the ink dark. | कागज़ पर किए हस्ताक्षर के लिए: कागज़ सफ़ेद और स्याही गहरी हो जाती है। | Make photo smaller (added 2 Dec 2026) |
+| 299 | Signature: the paper is made white. | हस्ताक्षर: कागज़ सफ़ेद किया जाएगा। | Make photo smaller: On the screen while that switch is on (added 2 Dec 2026) |
+| 300 | Exact size | सही साइज़ | Make photo smaller: Options: a switch (added 2 Dec 2026) |
+| 301 | When a form asks for a size, like 200 × 230 pixels or 3.5 × 4.5 cm. | जब फ़ॉर्म कोई साइज़ माँगे, जैसे 200 × 230 पिक्सेल या 3.5 × 4.5 cm। | Make photo smaller (added 2 Dec 2026) |
+| 302 | Exact size: [number 1] × [number 2] pixels | सही साइज़: [number 1] × [number 2] पिक्सेल | Make photo smaller: On the screen while it is on. [number 1] = width, [number 2] = height (added 2 Dec 2026) |
+| 303 | Type the width and the height in Options, for example 200 and 230. | विकल्प में चौड़ाई और ऊँचाई लिखें, जैसे 200 और 230। | Make photo smaller: When Exact size is on but a side is missing (added 2 Dec 2026) |
+| 304 | Width | चौड़ाई | Make photo smaller: Exact size boxes (added 2 Dec 2026) |
+| 305 | Height | ऊँचाई | Make photo smaller (added 2 Dec 2026) |
+| 306 | Pixels | पिक्सेल | Make photo smaller: The unit of the exact size (added 2 Dec 2026) |
+| 307 | cm | cm | Make photo smaller (added 2 Dec 2026) |
+| 308 | […] · [number 2] × [number 3] pixels | […] · [number 2] × [number 3] पिक्सेल | Make photo smaller: Photos saved screen, for a photo made smaller. […] = its size, [number 2] × [number 3] = width × height (added 2 Dec 2026) |
+| 309 | Your smaller photo | आपकी छोटी फ़ोटो | Make photo smaller: For TalkBack: the saved photo; a tap shows it big (added 2 Dec 2026) |

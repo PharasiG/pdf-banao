@@ -3,6 +3,7 @@ package io.github.zav.pdfbanao.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import io.github.zav.pdfbanao.core.ui.component.ToolLook
@@ -22,6 +23,7 @@ import io.github.zav.pdfbanao.feature.settings.navigation.navigateToLicenses
 import io.github.zav.pdfbanao.feature.settings.navigation.navigateToSettings
 import io.github.zav.pdfbanao.feature.settings.navigation.settingsScreen
 import io.github.zav.pdfbanao.feature.tools.PdfTool
+import io.github.zav.pdfbanao.feature.tools.navigation.navigateToMakePhotoSmaller
 import io.github.zav.pdfbanao.feature.tools.navigation.navigateToTool
 import io.github.zav.pdfbanao.feature.tools.navigation.toolScreens
 import io.github.zav.pdfbanao.feature.viewer.navigation.navigateToViewer
@@ -55,7 +57,7 @@ fun PdfBanaoNavHost(
             onSettingsOpen = navController::navigateToSettings,
             onMyPdfsOpen = navController::navigateToLibrary,
             onPdfOpen = navController::navigateToViewer,
-            onToolOpen = { button -> button.pdfTool()?.let(navController::navigateToTool) },
+            onToolOpen = navController::openHomeTool,
         )
         arrangePagesScreen(
             onBack = navController::popBackStack,
@@ -100,6 +102,15 @@ fun PdfBanaoNavHost(
     }
 }
 
+/** Opens the tool of a Home tile: Make photo smaller, or a PDF tool at its pick step. */
+private fun NavController.openHomeTool(button: HomeButton) {
+    if (button == HomeButton.MakePhotoSmaller) {
+        navigateToMakePhotoSmaller()
+    } else {
+        button.pdfTool()?.let(::navigateToTool)
+    }
+}
+
 /** The PDF tool a tool's look stands for, or null for one that isn't a PDF tool (ID card). */
 private fun ToolLook.pdfTool(): PdfTool? = when (this) {
     ToolLook.MakeSmaller -> PdfTool.MakeSmaller
@@ -110,7 +121,7 @@ private fun ToolLook.pdfTool(): PdfTool? = when (this) {
     ToolLook.PdfToPhotos -> PdfTool.PdfToPhotos
     ToolLook.Lock -> PdfTool.Lock
     ToolLook.Unlock -> PdfTool.Unlock
-    ToolLook.IdCard -> null
+    ToolLook.IdCard, ToolLook.MakePhotoSmaller -> null
 }
 
 /** The tool a Home tile opens, or null for a tile that isn't a PDF tool. */
@@ -132,6 +143,6 @@ private fun HomeButton.pdfTool(): PdfTool? = when (this) {
     HomeButton.Unlock -> PdfTool.Unlock
 
     HomeButton.PhotosToPdf, HomeButton.Scan, HomeButton.MyPdfs, HomeButton.IdCard,
-    HomeButton.Settings,
+    HomeButton.MakePhotoSmaller, HomeButton.Settings,
     -> null
 }

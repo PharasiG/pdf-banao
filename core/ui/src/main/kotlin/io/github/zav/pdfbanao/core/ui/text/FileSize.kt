@@ -50,6 +50,34 @@ fun fileSizeText(
     return number.format(value.toDouble()) + " " + UNITS[unit]
 }
 
+/**
+ * A size checked against a limit, like a photo made "under 50 KB" (decision 037): in kB with one
+ * decimal, rounded down, so 49,789 bytes is "49.7 kB", never "50 kB", which would look like it is
+ * not under the limit. From 1 MB, the same as [fileSizeText].
+ */
+fun limitSizeText(
+    sizeBytes: Long,
+    locale: Locale,
+): String {
+    if (sizeBytes >= BYTES_PER_MB) return fileSizeText(sizeBytes, locale)
+    val tenths = sizeBytes.coerceAtLeast(0) / BYTES_PER_TENTH_KB
+    val number = NumberFormat.getInstance(locale).apply {
+        minimumFractionDigits = 1
+        maximumFractionDigits = 1
+        isGroupingUsed = false
+    }
+    return number.format(tenths / TEN.toDouble()) + " " + UNITS[1]
+}
+
+/** [limitSizeText] in the app's language. */
+@Composable
+@ReadOnlyComposable
+fun formatLimitSize(sizeBytes: Long): String =
+    limitSizeText(sizeBytes, LocalLocale.current.platformLocale)
+
+private const val BYTES_PER_MB = 1_000_000L
+private const val BYTES_PER_TENTH_KB = 100L
+
 /** Not translated (PRD §7). */
 private val UNITS = listOf("B", "kB", "MB", "GB", "TB")
 private const val UNIT_SIZE = 1000f

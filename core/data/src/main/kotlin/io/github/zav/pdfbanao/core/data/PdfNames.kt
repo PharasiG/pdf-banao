@@ -22,6 +22,9 @@ object PdfNames {
     /** Like [defaultName], for an ID card's PDF (PRD F8): `ID_card_16-Oct-2026_14-30`. */
     fun defaultIdCardName(at: LocalDateTime): String = dated(ID_CARD_START, at)
 
+    /** Like [defaultName], for a photo made smaller (task 5b.6): `Photo_16-Oct-2026_14-30`. */
+    fun defaultPhotoName(at: LocalDateTime): String = dated(PHOTO_START, at)
+
     private fun dated(
         start: String,
         at: LocalDateTime,
@@ -103,6 +106,7 @@ object PdfNames {
     /** `/ \ : * ? " < > |`: not allowed in file names on phones, computers or SD cards. */
     private const val DEFAULT_START = "PDF_Banao"
     private const val ID_CARD_START = "ID_card"
+    private const val PHOTO_START = "Photo"
 
     private const val NOT_ALLOWED = "/\\:*?\"<>|"
 

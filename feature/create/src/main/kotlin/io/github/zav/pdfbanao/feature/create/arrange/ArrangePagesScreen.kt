@@ -54,6 +54,7 @@ import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.PdfNameDialog
 import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
+import io.github.zav.pdfbanao.core.ui.photo.CropPageDialog
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.text.formatFileSize
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme

@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.github.zav.pdfbanao.core.data.PagePhoto
 import io.github.zav.pdfbanao.core.data.PagePhotos
+import io.github.zav.pdfbanao.core.data.PhotoDetails
 import io.github.zav.pdfbanao.feature.tools.PdfTool
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
@@ -19,6 +20,7 @@ import io.github.zav.pdfbanao.feature.tools.pick.PickPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.removepages.RemovePagesRoute
 import io.github.zav.pdfbanao.feature.tools.saved.SavedPdfsRoute
 import io.github.zav.pdfbanao.feature.tools.smaller.MakeSmallerRoute
+import io.github.zav.pdfbanao.feature.tools.smallphoto.MakePhotoSmallerRoute
 import io.github.zav.pdfbanao.feature.tools.takeout.TakeOutPagesRoute
 import kotlinx.serialization.Serializable
 
@@ -82,24 +84,39 @@ data class PdfToPhotosDestination(
     val documentId: Long,
 )
 
+/** Navigation address of Make photo smaller (task 5b.6). It picks its photo itself. */
+@Serializable
+data object MakePhotoSmallerDestination
+
 /**
- * Navigation address of the "photos saved" screen, after PDF to photos (decision 027): the photos'
- * folder in `Pictures/PDF Banao`, and each photo's address and page (from 0), in page order.
+ * Navigation address of the "photos saved" screen, after PDF to photos (decision 027) and Make
+ * photo smaller (decision 037): the photos' folder in `Pictures/PDF Banao`, each photo's address
+ * and page (from 0), in page order, and for a photo made smaller its size (bytes, pixels).
  */
 @Serializable
 data class SavedPhotosDestination(
     val folderName: String,
     val photoUris: List<String>,
     val pageIndexes: List<Int>,
+    val sizeBytes: Long? = null,
+    val widthPx: Int = 0,
+    val heightPx: Int = 0,
 ) {
     constructor(photos: PagePhotos) : this(
         folderName = photos.folderName,
         photoUris = photos.photos.map { it.uri },
         pageIndexes = photos.photos.map { it.pageIndex },
+        sizeBytes = photos.madeSmaller?.sizeBytes,
+        widthPx = photos.madeSmaller?.widthPx ?: 0,
+        heightPx = photos.madeSmaller?.heightPx ?: 0,
     )
 
     val photos: PagePhotos
-        get() = PagePhotos(folderName, photoUris.zip(pageIndexes, ::PagePhoto))
+        get() = PagePhotos(
+            folderName = folderName,
+            photos = photoUris.zip(pageIndexes, ::PagePhoto),
+            madeSmaller = sizeBytes?.let { PhotoDetails(it, widthPx, heightPx) },
+        )
 }
 
 /** Navigation address of the "PDFs saved" screen, after a tool made several PDFs (decision 023). */
@@ -114,6 +131,11 @@ private const val ADDED_PDF_IDS = "added_pdf_ids"
 /** Starts [tool] at its first step, picking the PDF(s) to work on. */
 fun NavController.navigateToTool(tool: PdfTool) {
     navigate(PickPdfsDestination(tool))
+}
+
+/** Opens Make photo smaller, which starts with Android's photo picker (task 5b.6). */
+fun NavController.navigateToMakePhotoSmaller() {
+    navigate(MakePhotoSmallerDestination)
 }
 
 /**
@@ -241,7 +263,10 @@ private fun NavGraphBuilder.passwordToolScreens(
     }
 }
 
-/** PDF to photos and its "photos saved" screen (PRD F16, decision 027). */
+/**
+ * PDF to photos, Make photo smaller, and their "photos saved" screen (PRD F16, decisions 027 and
+ * 037).
+ */
 private fun NavGraphBuilder.photoToolScreens(
     navController: NavController,
     onHome: () -> Unit,
@@ -254,6 +279,17 @@ private fun NavGraphBuilder.photoToolScreens(
                 // With Home below it, like the "PDFs saved" screen.
                 navController.navigate(SavedPhotosDestination(photos)) {
                     popUpTo<PickPdfsDestination> { inclusive = true }
+                }
+            },
+        )
+    }
+    composable<MakePhotoSmallerDestination> {
+        MakePhotoSmallerRoute(
+            onBack = navController::popBackStack,
+            onPhotoSave = { photos ->
+                // With Home below it: Back from "photos saved" goes Home, like after PDF to photos.
+                navController.navigate(SavedPhotosDestination(photos)) {
+                    popUpTo<MakePhotoSmallerDestination> { inclusive = true }
                 }
             },
         )

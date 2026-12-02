@@ -60,6 +60,28 @@ class MediaStorePhotoFolderTest {
     }
 
     @Test
+    fun saveIntoKeepsUsingOneFolderAndNumbersTheSameName() = runTest {
+        // Make photo smaller (task 5b.6): every photo in one album.
+        val first = folder.saveInto(name, jpeg(Color.RED), "Photo_02-Dec-2026_09-05")
+        val second = folder.saveInto(name, jpeg(Color.BLUE), "Photo_02-Dec-2026_09-05")
+
+        assertEquals(name, first.folderName)
+        assertEquals(name, second.folderName)
+        val rows = rowsIn(name)
+        assertEquals(
+            listOf("Photo_02-Dec-2026_09-05 (1).jpg", "Photo_02-Dec-2026_09-05.jpg"),
+            rows.map { it.name }.sorted(),
+        )
+        assertTrue(rows.all { it.isPending == 0 && it.mimeType == "image/jpeg" })
+        assertEquals(
+            listOf(first.uris.single(), second.uris.single()).toSet(),
+            rows.map {
+                it.uri
+            }.toSet(),
+        )
+    }
+
+    @Test
     fun allPhotosShowUpTogetherInTheirOwnFolder() = runTest {
         val red = jpeg(Color.RED)
         val blue = jpeg(Color.BLUE)

@@ -55,8 +55,8 @@ import io.github.zav.pdfbanao.core.pdf.ID_CARD_LONG_SIDE_MM
 import io.github.zav.pdfbanao.core.pdf.ID_CARD_SHORT_SIDE_MM
 import io.github.zav.pdfbanao.core.pdf.layoutIdCard
 import io.github.zav.pdfbanao.core.ui.R
+import io.github.zav.pdfbanao.core.ui.photo.pageLookOf
 import io.github.zav.pdfbanao.feature.create.arrange.ButtonContent
-import io.github.zav.pdfbanao.feature.create.arrange.pageLookOf
 
 // The parts of the ID card screen: a box for each side, the "Make bigger" switch, and the page.
 

@@ -391,6 +391,7 @@ private val tools = ToolLook.entries.map { look ->
         ToolLook.TakeOutPages -> HomeButton.TakeOutPages
         ToolLook.RemovePages -> HomeButton.RemovePages
         ToolLook.PdfToPhotos -> HomeButton.PdfToPhotos
+        ToolLook.MakePhotoSmaller -> HomeButton.MakePhotoSmaller
         ToolLook.Lock -> HomeButton.Lock
         ToolLook.Unlock -> HomeButton.Unlock
     }

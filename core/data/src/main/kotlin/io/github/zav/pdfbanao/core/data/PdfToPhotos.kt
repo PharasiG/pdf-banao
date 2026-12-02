@@ -30,16 +30,34 @@ interface PdfToPhotos {
     ): PagePhotos
 }
 
-/** The photos "PDF to photos" saved, and the [folderName] they are in (`Pictures/PDF Banao/…`). */
+/**
+ * The photos "PDF to photos" saved, and the [folderName] they are in (`Pictures/PDF Banao/…`).
+ * Also the one photo "Make photo smaller" saved (task 5b.6), with its [madeSmaller] details.
+ */
 data class PagePhotos(
     val folderName: String,
     val photos: List<PagePhoto>,
+    val madeSmaller: PhotoDetails? = null,
 )
 
-/** One saved photo: where it is ([uri], as text) and which page it shows ([pageIndex], from 0). */
+/**
+ * One saved photo: where it is ([uri], as text) and which page it shows ([pageIndex], from 0, or
+ * [NOT_A_PAGE] for a photo that isn't a PDF's page).
+ */
 data class PagePhoto(
     val uri: String,
     val pageIndex: Int,
+) {
+    companion object {
+        const val NOT_A_PAGE = -1
+    }
+}
+
+/** How big a photo "Make photo smaller" made is: "48 kB · 413 × 531 pixels". */
+data class PhotoDetails(
+    val sizeBytes: Long,
+    val widthPx: Int,
+    val heightPx: Int,
 )
 
 /** [PdfToPhotos] with [PdfPhotoMaker], a work folder from [FileStore], saved by [PhotoFolder]. */

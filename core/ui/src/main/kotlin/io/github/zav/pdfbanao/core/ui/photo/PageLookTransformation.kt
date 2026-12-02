@@ -1,4 +1,4 @@
-package io.github.zav.pdfbanao.feature.create.arrange
+package io.github.zav.pdfbanao.core.ui.photo
 
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
@@ -15,7 +15,7 @@ import io.github.zav.pdfbanao.core.model.PageSource
  * user chose. Coil does this after it has loaded the photo at the small size it is shown at, so it
  * costs little. The drawing itself is [PageLook] in `:core:image`, the same as for the PDF.
  */
-internal class PageLookTransformation(
+class PageLookTransformation(
     private val page: PageSource,
 ) : Transformation() {
     override val cacheKey: String = "page-look-${page.rotation}-${page.crop}-${page.filter}"
@@ -27,7 +27,7 @@ internal class PageLookTransformation(
 }
 
 /** The transformations for [page]'s picture: none for an untouched page, so Coil can reuse it. */
-internal fun pageLookOf(page: PageSource): List<Transformation> {
+fun pageLookOf(page: PageSource): List<Transformation> {
     val isUntouched = page.rotation == 0 && page.crop == null && page.filter == PageFilter.Original
     return if (isUntouched) emptyList() else listOf(PageLookTransformation(page))
 }
@@ -36,7 +36,7 @@ internal fun pageLookOf(page: PageSource): List<Transformation> {
  * The crop the user drew on a [size] picture, as a [CropRect], or null if it is (nearly) the
  * whole picture. The fractions are kept inside the picture, as a finger can end just outside it.
  */
-internal fun cropOf(
+fun cropOf(
     region: Rect,
     size: IntSize,
 ): CropRect? {
@@ -50,7 +50,7 @@ internal fun cropOf(
 }
 
 /** Where [crop] is on a [size] picture, or the whole picture for no crop. */
-internal fun regionOf(
+fun regionOf(
     crop: CropRect?,
     size: IntSize,
 ): Rect {

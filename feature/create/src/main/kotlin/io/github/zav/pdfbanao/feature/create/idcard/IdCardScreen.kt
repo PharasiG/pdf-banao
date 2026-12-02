@@ -53,11 +53,11 @@ import io.github.zav.pdfbanao.core.model.PageSource
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.PdfNameDialog
 import io.github.zav.pdfbanao.core.ui.component.ProgressScreen
+import io.github.zav.pdfbanao.core.ui.photo.CropPageDialog
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
 import io.github.zav.pdfbanao.core.ui.text.message
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import io.github.zav.pdfbanao.feature.create.arrange.ButtonContent
-import io.github.zav.pdfbanao.feature.create.arrange.CropPageDialog
 import io.github.zav.pdfbanao.feature.create.arrange.LeaveQuestionDialog
 import io.github.zav.pdfbanao.feature.create.arrange.ScannerUnavailableDialog
 import io.github.zav.pdfbanao.feature.create.arrange.openAppSettings

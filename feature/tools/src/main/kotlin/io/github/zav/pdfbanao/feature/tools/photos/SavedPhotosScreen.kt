@@ -57,6 +57,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.zav.pdfbanao.core.data.PagePhoto
 import io.github.zav.pdfbanao.core.data.PagePhotos
+import io.github.zav.pdfbanao.core.data.PhotoDetails
 import io.github.zav.pdfbanao.core.data.WhatsAppApp
 import io.github.zav.pdfbanao.core.data.WhatsAppApps
 import io.github.zav.pdfbanao.core.data.openPhotoIntent
@@ -65,6 +66,7 @@ import io.github.zav.pdfbanao.core.data.sharePhotosWithAppIntent
 import io.github.zav.pdfbanao.core.ui.R
 import io.github.zav.pdfbanao.core.ui.component.AppIcon
 import io.github.zav.pdfbanao.core.ui.preview.PreviewLightDarkHindiBigFont
+import io.github.zav.pdfbanao.core.ui.text.formatLimitSize
 import io.github.zav.pdfbanao.core.ui.theme.PdfBanaoTheme
 import io.github.zav.pdfbanao.feature.tools.A4_SHAPE
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,6 +81,8 @@ data class SavedPhotosUiState(
     val photos: List<PagePhoto>,
     /** The WhatsApp apps on the phone, each with its own button (PRD F16, decision 008). */
     val whatsAppApps: List<WhatsAppApp> = emptyList(),
+    /** For a photo made smaller (decision 037): its size, "48 kB · 413 × 531 pixels". */
+    val madeSmaller: PhotoDetails? = null,
 )
 
 /** Everything the user can do on the "photos saved" screen. [SavedPhotosRoute] does them all. */
@@ -112,6 +116,7 @@ class SavedPhotosViewModel @AssistedInject constructor(
             photos = photos.photos,
             // An app that takes PDFs takes photos too.
             whatsAppApps = whatsAppApps.installed(),
+            madeSmaller = photos.madeSmaller,
         ),
     )
     val state: StateFlow<SavedPhotosUiState> = _state.asStateFlow()
@@ -241,6 +246,7 @@ private fun Top(
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
+        state.madeSmaller?.let { MadeSmallerDetails(it) }
         // WhatsApp first: sending a page as a photo on WhatsApp is why people use this (PRD F16).
         state.whatsAppApps.forEach { app ->
             BigButton(
@@ -264,6 +270,22 @@ private fun Top(
             kind = ButtonKind.Other,
         )
     }
+}
+
+/** For a photo made smaller (decision 037): "48 kB · 413 × 531 pixels". */
+@Composable
+private fun MadeSmallerDetails(details: PhotoDetails) {
+    Text(
+        text = stringResource(
+            R.string.small_photo_details,
+            formatLimitSize(details.sizeBytes),
+            details.widthPx,
+            details.heightPx,
+        ),
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+    )
 }
 
 private val WhatsAppApp.labelRes: Int
@@ -329,8 +351,13 @@ private fun PhotoTile(
     photo: PagePhoto,
     onClick: () -> Unit,
 ) {
-    val label = stringResource(R.string.page_number, photo.pageIndex + 1)
-    val description = stringResource(R.string.saved_photo_page, photo.pageIndex + 1)
+    val isPage = photo.pageIndex != PagePhoto.NOT_A_PAGE
+    val label = if (isPage) stringResource(R.string.page_number, photo.pageIndex + 1) else null
+    val description = if (isPage) {
+        stringResource(R.string.saved_photo_page, photo.pageIndex + 1)
+    } else {
+        stringResource(R.string.saved_small_photo)
+    }
     Card(
         modifier = Modifier.clickable(
             onClickLabel = null,
@@ -353,14 +380,16 @@ private fun PhotoTile(
             placeholder = painterResource(R.drawable.ic_image),
             error = painterResource(R.drawable.ic_image),
         )
-        Text(
-            text = label,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
+        if (label != null) {
+            Text(
+                text = label,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 6.dp),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

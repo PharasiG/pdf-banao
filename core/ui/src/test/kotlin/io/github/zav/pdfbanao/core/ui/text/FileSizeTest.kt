@@ -39,4 +39,14 @@ class FileSizeTest {
     fun theNumberIsWrittenTheLanguagesWay() {
         assertEquals("2,4 MB", fileSizeText(2_400_000, Locale.GERMANY))
     }
+
+    @Test
+    fun aSizeUnderALimitIsRoundedDownWithOneDecimal() {
+        // Make photo smaller (decision 037): 49,789 bytes is under 50 kB, and says so.
+        assertEquals("49.7 kB", limitSizeText(49_789, Locale.US))
+        assertEquals("9.9 kB", limitSizeText(9_999, Locale.US))
+        assertEquals("0.5 kB", limitSizeText(500, Locale.US))
+        assertEquals("199.9 kB", limitSizeText(199_999, Locale.US))
+        assertEquals(fileSizeText(1_250_000, Locale.US), limitSizeText(1_250_000, Locale.US))
+    }
 }

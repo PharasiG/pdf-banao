@@ -83,6 +83,19 @@ class LegacyPhotoFolderTest {
     }
 
     @Test
+    fun saveIntoKeepsUsingOneFolderAndNumbersTheSameName() = runTest {
+        // Make photo smaller (task 5b.6): every photo in one album.
+        folder.saveInto(name, photoFile("first"), "Photo")
+        val second = folder.saveInto(name, photoFile("second"), "Photo")
+
+        val inFolder = File(root, name).listFiles().orEmpty().map { it.name }.sorted()
+        assertEquals(listOf("Photo (1).jpg", "Photo.jpg"), inFolder)
+        assertEquals("second", File(root, "$name/Photo (1).jpg").readText())
+        assertEquals(name, second.folderName)
+        assertEquals(1, second.uris.size)
+    }
+
+    @Test
     fun theSameNameAgainGetsANewFolder() = runTest {
         val first = folder.saveAll(name) { it.keep(photoFile("1"), "Bills_page_1") }
         val second = folder.saveAll(name) { it.keep(photoFile("1"), "Bills_page_1") }

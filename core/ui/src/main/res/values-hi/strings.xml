@@ -257,6 +257,8 @@
     <string name="tool_arrange_pages">PDF के पेज ठीक करें</string>
     <!-- TODO review -->
     <string name="tool_pdf_to_photos">PDF से फ़ोटो</string>
+    <!-- TODO review -->
+    <string name="tool_make_photo_smaller">फ़ोटो छोटी करें</string>
     <!-- TODO review (from PRD §7) -->
     <string name="tool_lock">पासवर्ड से लॉक करें</string>
     <!-- TODO review (from PRD §7) -->
@@ -712,4 +714,46 @@
     <string name="share_photos_title">फ़ोटो शेयर करें</string>
     <!-- TODO review -->
     <string name="saved_photo_page">पेज %1$d की फ़ोटो</string>
+
+    <!-- Make photo smaller -->
+    <!-- TODO review -->
+    <string name="small_photo_start">%1$s से कम करें</string>
+    <!-- TODO review -->
+    <string name="small_photo_working">आपकी फ़ोटो छोटी की जा रही है…</string>
+    <!-- TODO review -->
+    <string name="small_photo_whole_photo">पूरी फ़ोटो</string>
+    <!-- TODO review -->
+    <string name="small_photo_preview">आपकी फ़ोटो, जैसी बनेगी</string>
+    <!-- TODO review -->
+    <string name="small_photo_now">अभी: %1$s</string>
+    <!-- TODO review -->
+    <string name="small_photo_other">दूसरी फ़ोटो</string>
+    <!-- TODO review -->
+    <string name="small_photo_under_title">इससे कम करें</string>
+    <!-- TODO review -->
+    <string name="small_photo_white_paper">कागज़ सफ़ेद करें</string>
+    <!-- TODO review -->
+    <string name="small_photo_white_paper_hint">कागज़ पर किए हस्ताक्षर के लिए: कागज़ सफ़ेद और स्याही गहरी हो जाती है।</string>
+    <!-- TODO review -->
+    <string name="small_photo_white_paper_on">हस्ताक्षर: कागज़ सफ़ेद किया जाएगा।</string>
+    <!-- TODO review -->
+    <string name="small_photo_exact">सही साइज़</string>
+    <!-- TODO review -->
+    <string name="small_photo_exact_hint">जब फ़ॉर्म कोई साइज़ माँगे, जैसे 200 × 230 पिक्सेल या 3.5 × 4.5 cm।</string>
+    <!-- TODO review -->
+    <string name="small_photo_exact_on">सही साइज़: %1$d × %2$d पिक्सेल</string>
+    <!-- TODO review -->
+    <string name="small_photo_exact_missing">विकल्प में चौड़ाई और ऊँचाई लिखें, जैसे 200 और 230।</string>
+    <!-- TODO review -->
+    <string name="small_photo_width">चौड़ाई</string>
+    <!-- TODO review -->
+    <string name="small_photo_height">ऊँचाई</string>
+    <!-- TODO review -->
+    <string name="small_photo_pixels">पिक्सेल</string>
+    <!-- TODO review -->
+    <string name="small_photo_cm">cm</string>
+    <!-- TODO review -->
+    <string name="small_photo_details">%1$s · %2$d × %3$d पिक्सेल</string>
+    <!-- TODO review -->
+    <string name="saved_small_photo">आपकी छोटी फ़ोटो</string>
 </resources>

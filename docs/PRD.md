@@ -232,6 +232,13 @@ Settings (top-right icon)
 ### F18 — Settings
 - Language, Theme (Light / Dark / Follow phone), Default quality, Default page size, Default margin, "Where files are saved" (info + open folder), About, Privacy policy, Open-source licenses, Send feedback (opens email app).
 
+
+### F19 — Make photo smaller (added 27 Nov 2026)
+- Pick one photo (Android's photo picker) → see it, turn it, crop it → "Make it under" 10 / 20 / **50** / 100 / 200 kB
+  → a JPEG in `Pictures/PDF Banao/Small photos/` → Share on WhatsApp / Share.
+- Options: "Make the paper white" (for a signature on paper), "Exact size" in pixels or cm (cut from the middle).
+- The picked photo never changes. Any photo type in, a JPEG out.
+- **Done when:** a 3 MB phone photo becomes a JPEG under 50 KB that a form accepts, in a few seconds on a cheap phone.
 ---
 
 ## 7. Words to use (UX writing guide)
@@ -244,7 +251,7 @@ Settings (top-right icon)
 | Merge | Join PDFs | PDF जोड़ें |
 | Split / Extract | Take out pages | पेज अलग करें |
 | Delete pages | Remove pages | पेज हटाएँ |
-| Compress / resize image | Make photo smaller | फ़ोटो छोटा करें |
+| Compress / resize image | Make photo smaller | फ़ोटो छोटी करें |
 | Watermark | Write on copies | कॉपी पर लिखें |
 | Encrypt | Lock with password | पासवर्ड से लॉक करें |
 | Decrypt | Remove password | पासवर्ड हटाएँ |

@@ -14,6 +14,10 @@ dependencies {
 
     // PdfDocumentRow shows the PDF's first page (PdfThumbnail) through the app's image loader.
     implementation(libs.coil.compose)
+    // The crop screen (CropPageDialog) and pages' look on screen, shared by Photos to PDF, ID card
+    // and Make photo smaller (task 5b.6): Krop draws the frame, PageLook turns and cuts the photo.
+    implementation(project(":core:image"))
+    implementation(libs.krop.ui)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
