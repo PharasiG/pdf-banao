@@ -340,3 +340,11 @@ This list was made from the app's text files on 16 Nov 2026; those files stay th
 | 322 | Space to sign | हस्ताक्षर करने की जगह | Sign a PDF: For TalkBack: the white space to draw in (added 2 Dec 2026) |
 | 323 | Clear | मिटाएँ | Sign a PDF: Rubs out what was drawn (added 2 Dec 2026) |
 | 324 | Use this signature | ये हस्ताक्षर इस्तेमाल करें | Sign a PDF (added 2 Dec 2026) |
+| 325 | Write on copies | कॉपी पर लिखें | Home tool and its screen title (task 5b.8) (added 2 Dec 2026) |
+| 326 | Write a line across every page, like on a photocopy, so the copy can\'t be used for anything else. | हर पेज पर एक लाइन लिखें, जैसे फ़ोटोकॉपी पर लिखते हैं, ताकि कॉपी किसी और काम में न ली जा सके। | Write on copies: Help text at the top (added 2 Dec 2026) |
+| 327 | What to write | क्या लिखना है | Write on copies: The box for the words (added 2 Dec 2026) |
+| 328 | For example: For SBI KYC only | जैसे: केवल SBI KYC के लिए | Write on copies: Shown in the empty box (added 2 Dec 2026) |
+| 329 | Add today\'s date ([…]) | आज की तारीख जोड़ें ([…]) | Write on copies: A switch. […] = today, like 02-12-2026 (added 2 Dec 2026) |
+| 330 | Page 1, as it will be | पेज 1, जैसा बनेगा | Write on copies: For TalkBack: page 1 with the words on it (added 2 Dec 2026) |
+| 331 | Write on every page | हर पेज पर लिखें | Write on copies: The big button (added 2 Dec 2026) |
+| 332 | Writing on your PDF… | आपकी PDF पर लिखा जा रहा है… | Write on copies: Progress screen title (added 2 Dec 2026) |

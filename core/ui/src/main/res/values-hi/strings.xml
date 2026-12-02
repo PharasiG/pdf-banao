@@ -265,6 +265,8 @@
     <string name="tool_unlock">पासवर्ड हटाएँ</string>
     <!-- TODO review -->
     <string name="tool_sign">PDF पर हस्ताक्षर करें</string>
+    <!-- TODO review -->
+    <string name="tool_write_on_copies">कॉपी पर लिखें</string>
 
     <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
     <!-- TODO review -->
@@ -788,4 +790,20 @@
     <string name="sign_pad_clear">मिटाएँ</string>
     <!-- TODO review -->
     <string name="sign_pad_use">ये हस्ताक्षर इस्तेमाल करें</string>
+
+    <!-- Write on copies -->
+    <!-- TODO review -->
+    <string name="copies_hint">हर पेज पर एक लाइन लिखें, जैसे फ़ोटोकॉपी पर लिखते हैं, ताकि कॉपी किसी और काम में न ली जा सके।</string>
+    <!-- TODO review -->
+    <string name="copies_text_label">क्या लिखना है</string>
+    <!-- TODO review -->
+    <string name="copies_text_example">जैसे: केवल SBI KYC के लिए</string>
+    <!-- TODO review -->
+    <string name="copies_add_date">आज की तारीख जोड़ें (%1$s)</string>
+    <!-- TODO review -->
+    <string name="copies_preview">पेज 1, जैसा बनेगा</string>
+    <!-- TODO review -->
+    <string name="copies_start">हर पेज पर लिखें</string>
+    <!-- TODO review -->
+    <string name="copies_working">आपकी PDF पर लिखा जा रहा है…</string>
 </resources>

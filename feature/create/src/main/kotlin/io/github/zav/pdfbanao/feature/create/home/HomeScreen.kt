@@ -395,6 +395,7 @@ private val tools = ToolLook.entries.map { look ->
         ToolLook.Lock -> HomeButton.Lock
         ToolLook.Unlock -> HomeButton.Unlock
         ToolLook.Sign -> HomeButton.Sign
+        ToolLook.WriteOnCopies -> HomeButton.WriteOnCopies
     }
 }
 

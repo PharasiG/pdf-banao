@@ -11,6 +11,7 @@ import io.github.zav.pdfbanao.core.data.PagePhotos
 import io.github.zav.pdfbanao.core.data.PhotoDetails
 import io.github.zav.pdfbanao.feature.tools.PdfTool
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfRoute
+import io.github.zav.pdfbanao.feature.tools.copies.WriteOnCopiesRoute
 import io.github.zav.pdfbanao.feature.tools.join.JoinRoute
 import io.github.zav.pdfbanao.feature.tools.lock.LockRoute
 import io.github.zav.pdfbanao.feature.tools.lock.UnlockRoute
@@ -70,6 +71,12 @@ data class MakeSmallerDestination(
 /** Navigation address of Sign a PDF (task 5b.7), with the PDF's id in My PDFs. */
 @Serializable
 data class SignDestination(
+    val documentId: Long,
+)
+
+/** Navigation address of Write on copies (task 5b.8), with the PDF's id in My PDFs. */
+@Serializable
+data class WriteOnCopiesDestination(
     val documentId: Long,
 )
 
@@ -211,6 +218,13 @@ fun NavGraphBuilder.toolScreens(
         )
     }
     passwordToolScreens(navController, onPdfSave)
+    composable<WriteOnCopiesDestination> { backStackEntry ->
+        WriteOnCopiesRoute(
+            documentId = backStackEntry.toRoute<WriteOnCopiesDestination>().documentId,
+            onBack = navController::popBackStack,
+            onPdfsSave = showSaved,
+        )
+    }
     composable<SignDestination> { backStackEntry ->
         SignRoute(
             documentId = backStackEntry.toRoute<SignDestination>().documentId,
@@ -360,6 +374,7 @@ private fun NavController.openTool(
         PdfTool.Lock -> navigate(LockDestination(documentIds.single()))
         PdfTool.Unlock -> navigate(UnlockDestination(documentIds.single()))
         PdfTool.Sign -> navigate(SignDestination(documentIds.single()))
+        PdfTool.WriteOnCopies -> navigate(WriteOnCopiesDestination(documentIds.single()))
         PdfTool.PdfToPhotos -> navigate(PdfToPhotosDestination(documentIds.single()))
     }
 }

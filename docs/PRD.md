@@ -246,6 +246,12 @@ Settings (top-right icon)
   signed PDF" makes a new PDF ("…_signed.pdf"). The original never changes.
 - A picture of the signature, like signing on paper; not a certificate-based "digital signature".
 - **Done when:** the signature shows where it was placed, in every PDF viewer, also on a sideways page.
+
+### F21 — Write on copies (added 27 Nov 2026)
+- Pick a PDF → type what to write ("For SBI KYC only"), today's date added (can be switched off) → see page 1 with it →
+  "Write on every page" makes a new PDF ("…_copy.pdf") with the words slanted across every page, see-through.
+- Works in Hindi and English. The original never changes.
+- **Done when:** every page of an Aadhaar copy shows the words and the date, and the page can still be read.
 ---
 
 ## 7. Words to use (UX writing guide)

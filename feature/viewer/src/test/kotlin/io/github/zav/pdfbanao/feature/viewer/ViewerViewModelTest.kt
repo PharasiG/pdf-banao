@@ -222,6 +222,7 @@ class ViewerViewModelTest {
                 ToolLook.PdfToPhotos,
                 ToolLook.Lock,
                 ToolLook.Sign,
+                ToolLook.WriteOnCopies,
             ),
             state.tools,
         )

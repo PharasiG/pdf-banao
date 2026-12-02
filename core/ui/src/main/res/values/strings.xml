@@ -185,6 +185,8 @@
     <string name="tool_unlock">Remove password</string>
     <!-- A picture of the user's signature on a page (task 5b.7) -->
     <string name="tool_sign">Sign a PDF</string>
+    <!-- Words across every page of a copy, like "For SBI KYC only" (task 5b.8, PRD §7: not "Watermark") -->
+    <string name="tool_write_on_copies">Write on copies</string>
 
     <!-- ID card screen (PRD F8): the front and back of a card on one A4 page -->
     <!-- Help text at the top of the screen -->
@@ -656,4 +658,19 @@
     <!-- Rubs out what was drawn -->
     <string name="sign_pad_clear">Clear</string>
     <string name="sign_pad_use">Use this signature</string>
+
+    <!-- Write on copies (task 5b.8). The title is "tool_write_on_copies". Help text at the top -->
+    <string name="copies_hint">Write a line across every page, like on a photocopy, so the copy can\'t be used for anything else.</string>
+    <!-- The box for the words -->
+    <string name="copies_text_label">What to write</string>
+    <!-- Shown in the empty box -->
+    <string name="copies_text_example">For example: For SBI KYC only</string>
+    <!-- A switch. %1$s = today, like 02-12-2026 -->
+    <string name="copies_add_date">Add today\'s date (%1$s)</string>
+    <!-- For TalkBack: page 1 with the words on it -->
+    <string name="copies_preview">Page 1, as it will be</string>
+    <!-- The big button -->
+    <string name="copies_start">Write on every page</string>
+    <!-- Progress screen title -->
+    <string name="copies_working">Writing on your PDF…</string>
 </resources>

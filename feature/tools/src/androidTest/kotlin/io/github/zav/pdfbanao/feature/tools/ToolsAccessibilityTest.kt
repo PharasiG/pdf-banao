@@ -21,6 +21,8 @@ import io.github.zav.pdfbanao.core.testing.checkAccessibilityEveryWay
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfPage
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfScreen
 import io.github.zav.pdfbanao.feature.tools.arrange.ArrangePdfUiState
+import io.github.zav.pdfbanao.feature.tools.copies.WriteOnCopiesScreen
+import io.github.zav.pdfbanao.feature.tools.copies.WriteOnCopiesUiState
 import io.github.zav.pdfbanao.feature.tools.join.JoinListItem
 import io.github.zav.pdfbanao.feature.tools.join.JoinScreen
 import io.github.zav.pdfbanao.feature.tools.join.JoinUiState
@@ -185,6 +187,20 @@ class ToolsAccessibilityTest {
     fun signaturePad() = tool { job, snackbar ->
         SignScreen(
             state = signing.copy(signature = null, showPad = true),
+            job = job,
+            snackbarHostState = snackbar,
+            onEvent = {},
+        )
+    }
+
+    @Test
+    fun writeOnCopies() = tool { job, snackbar ->
+        WriteOnCopiesScreen(
+            state = WriteOnCopiesUiState(
+                document = bills,
+                text = "केवल SBI KYC के लिए",
+                today = "02-12-2026",
+            ),
             job = job,
             snackbarHostState = snackbar,
             onEvent = {},

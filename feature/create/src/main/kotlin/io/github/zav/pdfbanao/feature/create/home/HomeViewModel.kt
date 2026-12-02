@@ -69,6 +69,7 @@ enum class HomeButton {
     Lock,
     Unlock,
     Sign,
+    WriteOnCopies,
     Settings,
 }
 
@@ -181,6 +182,7 @@ class HomeViewModel @Inject constructor(
             HomeButton.MakeSmaller, HomeButton.Join, HomeButton.TakeOutPages,
             HomeButton.RemovePages, HomeButton.ArrangePages, HomeButton.PdfToPhotos,
             HomeButton.MakePhotoSmaller, HomeButton.Lock, HomeButton.Unlock, HomeButton.Sign,
+            HomeButton.WriteOnCopies,
             -> _state.update { it.copy(openTool = button) }
         }
     }

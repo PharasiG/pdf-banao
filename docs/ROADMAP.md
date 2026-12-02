@@ -127,7 +127,8 @@ library bigger than the whole app). One commit per task, in this order; each tas
 - [x] **5b.6 Make photo smaller.** Pick a photo → under 10/20/50/100/200 KB → JPG in Pictures/PDF Banao/Small photos;
   Turn and Crop; Options: white paper for a signature, exact size in pixels or cm (PRD F19). Decision 037.
 - [x] **5b.7 Sign a PDF.** Draw a signature once, place it on a page, save a new PDF (PRD F20). Decision 038.
-- [ ] **5b.8 Write on copies.** "For SBI KYC only, 27-11-2026" across every page, also in Hindi (PRD F21).
+- [x] **5b.8 Write on copies.** "For SBI KYC only, 27-11-2026" across every page, also in Hindi (PRD F21).
+  Decision 039.
 - [ ] **5b.9 Add page numbers.** "1, 2, 3…" at the bottom of every page (PRD F22).
 
 **Milestone check:** each new tool works on a 50-page PDF on the low-end emulator; the Done screen with WhatsApp's

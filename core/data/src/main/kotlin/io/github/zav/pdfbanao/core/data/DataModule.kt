@@ -58,12 +58,20 @@ internal interface ToolBindings {
 
     @Binds
     fun makePhotoSmaller(makePhotoSmaller: WorkFolderMakePhotoSmaller): MakePhotoSmaller
+}
 
+/** Tells Hilt which classes do the tools that write on pages (tasks 5b.7–5b.9). */
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface PageWritingBindings {
     @Binds
     fun signatureStore(store: FileSignatureStore): SignatureStore
 
     @Binds
     fun signPdf(signPdf: StamperSignPdf): SignPdf
+
+    @Binds
+    fun writeOnCopies(writeOnCopies: StamperWriteOnCopies): WriteOnCopies
 }
 
 /** Tells Hilt which classes do the file work. */

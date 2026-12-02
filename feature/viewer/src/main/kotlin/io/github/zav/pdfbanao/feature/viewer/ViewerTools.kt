@@ -53,6 +53,7 @@ internal fun toolsFor(document: PdfDocumentInfo): List<ToolLook> = if (document.
         ToolLook.PdfToPhotos,
         ToolLook.Lock,
         ToolLook.Sign,
+        ToolLook.WriteOnCopies,
     )
 }
 

@@ -187,6 +187,7 @@ class HomeViewModelTest {
             HomeButton.Lock,
             HomeButton.Unlock,
             HomeButton.Sign,
+            HomeButton.WriteOnCopies,
         )
         tools.forEach { button ->
             val viewModel = viewModel()
